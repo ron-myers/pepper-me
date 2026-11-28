@@ -4,7 +4,7 @@
 
 ## Asking questions
 
-Use the plain-text fallback in Round mechanics in the `pepper-me` skill's `references/shared.md`: numbered questions, lettered options, recommended option marked. If `AskUser` takes options in your session, you may use it with the same options. Subagents cannot use it.
+Use the plain-text fallback in Round mechanics in `references/settings.md`: numbered questions, lettered options, recommended option marked. If `AskUser` takes options in your session, you may use it with the same options. Subagents cannot use it.
 
 ## Sending email
 

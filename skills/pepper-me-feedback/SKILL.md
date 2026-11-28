@@ -12,7 +12,7 @@ This skill is about Pepper Me, not the user's current task. Do not start any oth
 ## 0. Load context
 
 1. If you are not Claude Code, read `references/<agent>-tools.md` next to this file for your agent (`codex`, `cursor`, `gemini`, `copilot`, `antigravity`, `devin`, `droid`). It says how to ask questions and what is unavailable.
-2. Read `config.example.json` in `skills/pepper-me/` (a sibling folder of this skill) to see every valid setting and its default. If you can't find it, say so in one line and do not edit any config.
+2. Read `references/settings.md` next to this file. It lists every setting this skill may change, with valid values and defaults.
 3. Find the Pepper Me version in the plugin manifest (`.claude-plugin/plugin.json`, or the manifest for your agent) at the root of the Pepper Me install. If you can't find it, use `unknown`.
 4. Note your agent name, such as `Claude Code`.
 
@@ -40,14 +40,16 @@ Build the draft for the chosen route. Do not write or send anything yet.
 
 ### Settings
 
-- Choose the smallest change that does what the user asked. Use only keys and values listed in `config.example.json` and `references/shared.md` of the `pepper-me` skill.
-  - "Too many questions": lower `questions_per_round`, or set `default_heat` to `mild`, or use the `quick` preset.
-  - "Too harsh": set `default_rigor` to `gentle`, or change `tone`.
-  - "Too shallow": raise `default_heat` or `default_rigor`.
+- Use only keys and values listed in `references/settings.md`. Change at most 2 keys per run.
+  - "Too many questions": set `questions_per_round` to 2. If it is already 2 or less, set `default_heat` to `mild`.
+  - "Too harsh": set `default_rigor` to `gentle`.
+  - "Too shallow": raise `default_heat` one step (`mild`, `medium`, `hot`).
+  - Any other request: pick the key in `references/settings.md` that matches it and say which one in a line.
 - Pick the file:
   - Feedback about this project, repo or team: `.pepper/config.json`.
   - Feedback about the user in general: `~/.pepper-me/config.json`.
   - If unclear, suggest the project file and let the user switch.
+- If the file exists but is not valid JSON, do not write it. Say so in one line and offer the GitHub issue route.
 - Write only the keys you change. Keep every other key in an existing file as it is. If the file does not exist, the draft creates it with only those keys.
 - Show the draft as a diff: file path, old value, new value.
 - If no setting can do what the user asked, say so in one line and offer the GitHub issue route.
@@ -77,9 +79,9 @@ Build the draft for the chosen route. Do not write or send anything yet.
 Show the draft and ask with AskUserQuestion:
 
 - Question: "Send this?" for an issue or email, "Apply this change?" for settings.
-- Options: the chosen action first, marked "(Recommended)", then each other route, then "Edit the draft", then "Add my brief and PROJECT.md" for an issue or email only, then "Cancel".
-- If the user picks another route, rebuild the draft for it and confirm again.
-- If the user picks "Edit the draft", take the edit and confirm again.
+- Options (4 at most): the chosen action marked "(Recommended)", "Use another route", "Edit the draft", "Cancel".
+- If the user picks "Use another route", ask which one in a second question, rebuild the draft for it and confirm again.
+- If the user picks "Edit the draft", ask what to change. For an issue or email, offer "Add my brief and PROJECT.md" as one choice in that follow-up. Take the edit and confirm again.
 - Nothing is written, sent or opened until the user picks the action. No answer means no action.
 
 ## 6. Act
@@ -90,13 +92,13 @@ Write the change to the file. Show the new value in one line.
 
 ### GitHub issue
 
-1. Run `gh auth status`. If `gh` is installed and signed in, run `gh issue create --repo ron-myers/pepper-me --title <title> --body <body>`. Show the issue URL.
+1. Run `gh auth status`. If `gh` is installed and signed in, write the body to a temp file and run `gh issue create --repo ron-myers/pepper-me --title "<title>" --body-file <file>`. Never put feedback text in the command line except as the quoted title. Show the issue URL.
 2. If `gh` is missing or not signed in, open a prefilled link instead: `https://github.com/ron-myers/pepper-me/issues/new?title=<url-encoded title>&body=<url-encoded body>`. Use the system opener (`open`, `xdg-open` or `start`). If you can't open it, print the link. Tell the user to press Submit there.
 
 ### Email
 
 1. If your agent has a mail tool, use it to send. Show what it reported.
-2. Otherwise open a prefilled link with the system opener: `mailto:ron@fritterfactory.com?subject=Pepper%20Me%20Feedback&body=<url-encoded body>`. If you can't open it, print the address, subject and body so the user can copy them. Tell the user the email is not sent until they send it.
+2. Otherwise open a prefilled link with the system opener: `mailto:ron@fritterfactory.com?subject=Pepper%20Me%20Feedback&body=<url-encoded body>`. If the encoded link is over 1,500 characters, or you can't open it, print the address, subject and body so the user can copy them. Tell the user the email is not sent until they send it.
 
 Never say a message was sent when you only opened a link.
 
@@ -106,5 +108,5 @@ End with one line: what happened, and where (file path, issue URL or "link opene
 
 ## Fallback
 
-- If AskUserQuestion isn't available, ask in plain text as described in Round mechanics in the `pepper-me` skill's `references/shared.md`: numbered options, recommended one marked.
+- If AskUserQuestion isn't available, ask in plain text as described in `references/settings.md`.
 - If an action fails, say so in one line, show the draft, and offer the next route. Do not retry silently.

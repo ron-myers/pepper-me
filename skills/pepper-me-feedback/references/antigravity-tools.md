@@ -4,7 +4,7 @@
 
 ## Asking questions
 
-Use the plain-text fallback in Round mechanics in the `pepper-me` skill's `references/shared.md`: numbered questions, lettered options, recommended option marked. If your session exposes `ask_question` or another structured question tool with options, you may use it with the same options.
+Use the plain-text fallback in Round mechanics in `references/settings.md`: numbered questions, lettered options, recommended option marked. If your session exposes `ask_question` or another structured question tool with options, you may use it with the same options.
 
 ## Sending email
 
