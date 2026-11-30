@@ -9,7 +9,7 @@ A short kickoff before a task, run entirely in chat. Find out what the user want
 
 ## 1. Gather context
 - Read the conversation so far, the agent's memory, and any files the user has shared.
-- Read connected apps (email, calendar, docs) only if the user has allowed it. Read, never write.
+- Before reading a connected app (email, calendar, docs), ask once: "May I read your <app> for this task?" Read it only after a yes. Read, never write.
 - Never ask what the context already answers. Note where each fact came from.
 
 ## 2. Reflect first
@@ -26,7 +26,7 @@ Open with 3 to 4 lines: "Here's what I think you want." Cover goal, audience, wh
 
 ## 4. If the user does not answer
 - Wait. When the user replies later, pick up at the open questions.
-- If they never reply and the task is low risk, state your assumptions, mark each "assumed", and ask for approval of the brief.
+- If they never reply, write the brief with each assumption marked "assumed" and say it is waiting for approval. Never start the task without approval.
 
 ## 5. The brief
 - Write a card: goal, audience, done looks like, constraints, assumptions.
