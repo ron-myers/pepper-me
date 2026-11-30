@@ -4,7 +4,7 @@ Sources, read 2026-11-29: [Claude Duet](https://claude.com/product/claude-duet),
 
 ## What the pages say
 - Research preview from 2026-10-21, by waitlist. A standalone iOS and Android app, plus claude.ai on a computer.
-- It "carries over your memory, skills, and connected apps from your Claude account". So skills added to your Claude account are the documented route.
+- It "carries over your memory, skills, and connected apps from your Claude account". That is all the pages say about skills.
 - It works on its own cloud computer, sends a short brief each morning, and checks connected accounts every few hours.
 - Before it sends a message, makes a payment, signs a document or deletes anything, it "shows you exactly what it's about to do and waits for your approval." Trading securities and moving money between accounts are off-limits.
 - The product page mockups show approval buttons such as "Approve / Not now".
