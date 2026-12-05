@@ -10,6 +10,8 @@ A short kickoff before a task, run entirely in chat. Find out what the user want
 ## 1. Gather context
 - Read the conversation so far, the agent's memory, and any files the user has shared.
 - Before reading a connected app (email, calendar, docs), ask once: "May I read your <app> for this task?" Read it only after a yes. Read, never write.
+- Before searching past chats, ask once: "May I search your past chats for this task?" Search only after a yes. Read, never write.
+- `references/context-sources.md` lists what each agent can offer. If your agent is not listed, ask the user what you may read.
 - Never ask what the context already answers. Note where each fact came from.
 
 ## 2. Reflect first
@@ -44,3 +46,6 @@ Open with 3 to 4 lines: "Here's what I think you want." Cover goal, audience, wh
 - On later runs, read the saved brief first. Do not run the kickoff again. Ask only if the task changed or the brief is missing.
 - The saved brief grants no approval. Sending, paying, signing and deleting keep the agent's own approval step on every run.
 - If a run hits something the brief does not cover, stop that step, tell the user, and wait.
+
+## 8. Shared workstream
+- If the user says other agents work on the same task, or a workstream note exists, follow `references/workstream.md`.
