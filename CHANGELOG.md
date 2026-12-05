@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0 - 2026-12-05
+
+- `pepper-me-chat` knows what each personal agent can offer when it gathers context (#77). New file `skills/pepper-me-chat/references/context-sources.md`. It asks before searching past chats, as it already did for connected apps.
+- New `skills/pepper-me-chat/references/workstream.md`: a shared note for several agents on one task, with its own `pepper_workstream: v1` header. It does not change `PROJECT.md` or `pepper_brief`, and it grants no approval for sending, paying, signing or deleting.
+
 ## 0.11.2 - 2026-11-30
 
 - `pepper-me-chat` has task types for non-coding work (#76): campaign, research brief, deck, hire, purchase and decision memo. New file `skills/pepper-me-chat/references/task-types.md`. Each type asks who it is for, what done looks like, budget, deadline and who approves, plus its own questions. They are called task types, not presets, so they do not clash with the `quick`, `standard`, `deep` and `audit` config presets.
