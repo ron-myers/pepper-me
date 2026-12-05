@@ -1,6 +1,6 @@
 # Grok Bot
 
-Source: [Skills and routines](https://docs.x.ai/grok-bot/skills-routines-and-automations), read 2026-11-29.
+Source: [Skills and routines](https://docs.grok.com/grok-bot/skills-routines-and-automations), read 2026-11-29.
 
 ## What the page says
 - A skill is "a reusable set of instructions for how to do a task." Ask the Bot to save a process as a skill, for example "Save the process we just used as a skill called ...".
