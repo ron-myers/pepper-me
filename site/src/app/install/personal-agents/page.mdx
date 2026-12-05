@@ -8,11 +8,11 @@ export const metadata = pageMeta({
 
 # Personal agents
 
-Grok Bot, OpenAI Dots, Claude Duet and Meta Muse are always-on agents you message in a chat thread. Pepper Me's skills are written for coding sessions. A chat-first skill for these agents, `pepper-me-chat`, is in [issue 73](https://github.com/ron-myers/pepper-me/issues/73). We have not run it in these agents yet. This page lists what each vendor documents. It is not an install guide yet.
+Grok Bot, OpenAI Dots, Claude Duet and Meta Muse are always-on agents you message in a chat thread. Pepper Me's coding skills are written for coding sessions. `pepper-me-chat` is the chat version. It asks a few questions in the thread, then writes a brief you approve before the agent starts. We have not run it in these agents yet, so treat the steps below as untested.
 
 For terminal agents, see [Install](/#install). For desktop apps, see [Install in desktop apps](/install/desktop).
 
-Everything below comes from each vendor's public pages, read on 2026-11-29. Links to each page are in the [notes](https://github.com/ron-myers/pepper-me/tree/stable/docs/personal-agents).
+Everything below comes from each vendor's public pages, read on 2026-11-29 (Grok Bot: 2026-12-05). Links to each page are in the [notes](https://github.com/ron-myers/pepper-me/tree/stable/docs/personal-agents).
 
 ## Claude Duet
 
@@ -20,7 +20,14 @@ Anthropic says Duet "carries over your memory, skills, and connected apps from y
 
 ## Grok Bot
 
-xAI's docs describe saving a skill from chat ("Save the process we just used as a skill called ...") and installing packaged skills from **Connect apps**. They do not describe `SKILL.md` import. Source: [Skills and routines](https://docs.x.ai/grok-bot/skills-routines-and-automations).
+xAI's docs describe no `SKILL.md` import, and no install from a GitHub link. They do say you can ask the Bot to save a skill from written instructions, so that is the path to try:
+
+1. Open the raw skill: [pepper-me-chat/SKILL.md](https://raw.githubusercontent.com/ron-myers/pepper-me/stable/skills/pepper-me-chat/SKILL.md). Copy all of it.
+2. In a chat with your Bot, paste it with: "Save this as a skill called pepper chat."
+3. Optional: copy [task-types.md](https://raw.githubusercontent.com/ron-myers/pepper-me/stable/skills/pepper-me-chat/references/task-types.md) the same way, as "pepper chat task types". The skill works without it.
+4. Type `pepper chat` and a task. If the Bot can't find the skill, open **Connect apps**, then **Private skills**, and enable it for that Bot.
+
+We haven't confirmed the Bot keeps the wording intact when it saves a skill. If it doesn't work, [tell us](https://github.com/ron-myers/pepper-me/issues/71). Sources: [Skills and routines](https://docs.grok.com/grok-bot/skills-routines-and-automations), [Computer and apps](https://docs.grok.com/grok-bot/computer-and-apps).
 
 ## OpenAI Dots
 
