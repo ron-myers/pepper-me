@@ -29,7 +29,8 @@ updated_by: <agent name>
 ```
 
 ## Rules
-- Read the note first. Do not ask what it already answers.
+- Before first saving the note, tell the user which agents will be able to read it. The approved brief goes into it, so each of those agents sees the brief.
+- Read the note first, and read it again just before you write. Another agent may have changed it. Do not ask what it already answers.
 - Add dated entries. Never edit or delete another agent's entry.
 - If new work clashes with the approved brief, quote both and ask the user which wins. Never pick silently.
 - Copy a new approved brief into the note only after the user approves it.
