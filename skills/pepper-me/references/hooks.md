@@ -142,7 +142,7 @@ When `on` runs and consent is not `accepted`, including `declined` (the user typ
 ## reset
 
 1. Run `off` for both scopes.
-2. Remove the `hooks` key from `~/.pepper-me/config.json`. Keep every other key.
+2. Remove `hooks.consent` from `~/.pepper-me/config.json`. Keep every other key, including `hooks.ask_mode` and `hooks.stop`. Drop `hooks` only if it is now empty.
 3. Delete `~/.pepper-me/hooks/` (the script and its per-session state).
 4. List the `.pepper-me-*.bak` backups that remain. Leave them. Tell the user they can delete them.
 

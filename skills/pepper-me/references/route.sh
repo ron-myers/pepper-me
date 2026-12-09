@@ -13,7 +13,7 @@ command -v jq >/dev/null 2>&1 || exit 0
 mode=$1
 input=$(cat)
 home_dir=${PEPPER_ME_HOME:-$HOME/.pepper-me}
-sid=$(printf %s "$input" | jq -r '.session_id // empty' 2>/dev/null)
+sid=$(printf %s "$input" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'A-Za-z0-9_-')
 tp=$(printf %s "$input" | jq -r '.transcript_path // empty' 2>/dev/null)
 state="$home_dir/hooks/state"
 
