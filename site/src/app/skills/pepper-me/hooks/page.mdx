@@ -14,7 +14,7 @@ Hooks make your agent ask its questions through pepper me. This page covers what
 
 ## Read this first
 
-**Hooks run shell commands outside model approval.** Claude Code runs them without asking the model or you. That is why `pepper me hooks on` asks first, shows you exactly what it will write, and records your answer as `hooks.consent` in `~/.pepper-me/config.json`. It writes nothing without `accepted`. It reads consent from that file only, never from a project config, so a repo cannot grant consent for you.
+**Hooks run shell commands outside model approval.** That is why `pepper me hooks on` asks first, shows you exactly what it will write, and records your answer as `hooks.consent` in `~/.pepper-me/config.json`. It writes nothing without `accepted`. It reads consent from that file only, never from a project config, so a repo cannot grant consent for you.
 
 ## Commands
 

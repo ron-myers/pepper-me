@@ -111,7 +111,7 @@ Needs `jq`. Without it the hooks stay silent.
 When `on` runs and consent is not `accepted`, including `declined` (the user typed the command, so ask again):
 
 1. Show what will be written: the two file paths, the rule and the hook entry.
-2. Say this plainly: "Hooks run shell commands outside model approval. Claude Code runs them without asking the model or you."
+2. Say this plainly: "Hooks run shell commands outside model approval."
 3. Ask with AskUserQuestion: "Yes, wire it up (Recommended)", "No, not now".
 4. On yes, set `hooks.consent` to `accepted` in `~/.pepper-me/config.json`. On no, set it to `declined`, write nothing else and stop. Create the file and folder if missing. Keep every other key.
 

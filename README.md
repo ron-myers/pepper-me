@@ -305,7 +305,7 @@ pepper me hooks reset
 - Inside a pepper me session the hook stays quiet. It checks the session transcript, so it cannot loop. Outside one it nudges the agent to run pepper me. With `hooks.ask_mode` set to `block` it holds the first question of a session once, then lets later ones through.
 - A `Stop` hook catches questions asked in plain text. It acts only when the last line of the agent's last message is a question of 3 or more words, outside a code fence and not quoted. It holds at most twice per session. Set `hooks.stop` to `false` to turn it off. `on` wires Claude Code only.
 - It needs `jq`. Without it the hook stays silent. `on` copies the hook script to `~/.pepper-me/hooks/route.sh`.
-- Hooks run shell commands outside model approval. Claude Code runs them without asking the model or you.
+- Hooks run shell commands outside model approval.
 - `on` backs up `settings.json` before it changes it, and is safe to run twice. It leaves your other hooks and settings alone. If `settings.json` is not valid JSON, it reports that and writes nothing.
 - `project` writes `./CLAUDE.md` and `./.claude/settings.local.json` instead.
 - When no hook is wired, `pepper me` prints one line before round 1 saying questions are not auto-routed, and how to turn that on. On agents other than Claude Code the line says hooks are Claude Code only for now. It stays quiet if you declined hooks.
