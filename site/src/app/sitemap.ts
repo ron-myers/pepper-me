@@ -6,7 +6,7 @@ export const dynamic = 'force-static'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const articles = getArticles()
-  const pages: MetadataRoute.Sitemap = ['', '/skills/pepper-me', '/skills/pepper-me-init', '/changelog'].map((p) => ({
+  const pages: MetadataRoute.Sitemap = ['', '/skills/pepper-me', '/skills/pepper-me/hooks', '/skills/pepper-me-init', '/changelog'].map((p) => ({
     url: `${SITE_URL}${p}`,
   }))
   if (articles.length === 0) return pages

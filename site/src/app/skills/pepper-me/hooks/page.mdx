@@ -1,0 +1,71 @@
+import { pageMeta } from '@/lib/meta'
+
+export const metadata = pageMeta({
+  title: 'Hooks: route questions through pepper me',
+  description: 'What pepper me hooks write, where, how to turn them off, and why Claude Code runs them outside model approval.',
+  path: '/skills/pepper-me/hooks',
+})
+
+# Hooks
+
+Hooks make your agent ask its questions through pepper me. This page covers what they write, where, and how to remove them.
+
+**Hooks are Claude Code only for now.** On other agents, `pepper me` prints one line saying questions are not auto-routed.
+
+## Read this first
+
+**Hooks run shell commands outside model approval.** Claude Code runs them without asking the model or you. That is why `pepper me hooks on` asks first, shows you exactly what it will write, and records your answer as `hooks.consent` in `~/.pepper-me/config.json`. It writes nothing without `accepted`. It reads consent from that file only, never from a project config, so a repo cannot grant consent for you.
+
+## Commands
+
+```
+pepper me hooks on
+pepper me hooks on project
+pepper me hooks status
+pepper me hooks off
+pepper me hooks reset
+pepper me doctor
+```
+
+- `on` writes the files below. It backs up the settings file first, is safe to run twice, and leaves your other hooks and settings alone. If the settings file is not valid JSON it says so and writes nothing.
+- `off` removes the rule and the hook entries.
+- `reset` does `off` for both scopes, deletes `~/.pepper-me/hooks/` and clears `hooks.consent`. It leaves the settings backups for you to delete.
+- `status` shows consent, the rule, both hook entries and the script, for each scope. It changes nothing.
+- `doctor` finds a missing, stale or duplicated rule, hook entry or script, and offers to repair it once you have accepted hooks. It never repairs a settings file that is not valid JSON.
+
+## What it writes
+
+| Scope | Rule | Hooks |
+|---|---|---|
+| user (default) | `~/.claude/CLAUDE.md` | `~/.claude/settings.json` |
+| `project` | `./CLAUDE.md` | `./.claude/settings.local.json` |
+
+`project` uses `settings.local.json` so the hook is not committed. The rule is.
+
+- The rule goes between `pepper-me:begin` and `pepper-me:end` markers. `off` removes exactly what is between them. Nothing outside the markers is touched.
+- The hooks are a `PreToolUse` entry on `AskUserQuestion` and a `Stop` entry. Both run `~/.pepper-me/hooks/route.sh`, a copy of `skills/pepper-me/references/route.sh`.
+- The script needs `sh` and `jq`. Without `jq` the hooks stay silent.
+
+## What the hooks do
+
+**Inside a pepper me session they stay quiet.** The script reads the session transcript and stays silent once any pepper-me skill has run. It does not rely on the agent remembering anything, so it cannot loop.
+
+**Outside one, the `AskUserQuestion` hook nudges.** It reminds the agent to run pepper me first. Set `hooks.ask_mode` to `block` to hold the first question of a session once instead. The next question goes through, so it cannot loop.
+
+**The Stop hook catches plain-text questions.** It acts only when the last line of the agent's last message is a question of 3 or more words, outside a code fence and not quoted. A question in the middle of a message never counts. It holds at most twice per session. Set `hooks.stop` to `false` to turn it off. The test cases are in `scripts/test-hooks.sh`.
+
+If you tell the agent "no pepper" or "just ask", the rule lets it ask normally.
+
+## Settings
+
+```json
+{
+  "hooks": {
+    "consent": null,
+    "ask_mode": "nudge",
+    "stop": true
+  }
+}
+```
+
+`consent` is `accepted`, `declined` or `null` (not asked). `ask_mode` is `nudge` or `block`. `stop` is `true` or `false`. If you declined, `pepper me` does not print the not-routed line.
