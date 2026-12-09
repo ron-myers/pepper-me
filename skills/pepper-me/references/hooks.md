@@ -1,0 +1,108 @@
+# Hooks
+
+Makes questions go through pepper me. It writes a marked rule into `CLAUDE.md` and a `PreToolUse` hook on `AskUserQuestion` into Claude Code settings. Read this file only for `pepper me hooks`.
+
+Hooks are Claude Code only. On any other agent, say "Hooks are Claude Code only. Nothing was written." in one line and stop.
+
+## Command
+
+`pepper me hooks <on|off|status|reset> [user|project]`
+
+- Scope is `user` unless `project` is given. `reset` and `status` cover both scopes.
+- No subcommand, or an unknown one: print the line above and stop.
+
+## Paths
+
+| Scope | CLAUDE.md | Settings |
+|---|---|---|
+| user | `~/.claude/CLAUDE.md` | `~/.claude/settings.json` |
+| project | `./CLAUDE.md` | `./.claude/settings.local.json` |
+
+Project scope uses `settings.local.json` so the hook is not committed. The `CLAUDE.md` block is.
+
+## What gets written
+
+The rule, between markers. Write it exactly:
+
+```markdown
+<!-- pepper-me:begin (managed by pepper me hooks; remove with `pepper me hooks off`) -->
+## Questions go through pepper-me
+
+Whenever you need to ask me a question, clarify intent, or pick between options, invoke the `pepper-me` skill instead of asking ad hoc. Do this before asking, not after.
+
+- Skip it only when I have just invoked pepper-me, or when I say "no pepper" or "just ask".
+- If the skill is not installed, ask normally and tell me once that pepper-me is missing.
+<!-- pepper-me:end -->
+```
+
+The hook entry, added under `hooks.PreToolUse` in the settings file:
+
+```json
+{
+  "matcher": "AskUserQuestion",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "printf %s '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"pepper-me rule: questions for the user go through the pepper-me skill. If you are not already inside a pepper-me session, stop and invoke pepper-me before asking.\"}}'",
+      "timeout": 5,
+      "statusMessage": "pepper-me check"
+    }
+  ]
+}
+```
+
+Our entry is the one whose command contains `pepper-me rule`. Never touch any other entry.
+
+## Consent
+
+- Read `hooks.consent` from `~/.pepper-me/config.json` only. Never read it from a project config. A repo must not be able to grant consent for you.
+- Values: `accepted`, `declined`, or missing (not asked yet).
+- `on` never writes `CLAUDE.md` or settings unless consent is `accepted`.
+- `off`, `reset` and `status` only remove or read. They need no consent.
+- If `~/.pepper-me/config.json` is not valid JSON, say so, name the file, write nothing and stop.
+
+When `on` runs and consent is not `accepted`, including `declined` (the user typed the command, so ask again):
+
+1. Show what will be written: the two file paths, the rule and the hook entry.
+2. Say this plainly: "Hooks run shell commands outside model approval. Claude Code runs them without asking the model or you."
+3. Ask with AskUserQuestion: "Yes, wire it up (Recommended)", "No, not now".
+4. On yes, set `hooks.consent` to `accepted` in `~/.pepper-me/config.json`. On no, set it to `declined`, write nothing else and stop. Create the file and folder if missing. Keep every other key.
+
+## on
+
+1. Resolve consent (above).
+2. Read the settings file. If it exists and is not valid JSON, say so, name the file, write nothing (not even `CLAUDE.md`) and stop.
+3. If the settings file will change, copy it first to `<settings file>.pepper-me-<YYYYMMDD-HHMMSS>.bak`.
+4. `CLAUDE.md`:
+   - If the markers are there, replace what is between them, markers included, with the rule. If it is identical, change nothing.
+   - If not, append the rule. Add one blank line before it unless the file is empty or already ends in a blank line. Create the file if missing.
+   - Never edit anything outside the markers.
+5. Settings:
+   - Keep every other key and every other hook.
+   - If exactly one of our entries exists and matches the entry above, change nothing.
+   - Otherwise remove all of our entries and add the entry above once. Create `hooks` and `PreToolUse` if missing.
+6. Report in two lines: what was written, what was already there.
+
+## off
+
+1. Read the settings file. If it is not valid JSON, say so, leave it alone and still do step 3.
+2. If it will change, back it up as in `on`. Remove all of our entries. Drop `PreToolUse` or `hooks` only if our removal left them empty.
+3. `CLAUDE.md`: remove the markers and everything between them, plus the one blank line `on` added before them if there is one. Delete the file only if it is now empty.
+4. Leave `hooks.consent` as it is. Report what was removed.
+
+## reset
+
+1. Run `off` for both scopes.
+2. Remove the `hooks` key from `~/.pepper-me/config.json`. Keep every other key.
+3. List the `.pepper-me-*.bak` backups that remain. Leave them. Tell the user they can delete them.
+
+## status
+
+For each scope, one line each:
+
+- consent: `accepted`, `declined` or `not asked`
+- `CLAUDE.md` block: `present`, `missing`, or `duplicated (N)`
+- hook entry: `present`, `missing`, or `duplicated (N)`
+- settings file: `ok`, `missing` or `not valid JSON (left alone)`
+
+Change nothing.

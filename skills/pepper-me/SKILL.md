@@ -1,11 +1,17 @@
 ---
 name: pepper-me
-description: Use when the user says "pepper me", asks to be interviewed before a task, or wants to clarify intent first. Not for "pepper me init" or "pepper init", which belong to the pepper-me-init skill. Not for "pepper me feedback", which belongs to the pepper-me-feedback skill.
+description: Use when the user says "pepper me", asks to be interviewed before a task, or wants to clarify intent first. Not for "pepper me init" or "pepper init", which belong to the pepper-me-init skill. Not for "pepper me feedback", which belongs to the pepper-me-feedback skill. Also handles "pepper me hooks" (on, off, status, reset).
 ---
 
 # Pepper Me
 
 A 30-minute intent session, compressed. Find out what the user wants before doing anything. Ask only what you can't find yourself. Catch conflicts. End with a brief the user approves. Do not start the actual task until the brief is approved.
+
+## Sub-commands
+
+Check the text after the trigger first.
+
+- If it starts with `hooks`, read `references/hooks.md` next to this file and follow it. Then stop. Run no kickoff and write no brief.
 
 ## 0. Load config and arguments
 
@@ -15,6 +21,7 @@ A 30-minute intent session, compressed. Find out what the user wants before doin
 3. If neither exists, use the shared defaults in `references/shared.md` plus these:
    - brief: size auto, save true, path .pepper-me/brief.md, versioning true, auto_start false
    - after_task.run: null
+   - hooks.consent: not asked (only `pepper me hooks on` reads it, and only from `~/.pepper-me/config.json`)
    - conflict_check.repo_files: README.md, CLAUDE.md, AGENTS.md, docs/, .pepper-me/brief.md (`PROJECT.md` is always included)
 4. Parse arguments after the trigger. Any order, all optional:
    - Preset: `quick`, `standard`, `deep`, `audit` (see Presets in `references/shared.md`)

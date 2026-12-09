@@ -40,5 +40,9 @@
 
   "after_task": {
     "run": null
+  },
+
+  "hooks": {
+    "consent": null
   }
 }

@@ -278,9 +278,32 @@ Copy `skills/pepper-me/config.example.json` to `~/.pepper-me/config.json` and ed
   },
   "after_task": {
     "run": null
+  },
+  "hooks": {
+    "consent": null
   }
 }
 ```
+
+`hooks.consent` is `accepted`, `declined` or `null` (not asked). `pepper me hooks on` writes it after you say yes, and reads it only from `~/.pepper-me/config.json`, never from a project config. See [Hooks](#hooks).
+
+### Hooks
+
+Claude Code only. `pepper me hooks on` makes your agent ask its questions through pepper me. It writes a marked rule into `~/.claude/CLAUDE.md` and a `PreToolUse` hook on `AskUserQuestion` into `~/.claude/settings.json`.
+
+```
+pepper me hooks on
+pepper me hooks on project
+pepper me hooks status
+pepper me hooks off
+pepper me hooks reset
+```
+
+- `on` asks first and records your answer as `hooks.consent`. It writes nothing without `accepted`.
+- Hooks run shell commands outside model approval. Claude Code runs them without asking the model or you.
+- `on` backs up `settings.json` before it changes it, and is safe to run twice. It leaves your other hooks and settings alone. If `settings.json` is not valid JSON, it reports that and writes nothing.
+- `project` writes `./CLAUDE.md` and `./.claude/settings.local.json` instead.
+- `off` removes the rule and the hook. `reset` does that for both scopes and clears `hooks.consent`. `status` changes nothing.
 
 ### Privacy
 
