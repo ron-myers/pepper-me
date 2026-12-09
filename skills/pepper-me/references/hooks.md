@@ -11,7 +11,7 @@ Hooks are Claude Code only. On any other agent, say "Hooks are Claude Code only.
 `pepper me doctor` checks the setup and offers to repair it. See Doctor below.
 
 - Scope is `user` unless `project` is given. `reset` and `status` cover both scopes.
-- No subcommand, or an unknown one: print the line above and stop.
+- Bare `hooks` or an unknown subcommand: print the line above and stop.
 
 ## Paths
 
@@ -68,7 +68,7 @@ A second entry goes under `hooks.Stop`. It has no matcher:
 }
 ```
 
-Our entries are the ones whose command contains `.pepper-me/hooks/route.sh`. An older entry whose command contains `pepper-me rule` is ours too (it was an inline `printf`). Never touch any other entry.
+Our hook objects are the ones whose `command` contains `.pepper-me/hooks/route.sh`, or starts with `printf` and contains `pepper-me rule` (the older inline form). Never touch any other hook object. Settings are matcher groups that each hold a `hooks` array. Remove only our hook objects from a group, and delete the group only if its `hooks` array is then empty. Another hook in the same group stays.
 
 The script: `references/route.sh` next to this file. `on` copies it to `~/.pepper-me/hooks/route.sh` for both scopes, so the path survives plugin upgrades. The hook runs the copy.
 
@@ -118,7 +118,8 @@ When `on` runs and consent is not `accepted`, including `declined` (the user typ
 ## on
 
 1. Resolve consent (above).
-2. Read the settings file. If it exists and is not valid JSON, say so, name the file, write nothing (not even `CLAUDE.md`) and stop.
+2. Read the settings file. If it exists and is not valid JSON, say so, name the file, write nothing (not even `CLAUDE.md`) and stop. If `hooks`, `PreToolUse` or `Stop` exist but are not an object or array as expected, treat it the same way. If the settings file or its folder is missing, create it. Write through a symlink, never replace it. For `project`, use the git root of the current folder.
+   Also read `CLAUDE.md`. If its markers are not exactly one begin followed by one end (or none), say so, write nothing and stop.
 3. If `jq` is missing (`command -v jq`), say so in one line and keep going. The hook stays silent without it.
 4. If the settings file will change, copy it first to `<settings file>.pepper-me-<YYYYMMDD-HHMMSS>.bak`.
 5. `CLAUDE.md`:
@@ -129,8 +130,10 @@ When `on` runs and consent is not `accepted`, including `declined` (the user typ
 7. Settings:
    - Keep every other key and every other hook.
    - If exactly one of our entries exists under `PreToolUse` and exactly one under `Stop`, and both match the entries above, change nothing.
-   - Otherwise remove all of our entries and add each entry above once. Create `hooks`, `PreToolUse` and `Stop` if missing.
-8. Report in two lines: what was written, what was already there. Mention `hooks.ask_mode` (`nudge` now, `block` to hold the first question) and `hooks.stop` (`false` turns the Stop hook off).
+   - If the other scope already has our entries, say so in one line. Both scopes together run each hook twice. Ask before continuing.
+   - Otherwise remove all of our hook objects and add each entry above once. Create `hooks`, `PreToolUse` and `Stop` if missing.
+8. Check the file still parses (`jq -e . <file>`). If not, restore the backup and report.
+9. Report in two lines: what was written, what was already there. Mention `hooks.ask_mode` (`nudge` now, `block` to hold the first question) and `hooks.stop` (`false` turns the Stop hook off).
 
 ## off
 
@@ -153,7 +156,7 @@ For each scope, one line each:
 - consent: `accepted`, `declined` or `not asked`
 - `CLAUDE.md` block: `present`, `missing`, or `duplicated (N)`
 - hook entries: `PreToolUse` and `Stop`, each `present`, `missing`, or `duplicated (N)`
-- script: `~/.pepper-me/hooks/route.sh` `present`, `missing` or `differs from the shipped copy`
+- script: `~/.pepper-me/hooks/route.sh` `present`, `missing` or `differs from the shipped copy` (a repair overwrites local edits, so say so)
 - settings file: `ok`, `missing` or `not valid JSON (left alone)`
 
 Change nothing.
@@ -165,6 +168,8 @@ Change nothing.
 Check, for the user scope, and for the project scope if its `CLAUDE.md` block or settings entry exists in the current folder:
 
 - consent: `accepted`, `declined` or `not asked`
+- `hooks` keys in a project `.pepper-me/config.json`: warn, they are ignored
+- wired in both scopes: warn, each hook would run twice
 - `jq`: found or missing
 - each settings file: valid JSON, missing or not valid. A file that is not valid JSON is reported and never repaired.
 - `CLAUDE.md` block: missing, duplicated, stale (differs from the rule above) or ok

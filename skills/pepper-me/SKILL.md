@@ -11,7 +11,7 @@ A 30-minute intent session, compressed. Find out what the user wants before doin
 
 Check the text after the trigger first.
 
-- If it starts with `hooks` or is `doctor`, read `references/hooks.md` next to this file and follow it. Then stop. Run no kickoff and write no brief.
+- If it is exactly `doctor`, or `hooks` followed by nothing or by `on`, `off`, `status` or `reset` (and optionally `user` or `project`), read `references/hooks.md` next to this file and follow it. Then stop. Run no kickoff and write no brief.
 
 ## 0. Load config and arguments
 
@@ -21,6 +21,7 @@ Check the text after the trigger first.
 3. If neither exists, use the shared defaults in `references/shared.md` plus these:
    - brief: size auto, save true, path .pepper-me/brief.md, versioning true, auto_start false
    - after_task.run: null
+   - `hooks.*` keys count only from `~/.pepper-me/config.json`, never from a project config
    - hooks.ask_mode: nudge (`block` holds the first question per session)
    - hooks.stop: true (`false` turns the Stop hook off)
    - hooks.consent: not asked (only `pepper me hooks on` reads it, and only from `~/.pepper-me/config.json`)

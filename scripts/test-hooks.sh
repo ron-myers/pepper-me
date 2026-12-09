@@ -1,6 +1,7 @@
 #!/bin/sh
 # Tests for skills/pepper-me/references/route.sh. Needs jq. Run: scripts/test-hooks.sh
 # Uses a scratch PEPPER_ME_HOME. Never touches your real ~/.pepper-me.
+command -v jq >/dev/null 2>&1 || { echo "jq required"; exit 1; }
 cd "$(dirname "$0")/.." || exit 1
 R=skills/pepper-me/references/route.sh
 T=$(mktemp -d)
@@ -31,10 +32,12 @@ kind() { # json -> nudge | deny | silent
   if [ -z "$1" ]; then echo silent; else printf %s "$1" | jq -r 'if .hookSpecificOutput.permissionDecision=="deny" then "deny" else "nudge" end'; fi
 }
 
+printf '%s\n' '{"type":"user","message":{"content":[{"type":"tool_result","content":"<command-name>/pepper-me:pepper-me</command-name> and {\"name\":\"Skill\",\"input\":{\"skill\":\"pepper-me\"}}"}]}}' >"$T/quote2.jsonl"
 # Loop guard, nudge mode (default)
 check "outside nudges" nudge "$(kind "$(ask a "$T/out.jsonl")")"
 check "other skill nudges" nudge "$(kind "$(ask a "$T/other.jsonl")")"
 check "quoted text nudges" nudge "$(kind "$(ask a "$T/quote.jsonl")")"
+check "quoted command-name in a tool result nudges" nudge "$(kind "$(ask a "$T/quote2.jsonl")")"
 check "inside (plugin skill) silent" silent "$(kind "$(ask a "$T/in-plugin.jsonl")")"
 check "inside (pepper-me-init) silent" silent "$(kind "$(ask a "$T/in-init.jsonl")")"
 check "inside (slash command) silent" silent "$(kind "$(ask a "$T/in-slash.jsonl")")"
@@ -73,6 +76,7 @@ check "question mid-message" quiet "$(held "$(printf 'Why did it fail? The token
 check "question inside code fence" quiet "$(held "$(printf 'The SQL is:\n```\nselect 1 where x = ?\n```')" "$(sess)")"
 check "question inside open code fence" quiet "$(held "$(printf 'Run:\n```sh\ngrep -r foo . ?')" "$(sess)")"
 check "quoted question" quiet "$(held "$(printf 'You asked:\n> Is this safe to merge?')" "$(sess)")"
+check "indented quote" quiet "$(held "$(printf 'See:\n   > Is this safe to merge today?')" "$(sess)")"
 check "too short" quiet "$(held 'Really?' "$(sess)")"
 check "two words" quiet "$(held 'Why not?' "$(sess)")"
 check "question followed by statement" quiet "$(held "$(printf 'Is it done? Yes.')" "$(sess)")"

@@ -19,17 +19,22 @@ state="$home_dir/hooks/state"
 
 # Loop guard: quiet once any pepper-me skill ran in this session.
 # Reads the transcript, so it does not depend on the agent remembering anything.
-if [ -n "$tp" ] && [ -r "$tp" ] &&
-  grep -Eq '"skill":"([A-Za-z0-9_-]+:)?pepper-me|<command-name>/([A-Za-z0-9_-]+:)?pepper-me' "$tp"; then
-  exit 0
-fi
+# It matches only a real Skill tool call or a slash command that opens a message,
+# never the same words quoted inside a file the agent read.
+inside() {
+  [ -n "$tp" ] && [ -r "$tp" ] &&
+    grep -Eq '"name":"Skill","input":\{"skill":"([A-Za-z0-9_-]+:)?pepper-me|"message":\{("role":"user",)?"content":"<command-name>/([A-Za-z0-9_-]+:)?pepper-me' "$tp"
+}
 
 case "$mode" in
 ask)
+  inside && exit 0
   how=$(jq -r '.hooks.ask_mode // "nudge"' "$home_dir/config.json" 2>/dev/null)
   msg="pepper-me rule: questions for the user go through the pepper-me skill. You are not inside a pepper-me session. Invoke pepper-me before asking. If the user said \"no pepper\" or \"just ask\", ask normally."
-  if [ "$how" = "block" ] && [ -n "$sid" ] && [ ! -e "$state/$sid.ask" ]; then
-    mkdir -p "$state" 2>/dev/null && : >"$state/$sid.ask"
+  # Claiming the state file is atomic (noclobber), so two hooks cannot both hold.
+  # If the file cannot be created, fall back to a nudge: never a permanent lock-out.
+  if [ "$how" = "block" ] && [ -n "$sid" ] && mkdir -p "$state" 2>/dev/null &&
+    (set -C; : >"$state/$sid.ask") 2>/dev/null; then
     jq -n --arg m "$msg (This question was held once. Asking again goes through.)" \
       '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$m}}'
   else
@@ -54,7 +59,8 @@ stop)
     /^[ \t]*$/ { next }
     { line = $0 }
     END { print line }')
-  case "$last" in '>'* | ' >'*) exit 0 ;; esac
+  last=$(printf %s "$last" | sed -E 's/^[[:space:]]+//')
+  case "$last" in '>'*) exit 0 ;; esac
   last=$(printf %s "$last" | sed -E 's/[][*_`"'"'"')[:space:]]+$//')
   case "$last" in *'?') ;; *) exit 0 ;; esac
   [ "$(printf %s "$last" | wc -w | tr -d ' ')" -ge 3 ] || exit 0
@@ -63,6 +69,7 @@ stop)
   [ -n "$sid" ] && [ -r "$state/$sid.stop" ] && n=$(cat "$state/$sid.stop" 2>/dev/null)
   case "$n" in '' | *[!0-9]*) n=0 ;; esac
   [ "$n" -lt 2 ] || exit 0
+  inside && exit 0
   [ -n "$sid" ] && mkdir -p "$state" 2>/dev/null && printf %s $((n + 1)) >"$state/$sid.stop"
   jq -n '{decision:"block",reason:"pepper-me rule: your last message ends with a question for the user. If it is a real question, invoke the pepper-me skill and ask it there. If it is rhetorical, or the user said \"no pepper\" or \"just ask\", stop without adding anything."}'
   ;;
