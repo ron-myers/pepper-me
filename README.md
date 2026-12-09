@@ -280,12 +280,13 @@ Copy `skills/pepper-me/config.example.json` to `~/.pepper-me/config.json` and ed
     "run": null
   },
   "hooks": {
-    "consent": null
+    "consent": null,
+    "ask_mode": "nudge"
   }
 }
 ```
 
-`hooks.consent` is `accepted`, `declined` or `null` (not asked). `pepper me hooks on` writes it after you say yes, and reads it only from `~/.pepper-me/config.json`, never from a project config. See [Hooks](#hooks).
+`hooks.consent` is `accepted`, `declined` or `null` (not asked). `pepper me hooks on` writes it after you say yes, and reads it only from `~/.pepper-me/config.json`, never from a project config. `hooks.ask_mode` is `nudge` (default) or `block`. See [Hooks](#hooks).
 
 ### Hooks
 
@@ -300,6 +301,8 @@ pepper me hooks reset
 ```
 
 - `on` asks first and records your answer as `hooks.consent`. It writes nothing without `accepted`.
+- Inside a pepper me session the hook stays quiet. It checks the session transcript, so it cannot loop. Outside one it nudges the agent to run pepper me. With `hooks.ask_mode` set to `block` it holds the first question of a session once, then lets later ones through.
+- It needs `jq`. Without it the hook stays silent. `on` copies the hook script to `~/.pepper-me/hooks/route.sh`.
 - Hooks run shell commands outside model approval. Claude Code runs them without asking the model or you.
 - `on` backs up `settings.json` before it changes it, and is safe to run twice. It leaves your other hooks and settings alone. If `settings.json` is not valid JSON, it reports that and writes nothing.
 - `project` writes `./CLAUDE.md` and `./.claude/settings.local.json` instead.

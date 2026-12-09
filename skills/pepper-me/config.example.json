@@ -43,6 +43,7 @@
   },
 
   "hooks": {
-    "consent": null
+    "consent": null,
+    "ask_mode": "nudge"
   }
 }

@@ -43,7 +43,7 @@ The hook entry, added under `hooks.PreToolUse` in the settings file:
   "hooks": [
     {
       "type": "command",
-      "command": "printf %s '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"pepper-me rule: questions for the user go through the pepper-me skill. If you are not already inside a pepper-me session, stop and invoke pepper-me before asking.\"}}'",
+      "command": "sh \"$HOME/.pepper-me/hooks/route.sh\" ask",
       "timeout": 5,
       "statusMessage": "pepper-me check"
     }
@@ -51,7 +51,20 @@ The hook entry, added under `hooks.PreToolUse` in the settings file:
 }
 ```
 
-Our entry is the one whose command contains `pepper-me rule`. Never touch any other entry.
+Our entry is the one whose command contains `.pepper-me/hooks/route.sh`. An older entry whose command contains `pepper-me rule` is ours too (it was an inline `printf`). Never touch any other entry.
+
+The script: `references/route.sh` next to this file. `on` copies it to `~/.pepper-me/hooks/route.sh` for both scopes, so the path survives plugin upgrades. The hook runs the copy.
+
+## What the hook does
+
+The hook reads the session transcript. If any pepper-me skill (`pepper-me`, `pepper-me-init`, `pepper-me-feedback`, `pepper-me-chat`) already ran in this session, it stays silent. That is the loop guard. It needs no help from you and nothing to clean up.
+
+Outside pepper me, it acts by `hooks.ask_mode` in `~/.pepper-me/config.json`:
+
+- `nudge` (default): adds a reminder to run pepper-me. The question still goes through.
+- `block`: holds the first question of a session, with the reminder as the reason. The next question in that session goes through with the nudge. It cannot loop, because it holds once per session.
+
+Needs `jq`. Without it the hook stays silent.
 
 ## Consent
 
@@ -72,16 +85,18 @@ When `on` runs and consent is not `accepted`, including `declined` (the user typ
 
 1. Resolve consent (above).
 2. Read the settings file. If it exists and is not valid JSON, say so, name the file, write nothing (not even `CLAUDE.md`) and stop.
-3. If the settings file will change, copy it first to `<settings file>.pepper-me-<YYYYMMDD-HHMMSS>.bak`.
-4. `CLAUDE.md`:
+3. If `jq` is missing (`command -v jq`), say so in one line and keep going. The hook stays silent without it.
+4. If the settings file will change, copy it first to `<settings file>.pepper-me-<YYYYMMDD-HHMMSS>.bak`.
+5. `CLAUDE.md`:
    - If the markers are there, replace what is between them, markers included, with the rule. If it is identical, change nothing.
    - If not, append the rule. Add one blank line before it unless the file is empty or already ends in a blank line. Create the file if missing.
    - Never edit anything outside the markers.
-5. Settings:
+6. Script: create `~/.pepper-me/hooks/` if missing. Copy `references/route.sh` there as `route.sh` and make it executable. If it is already identical, change nothing.
+7. Settings:
    - Keep every other key and every other hook.
    - If exactly one of our entries exists and matches the entry above, change nothing.
    - Otherwise remove all of our entries and add the entry above once. Create `hooks` and `PreToolUse` if missing.
-6. Report in two lines: what was written, what was already there.
+8. Report in two lines: what was written, what was already there. Mention `hooks.ask_mode` (`nudge` now, `block` to hold the first question).
 
 ## off
 
@@ -94,7 +109,8 @@ When `on` runs and consent is not `accepted`, including `declined` (the user typ
 
 1. Run `off` for both scopes.
 2. Remove the `hooks` key from `~/.pepper-me/config.json`. Keep every other key.
-3. List the `.pepper-me-*.bak` backups that remain. Leave them. Tell the user they can delete them.
+3. Delete `~/.pepper-me/hooks/` (the script and its per-session state).
+4. List the `.pepper-me-*.bak` backups that remain. Leave them. Tell the user they can delete them.
 
 ## status
 
@@ -103,6 +119,7 @@ For each scope, one line each:
 - consent: `accepted`, `declined` or `not asked`
 - `CLAUDE.md` block: `present`, `missing`, or `duplicated (N)`
 - hook entry: `present`, `missing`, or `duplicated (N)`
+- script: `~/.pepper-me/hooks/route.sh` `present`, `missing` or `differs from the shipped copy`
 - settings file: `ok`, `missing` or `not valid JSON (left alone)`
 
 Change nothing.
