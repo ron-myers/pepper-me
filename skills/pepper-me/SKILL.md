@@ -1,6 +1,6 @@
 ---
 name: pepper-me
-description: Use when the user says "pepper me", asks to be interviewed before a task, or wants to clarify intent first. Not for "pepper me init" or "pepper init", which belong to the pepper-me-init skill. Not for "pepper me feedback", which belongs to the pepper-me-feedback skill. Also handles "pepper me hooks" (on, off, status, reset).
+description: Use when the user says "pepper me", asks to be interviewed before a task, or wants to clarify intent first. Not for "pepper me init" or "pepper init", which belong to the pepper-me-init skill. Not for "pepper me feedback", which belongs to the pepper-me-feedback skill. Also handles "pepper me hooks" (on, off, status, reset) and "pepper me doctor".
 ---
 
 # Pepper Me
@@ -11,7 +11,7 @@ A 30-minute intent session, compressed. Find out what the user wants before doin
 
 Check the text after the trigger first.
 
-- If it starts with `hooks`, read `references/hooks.md` next to this file and follow it. Then stop. Run no kickoff and write no brief.
+- If it starts with `hooks` or is `doctor`, read `references/hooks.md` next to this file and follow it. Then stop. Run no kickoff and write no brief.
 
 ## 0. Load config and arguments
 

@@ -8,6 +8,8 @@ Hooks are Claude Code only. On any other agent, say "Hooks are Claude Code only.
 
 `pepper me hooks <on|off|status|reset> [user|project]`
 
+`pepper me doctor` checks the setup and offers to repair it. See Doctor below.
+
 - Scope is `user` unless `project` is given. `reset` and `status` cover both scopes.
 - No subcommand, or an unknown one: print the line above and stop.
 
@@ -155,3 +157,25 @@ For each scope, one line each:
 - settings file: `ok`, `missing` or `not valid JSON (left alone)`
 
 Change nothing.
+
+## Doctor
+
+`pepper me doctor`. Claude Code only, like the rest of this file.
+
+Check, for the user scope, and for the project scope if its `CLAUDE.md` block or settings entry exists in the current folder:
+
+- consent: `accepted`, `declined` or `not asked`
+- `jq`: found or missing
+- each settings file: valid JSON, missing or not valid. A file that is not valid JSON is reported and never repaired.
+- `CLAUDE.md` block: missing, duplicated, stale (differs from the rule above) or ok
+- hook entries, `PreToolUse` and `Stop`: missing, duplicated, stale or ok. An older inline `printf` entry is stale.
+- `~/.pepper-me/hooks/route.sh`: missing, differs from `references/route.sh`, or ok
+
+If nothing is wired anywhere, say "Hooks are not wired. Run `pepper me hooks on`." and stop.
+
+Then:
+
+1. Print one line per check, with the fix if it is not ok.
+2. If everything is ok, say so and stop.
+3. If consent is not `accepted`, change nothing. Say "Run `pepper me hooks on` to approve repairs."
+4. Otherwise ask with AskUserQuestion: "Repair now (Recommended)", "Leave it". On repair, do only the `on` steps the checks found broken, with the same backup rule. Leave anything that is ok alone. Then print the checks again.
