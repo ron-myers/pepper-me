@@ -308,7 +308,9 @@ pepper me hooks reset
 - Hooks run shell commands outside model approval. Claude Code runs them without asking the model or you.
 - `on` backs up `settings.json` before it changes it, and is safe to run twice. It leaves your other hooks and settings alone. If `settings.json` is not valid JSON, it reports that and writes nothing.
 - `project` writes `./CLAUDE.md` and `./.claude/settings.local.json` instead.
+- When no hook is wired, `pepper me` prints one line before round 1 saying questions are not auto-routed, and how to turn that on. On agents other than Claude Code the line says hooks are Claude Code only for now. It stays quiet if you declined hooks.
 - `off` removes the rule and the hook. `reset` does that for both scopes and clears `hooks.consent`. `status` changes nothing.
+- `pepper me doctor` checks the rule, both hook entries and the script. It reports what is missing, duplicated or stale, and offers to repair it once you have accepted hooks. It never repairs a `settings.json` that is not valid JSON.
 
 ### Privacy
 

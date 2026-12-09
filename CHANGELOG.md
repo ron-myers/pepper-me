@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.0 - 2026-12-09
+
+- New `pepper me hooks on|off|status|reset` (#89), Claude Code only. `on` writes a marked rule into `CLAUDE.md` and hooks into `settings.json` (or `settings.local.json` for `project`). It backs up settings first, is safe to run twice, leaves other hooks alone and leaves a settings file that is not valid JSON untouched. New file `skills/pepper-me/references/hooks.md`.
+- `on` needs consent (#90), stored as `hooks.consent` in `~/.pepper-me/config.json`. It is never read from a project config. New config keys `hooks.consent`, `hooks.ask_mode` (`nudge` default, `block`) and `hooks.stop` (default `true`).
+- The hook script `references/route.sh` reads the session transcript and stays quiet inside any pepper-me session (#93). With `ask_mode: block` it holds the first question of a session once, so it cannot loop.
+- A `Stop` hook catches questions asked in plain text (#94). It acts only on a trailing question of 3 or more words outside a code fence, holds at most twice per session, and skips pepper-me sessions. Cases are in `scripts/test-hooks.sh`.
+- New `pepper me doctor` (#91) checks and repairs the setup, with consent.
+- `pepper me` prints one line before round 1 when no hook is wired (#92). It stays quiet if you declined hooks.
+- The hook script needs `sh` and `jq`. Without `jq` the hooks stay silent.
+
 ## 0.12.0 - 2026-12-05
 
 - `pepper-me-chat` knows what each personal agent can offer when it gathers context (#77). New file `skills/pepper-me-chat/references/context-sources.md`. It asks before searching past chats, as it already did for connected apps.

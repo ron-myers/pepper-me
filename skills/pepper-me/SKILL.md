@@ -40,6 +40,11 @@ Check the text after the trigger first.
 5. Resolve auto start once. It is on if `brief.auto_start` is true, or if `auto` was passed. `no-auto` turns it off. Sections 8, 10 and 11 say "auto start is on" for this result.
 6. Resolve the follow-up once. It is `<name>` if `after:<name>` was passed, even when `after_task.run` is null. Otherwise it is `after_task.run`. `no-after` clears it, wins if `after:<name>` is also passed, and does nothing when none is set. An empty string in `after_task.run` counts as null. Section 11a says "the follow-up" for this result.
 
+7. Print the hook notice once, before round 1, unless `hooks.consent` is `declined`.
+   - Not Claude Code: "Questions are not auto-routed through pepper me on this agent. Hooks are Claude Code only for now."
+   - Claude Code: read `~/.claude/settings.json` and `.claude/settings.local.json`. If neither has a command containing `.pepper-me/hooks/route.sh`, print "Questions are not auto-routed through pepper me. Run `pepper me hooks on` to turn that on." Print nothing if one does. If a file is unreadable, print nothing.
+   - Print it as one plain line. Never ask about it. Never run `hooks on` yourself.
+
 ## 1. Gather context silently
 
 Before asking anything, collect what is already known. Record every fact with its source. How far to look depends on `research` (see Research in `references/shared.md`). With `none`, skip the repo (`PROJECT.md` too), memory and session reads below and use only this session.
