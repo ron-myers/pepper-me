@@ -1,6 +1,6 @@
 # Hooks
 
-Makes questions go through pepper me. It writes a marked rule into `CLAUDE.md` and a `PreToolUse` hook on `AskUserQuestion` into Claude Code settings. Read this file only for `pepper me hooks`.
+Makes questions go through pepper me. It writes a marked rule into `CLAUDE.md`, a `PreToolUse` hook on `AskUserQuestion` and a `Stop` hook into Claude Code settings. Read this file only for `pepper me hooks`.
 
 Hooks are Claude Code only. On any other agent, say "Hooks are Claude Code only. Nothing was written." in one line and stop.
 
@@ -51,7 +51,22 @@ The hook entry, added under `hooks.PreToolUse` in the settings file:
 }
 ```
 
-Our entry is the one whose command contains `.pepper-me/hooks/route.sh`. An older entry whose command contains `pepper-me rule` is ours too (it was an inline `printf`). Never touch any other entry.
+A second entry goes under `hooks.Stop`. It has no matcher:
+
+```json
+{
+  "hooks": [
+    {
+      "type": "command",
+      "command": "sh \"$HOME/.pepper-me/hooks/route.sh\" stop",
+      "timeout": 5,
+      "statusMessage": "pepper-me check"
+    }
+  ]
+}
+```
+
+Our entries are the ones whose command contains `.pepper-me/hooks/route.sh`. An older entry whose command contains `pepper-me rule` is ours too (it was an inline `printf`). Never touch any other entry.
 
 The script: `references/route.sh` next to this file. `on` copies it to `~/.pepper-me/hooks/route.sh` for both scopes, so the path survives plugin upgrades. The hook runs the copy.
 
@@ -64,7 +79,24 @@ Outside pepper me, it acts by `hooks.ask_mode` in `~/.pepper-me/config.json`:
 - `nudge` (default): adds a reminder to run pepper-me. The question still goes through.
 - `block`: holds the first question of a session, with the reminder as the reason. The next question in that session goes through with the nudge. It cannot loop, because it holds once per session.
 
-Needs `jq`. Without it the hook stays silent.
+### The Stop hook
+
+It catches a question asked in plain text, which the `AskUserQuestion` hook cannot see. It runs at the end of every turn but acts only on a trailing question. The last message counts only if all of these hold:
+
+- its last non-empty line ends in `?`, ignoring trailing `*`, `_`, backticks, quotes and brackets
+- that line is not inside a code fence and does not start with `>`
+- that line has at least 3 words
+
+If so, it asks the agent once to run pepper-me. It stays quiet when:
+
+- a pepper-me skill already ran in the session (same guard as above)
+- the agent is already continuing from an earlier hold (`stop_hook_active`)
+- it has already held twice this session, so "just ask" is not nagged
+- `hooks.stop` is `false`
+
+A question in the middle of a message never counts. `scripts/test-hooks.sh` in the repo holds the test cases.
+
+Needs `jq`. Without it the hooks stay silent.
 
 ## Consent
 
@@ -94,14 +126,14 @@ When `on` runs and consent is not `accepted`, including `declined` (the user typ
 6. Script: create `~/.pepper-me/hooks/` if missing. Copy `references/route.sh` there as `route.sh` and make it executable. If it is already identical, change nothing.
 7. Settings:
    - Keep every other key and every other hook.
-   - If exactly one of our entries exists and matches the entry above, change nothing.
-   - Otherwise remove all of our entries and add the entry above once. Create `hooks` and `PreToolUse` if missing.
-8. Report in two lines: what was written, what was already there. Mention `hooks.ask_mode` (`nudge` now, `block` to hold the first question).
+   - If exactly one of our entries exists under `PreToolUse` and exactly one under `Stop`, and both match the entries above, change nothing.
+   - Otherwise remove all of our entries and add each entry above once. Create `hooks`, `PreToolUse` and `Stop` if missing.
+8. Report in two lines: what was written, what was already there. Mention `hooks.ask_mode` (`nudge` now, `block` to hold the first question) and `hooks.stop` (`false` turns the Stop hook off).
 
 ## off
 
 1. Read the settings file. If it is not valid JSON, say so, leave it alone and still do step 3.
-2. If it will change, back it up as in `on`. Remove all of our entries. Drop `PreToolUse` or `hooks` only if our removal left them empty.
+2. If it will change, back it up as in `on`. Remove all of our entries. Drop `PreToolUse`, `Stop` or `hooks` only if our removal left them empty.
 3. `CLAUDE.md`: remove the markers and everything between them, plus the one blank line `on` added before them if there is one. Delete the file only if it is now empty.
 4. Leave `hooks.consent` as it is. Report what was removed.
 
@@ -118,7 +150,7 @@ For each scope, one line each:
 
 - consent: `accepted`, `declined` or `not asked`
 - `CLAUDE.md` block: `present`, `missing`, or `duplicated (N)`
-- hook entry: `present`, `missing`, or `duplicated (N)`
+- hook entries: `PreToolUse` and `Stop`, each `present`, `missing`, or `duplicated (N)`
 - script: `~/.pepper-me/hooks/route.sh` `present`, `missing` or `differs from the shipped copy`
 - settings file: `ok`, `missing` or `not valid JSON (left alone)`
 

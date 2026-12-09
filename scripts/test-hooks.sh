@@ -53,5 +53,43 @@ check "unknown mode nudges" nudge "$(kind "$(ask f "$T/out.jsonl")")"
 echo 'not json' >"$PEPPER_ME_HOME/config.json"
 check "bad config nudges" nudge "$(kind "$(ask g "$T/out.jsonl")")"
 
+# Stop hook: what counts as a trailing question
+stop() { # message [extra jq object merged into input]
+  jq -n --arg m "$1" --arg s "${2:-s1}" '{session_id:$s,last_assistant_message:$m}' | sh "$R" stop
+}
+held() { if [ -n "$(stop "$1" "$2")" ]; then echo hold; else echo quiet; fi; }
+echo '{}' >"$PEPPER_ME_HOME/config.json"
+sess() { printf "s%s" "$(od -An -N4 -tu4 /dev/urandom | tr -d " ")"; }
+silent() { if [ -n "$1" ]; then echo hold; else echo quiet; fi; }
+# Should hold
+check "plain trailing question" hold "$(held 'Done. Want me to commit this?' "$(sess)")"
+check "bold question" hold "$(held 'Which one do you prefer, **A** or **B**?' "$(sess)")"
+check "question in quotes" hold "$(held 'Should I go ahead with "the rename"?' "$(sess)")"
+check "question then blank lines" hold "$(held "$(printf 'Ready.\n\nShall I open the PR?\n\n')" "$(sess)")"
+check "list item question" hold "$(held "$(printf 'Options:\n- Do you want A?\n- Do you want B?')" "$(sess)")"
+# Should stay quiet (false positives)
+check "no question" quiet "$(held 'All done. Tests pass.' "$(sess)")"
+check "question mid-message" quiet "$(held "$(printf 'Why did it fail? The token expired.\nFixed it.')" "$(sess)")"
+check "question inside code fence" quiet "$(held "$(printf 'The SQL is:\n```\nselect 1 where x = ?\n```')" "$(sess)")"
+check "question inside open code fence" quiet "$(held "$(printf 'Run:\n```sh\ngrep -r foo . ?')" "$(sess)")"
+check "quoted question" quiet "$(held "$(printf 'You asked:\n> Is this safe to merge?')" "$(sess)")"
+check "too short" quiet "$(held 'Really?' "$(sess)")"
+check "two words" quiet "$(held 'Why not?' "$(sess)")"
+check "question followed by statement" quiet "$(held "$(printf 'Is it done? Yes.')" "$(sess)")"
+check "empty message" quiet "$(held '' "$(sess)")"
+# Guards
+check "stop_hook_active is quiet" quiet "$(silent "$(jq -n '{session_id:"g1",stop_hook_active:true,last_assistant_message:"Want me to commit this?"}' | sh "$R" stop)")"
+check "inside pepper me is quiet" quiet "$(silent "$(jq -n --arg t "$T/in-plugin.jsonl" '{session_id:"g2",transcript_path:$t,last_assistant_message:"Want me to commit this?"}' | sh "$R" stop)")"
+check "holds at most twice per session" "hold hold quiet" "$(echo "$(held 'Want me to commit this?' cap) $(held 'Want me to commit this?' cap) $(held 'Want me to commit this?' cap)")"
+echo '{"hooks":{"stop":false}}' >"$PEPPER_ME_HOME/config.json"
+check "hooks.stop false is quiet" quiet "$(held 'Want me to commit this?' "$(sess)")"
+echo '{}' >"$PEPPER_ME_HOME/config.json"
+check "stop output is valid hook JSON" block "$(stop 'Want me to commit this?' j1 | jq -r '.decision')"
+# Falls back to the transcript when the input has no last_assistant_message
+printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"text","text":"Done.\n\nShall I open the PR?"}]}}' >"$T/last-q.jsonl"
+printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"text","text":"Done."}]}}' >"$T/last-s.jsonl"
+check "transcript fallback holds" block "$(jq -n --arg t "$T/last-q.jsonl" '{session_id:"t1",transcript_path:$t}' | sh "$R" stop | jq -r '.decision')"
+check "transcript fallback quiet" quiet "$(silent "$(jq -n --arg t "$T/last-s.jsonl" '{session_id:"t2",transcript_path:$t}' | sh "$R" stop)")"
+
 printf '%s passed, %s failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

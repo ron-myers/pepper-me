@@ -44,6 +44,7 @@
 
   "hooks": {
     "consent": null,
-    "ask_mode": "nudge"
+    "ask_mode": "nudge",
+    "stop": true
   }
 }

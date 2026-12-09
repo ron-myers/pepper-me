@@ -22,6 +22,7 @@ Check the text after the trigger first.
    - brief: size auto, save true, path .pepper-me/brief.md, versioning true, auto_start false
    - after_task.run: null
    - hooks.ask_mode: nudge (`block` holds the first question per session)
+   - hooks.stop: true (`false` turns the Stop hook off)
    - hooks.consent: not asked (only `pepper me hooks on` reads it, and only from `~/.pepper-me/config.json`)
    - conflict_check.repo_files: README.md, CLAUDE.md, AGENTS.md, docs/, .pepper-me/brief.md (`PROJECT.md` is always included)
 4. Parse arguments after the trigger. Any order, all optional:
