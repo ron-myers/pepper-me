@@ -19,7 +19,7 @@ Winning means adoption by other developers.
 - Non-developers using agents, such as PMs and founders
 
 ## Stack and commands
-The skills are Markdown and JSON only. They have no build, test or lint commands.
+The skills are Markdown and JSON, plus one shell script for the Claude Code hooks (`skills/pepper-me/references/route.sh`, needs `sh` and `jq`). There is no build or lint. `scripts/test-hooks.sh` tests the script.
 
 | Task | Command |
 |---|---|

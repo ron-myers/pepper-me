@@ -216,9 +216,16 @@ Copy `skills/pepper-me/config.example.json` to `~/.pepper-me/config.json` and ed
   },
   "after_task": {
     "run": null
+  },
+  "hooks": {
+    "consent": null,
+    "ask_mode": "nudge",
+    "stop": true
   }
 }
 ```
+
+`hooks` controls question routing in Claude Code. See [Hooks](/skills/pepper-me/hooks).
 
 ## Other agents
 

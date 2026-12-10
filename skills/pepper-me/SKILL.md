@@ -1,11 +1,17 @@
 ---
 name: pepper-me
-description: Use when the user says "pepper me", asks to be interviewed before a task, or wants to clarify intent first. Not for "pepper me init" or "pepper init", which belong to the pepper-me-init skill. Not for "pepper me feedback", which belongs to the pepper-me-feedback skill.
+description: Use when the user says "pepper me", asks to be interviewed before a task, or wants to clarify intent first. Not for "pepper me init" or "pepper init", which belong to the pepper-me-init skill. Not for "pepper me feedback", which belongs to the pepper-me-feedback skill. Also handles "pepper me hooks" (on, off, status, reset) and "pepper me doctor".
 ---
 
 # Pepper Me
 
 A 30-minute intent session, compressed. Find out what the user wants before doing anything. Ask only what you can't find yourself. Catch conflicts. End with a brief the user approves. Do not start the actual task until the brief is approved.
+
+## Sub-commands
+
+Check the text after the trigger first.
+
+- If it is exactly `doctor`, or `hooks` followed by nothing or by `on`, `off`, `status` or `reset` (and optionally `user` or `project`), read `references/hooks.md` next to this file and follow it. Then stop. Run no kickoff and write no brief.
 
 ## 0. Load config and arguments
 
@@ -15,6 +21,10 @@ A 30-minute intent session, compressed. Find out what the user wants before doin
 3. If neither exists, use the shared defaults in `references/shared.md` plus these:
    - brief: size auto, save true, path .pepper-me/brief.md, versioning true, auto_start false
    - after_task.run: null
+   - `hooks.*` keys count only from `~/.pepper-me/config.json`, never from a project config
+   - hooks.ask_mode: nudge (`block` holds the first question per session)
+   - hooks.stop: true (`false` turns the Stop hook off)
+   - hooks.consent: not asked (only `pepper me hooks on` reads it, and only from `~/.pepper-me/config.json`)
    - conflict_check.repo_files: README.md, CLAUDE.md, AGENTS.md, docs/, .pepper-me/brief.md (`PROJECT.md` is always included)
 4. Parse arguments after the trigger. Any order, all optional:
    - Preset: `quick`, `standard`, `deep`, `audit` (see Presets in `references/shared.md`)
@@ -30,6 +40,10 @@ A 30-minute intent session, compressed. Find out what the user wants before doin
    Then resolve every setting once with Presets in `references/shared.md`: defaults, then the preset, then the config files, then these arguments.
 5. Resolve auto start once. It is on if `brief.auto_start` is true, or if `auto` was passed. `no-auto` turns it off. Sections 8, 10 and 11 say "auto start is on" for this result.
 6. Resolve the follow-up once. It is `<name>` if `after:<name>` was passed, even when `after_task.run` is null. Otherwise it is `after_task.run`. `no-after` clears it, wins if `after:<name>` is also passed, and does nothing when none is set. An empty string in `after_task.run` counts as null. Section 11a says "the follow-up" for this result.
+7. Print the hook notice once, before round 1, unless `hooks.consent` is `declined`.
+   - Not Claude Code: "Questions are not auto-routed through pepper me on this agent. Hooks are Claude Code only for now."
+   - Claude Code: read `~/.claude/settings.json` and `.claude/settings.local.json`. If neither has a command containing `.pepper-me/hooks/route.sh`, print "Questions are not auto-routed through pepper me. Run `pepper me hooks on` to turn that on." Print nothing if one does. If a file is unreadable, print nothing.
+   - Print it as one plain line. Never ask about it. Never run `hooks on` yourself.
 
 ## 1. Gather context silently
 

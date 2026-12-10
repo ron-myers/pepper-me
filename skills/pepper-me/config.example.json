@@ -40,5 +40,11 @@
 
   "after_task": {
     "run": null
+  },
+
+  "hooks": {
+    "consent": null,
+    "ask_mode": "nudge",
+    "stop": true
   }
 }
