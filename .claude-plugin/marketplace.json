@@ -4,6 +4,7 @@
     "name": "Ron Myers",
     "url": "https://github.com/ron-myers"
   },
+  "description": "Run a kickoff meeting with your agent before it starts work.",
   "plugins": [
     {
       "name": "pepper-me",
