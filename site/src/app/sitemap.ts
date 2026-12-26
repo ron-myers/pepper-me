@@ -28,7 +28,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Only hubs with articles; empty hubs are noindex.
     ...TOPICS.flatMap((t) => {
       const inTopic = articles.filter((a) => a.topic === t.slug)
-      return inTopic.length ? [{ url: `${SITE_URL}/topics/${t.slug}`, lastModified: lastUpdated(inTopic[0]) }] : []
+      if (!inTopic.length) return []
+      // ISO dates sort as strings, so the max is the hub's latest change.
+      const lastModified = inTopic.map(lastUpdated).sort().at(-1)
+      return [{ url: `${SITE_URL}/topics/${t.slug}`, lastModified }]
     }),
     ...articles.map((a) => ({ url: `${SITE_URL}/articles/${a.slug}`, lastModified: lastUpdated(a) })),
   ]

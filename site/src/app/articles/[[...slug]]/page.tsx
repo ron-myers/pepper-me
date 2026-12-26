@@ -176,14 +176,15 @@ export default async function ArticlesPage({ params }: Props) {
   const { article } = r
   const { default: Body } = await article.body()
   const updated = lastUpdated(article)
+  const topic = getTopic(article.topic)
 
   return (
     <article className="page doc article">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(article) }} />
       <header>
-        {getTopic(article.topic) && (
+        {topic && (
           <p className="kicker fine">
-            <Link href={`/topics/${article.topic}`}>{getTopic(article.topic)?.name}</Link> · {KIND_LABEL[article.kind]}
+            <Link href={`/topics/${topic.slug}`}>{topic.name}</Link> · {KIND_LABEL[article.kind]}
           </p>
         )}
         <h1>{article.title}</h1>

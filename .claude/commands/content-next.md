@@ -30,7 +30,8 @@ Write the piece in plain prose. Everything below the steps is the standard it mu
 ## 3. Branch
 
 - Start from a clean tree. If `git status --porcelain` shows changes you didn't make, stop and report them. Never stash or discard them.
-- `git fetch origin && git switch -c content/<slug> origin/stable`.
+- Run `git fetch origin`. If a `content/<slug>` branch already exists from an earlier tick, check `gh pr list --head content/<slug>`. If it has an open PR, finish that PR from step 6 on. If not, delete the branch.
+- `git switch -c content/<slug> origin/stable`.
 
 ## 4. Write
 
