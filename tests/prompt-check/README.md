@@ -26,7 +26,7 @@ One JSON object per line:
 claude plugin test .
 ```
 
-The test file is kept out of `hooks/`. It is not left out of the install: `plugin.json` has no exclude field (`claude plugin validate` rejects `exclude`, `files` and `ignore`), so `tests/` ships with the plugin.
+The test file is kept out of `hooks/`. It is not left out of the install: `plugin.json` has no exclude field (`claude plugin validate` flags `exclude`, `files` and `ignore` as unknown fields), so `tests/` ships with the plugin.
 
 ## Scoring
 
