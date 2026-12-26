@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.0 - 2026-12-26
+
+- The two closing cards are now one (#97). `pepper-me` asks "Before I write the brief: anything missing or risky?" and `pepper-me-init` asks "Before I write it: anything missing or risky a new teammate should know?" A risk goes under Risks (`pepper-me`) or under Never do or Open items (`pepper-me-init`).
+- `ask_what_i_missed` alone turns the closing card on. `end` and `every_round` ask it at any heat and any rigor. `off` skips it.
+- `relentless` rigor no longer adds a separate "What would make this fail?" card. With `relentless` and `ask_what_i_missed: off` there is no closing card.
+- The `every_round` card after each round is unchanged: "Anything I didn't ask that matters?"
+
 ## 0.14.0 - 2026-12-26
 
 - The brief now always shows in chat before the approve card, even when it is saved to a file (#85). Before, a saved brief could count as shown, and in Claude Code the approve dialog could cover it. This applies to `pepper-me`, `pepper-me-init` (`PROJECT.md`) and `pepper-me-chat`.

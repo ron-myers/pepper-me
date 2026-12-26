@@ -130,10 +130,10 @@ Stop when all of these hold, or the heat limit or `max_questions` is reached:
 - no hard conflicts are open
 - intent (why, who, done) is settled
 
-Then ask the closing cards (see Closing cards in `references/shared.md`):
+Then ask the closing card (see Closing card in `references/shared.md`):
 
-- If `ask_what_i_missed` is `end` or `every_round` (`true` counts as `end`), ask: "Anything I didn't ask that matters?" Options: "No, write the brief (Recommended)", "Yes" (user types it in Other).
-- If rigor is `relentless`, then ask the fail card: "What would make this fail?" Options: "Nothing comes to mind, write the brief (Recommended)", "Something does" (user types it in Other). Log the answer under Risks. It runs at any heat.
+- If `ask_what_i_missed` is `end` or `every_round` (`true` counts as `end`), ask: "Before I write the brief: anything missing or risky?" Options: "No, write the brief (Recommended)", "Yes" (user types it in Other).
+- Log a risk under Risks. Log anything else where it fits in the brief.
 
 ## 8. Red flags
 

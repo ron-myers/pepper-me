@@ -76,7 +76,6 @@ Rigor sets how hard you press on each answer. Heat does not do this. Heat only s
   - When a success criterion or a claim is vague, ask for a number, an example or evidence. Ask it as plain text, even when `answer_style` is `choice`.
   - For each high-risk decision, ask "What would make this the wrong call?"
   - A vague answer gets up to 3 re-asks. Make each one sharper than the last. Then log an assumption.
-  - Ask the fail card at the end (see Closing cards).
 
 An answer is vague when it picks no option and gives no fact you could check.
 
@@ -124,7 +123,7 @@ Only when `other_sessions.enabled` is true, or `research` is `deep` and no confi
 Use AskUserQuestion, except where `answer_style` or relentless rigor calls for plain text. Each call holds up to `questions_per_round` questions (tool max is 4). Conflict cards always use AskUserQuestion.
 
 - `questions_per_round` is a number from 1 to 4, or `auto`. With `auto`, count the unknowns that don't depend on each other and ask that many, at least 1 and at most 4.
-- `max_questions`, when set, caps the questions you ask across all rounds. Count every re-ask and every plain-text question. Do not count the reflection check, conflict cards, closing cards or the approve card. A value below 1 or not a number counts as null.
+- `max_questions`, when set, caps the questions you ask across all rounds. Count every re-ask and every plain-text question. Do not count the reflection check, conflict cards, catch-all cards, the closing card or the approve card. A value below 1 or not a number counts as null.
   - If fewer slots remain than the round has questions, ask the top-scored ones.
   - A small cap wins over carried-over questions (a bare `pepper me`) and over the relentless goal test.
   - When the cap is reached, stop asking and log each remaining high-risk unknown as an assumption (an Open item in `pepper-me-init`). A hard conflict still gets its card.
@@ -147,7 +146,7 @@ Use AskUserQuestion, except where `answer_style` or relentless rigor calls for p
 
 ### Recommend
 
-`recommend` applies to interview questions only. Fixed cards (reflection check, approve, closing cards) keep their labels.
+`recommend` applies to interview questions only. Fixed cards (reflection check, approve, catch-all, closing card) keep their labels.
 
 - **always:** put your best guess first and add "(Recommended)" to its label.
 - **sourced:** when the guess comes from a file, memory or past session, put it first, add "(Recommended)" and cite the source in the option description. Otherwise add no marker and do not order options by your guess.
@@ -163,13 +162,13 @@ Use AskUserQuestion, except where `answer_style` or relentless rigor calls for p
 
 If `show_progress` is true, write one plain-text line before each round, round 1 included: "Round 2 of up to 3." The number after "up to" is the heat limit named in the skill. When the limit is 1, write "Round 1 of 1." If `max_questions` is set, add " 7 of 12 questions asked so far." Write no line after the last round.
 
-### Closing cards
+### Closing card
 
-Closing cards come after the stop test. They never count toward `max_questions`. If the user said "go", "enough" or "write it", skip every closing card.
+The closing card comes after the stop test. It is one card that asks for anything missing and anything risky. The skill gives its wording. It never counts toward `max_questions`. If the user said "go", "enough" or "write it", skip it and every catch-all card.
 
-- `ask_what_i_missed` is `end` or `every_round`: ask the catch-all card once at the end. With `every_round`, also ask it after each round except the last: "Anything I didn't ask that matters?" with options "No, keep going (Recommended)" and "Yes" (the user types it in Other).
-- `off`: skip the catch-all.
-- `default_rigor` is `relentless`: ask the fail card, after the catch-all. It runs at any heat.
+- `ask_what_i_missed` is `end` or `every_round`: ask the closing card once at the end, at any heat and any rigor.
+- `every_round` also asks the catch-all card after each round except the last: "Anything I didn't ask that matters?" with options "No, keep going (Recommended)" and "Yes" (the user types it in Other).
+- `off`: skip the closing card and the catch-all card.
 
 If AskUserQuestion isn't available, ask in plain text: numbered questions, lettered options, recommended option marked, up to 4 per message. The user can reply "1a 2c 3b".
 

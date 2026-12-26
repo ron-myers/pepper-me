@@ -120,7 +120,7 @@ Agent:   Brief saved to .pepper-me/brief.md. Approve to start?
 - **Ranked by risk.** Each unknown is scored by cost of a wrong guess times how unsure the agent is. High scores become questions. Low scores become stated assumptions you can veto in the brief.
 - **Batched questions.** Up to 4 clickable questions per card, grouped so none depend on each other.
 - **Handles messy answers.** Vague, skipped, "you decide" and "go" each have defined behavior. Say `go` at any point to jump to the brief.
-- **Clear finish line.** It stops when every high-risk unknown has an answer or a logged assumption, then asks one last thing: "What didn't I ask?" With `relentless` rigor it also asks "What would make this fail?"
+- **Clear finish line.** It stops when every high-risk unknown has an answer or a logged assumption, then asks one last thing: "Before I write the brief: anything missing or risky?"
 - **Answers travel.** With other-session lookup on, answers you gave in other sessions appear as one-tap recommendations labelled with their source. You still confirm each one.
 - **Check-ins mid-task.** Run it again when the work drifts. The brief bumps a version and the decision log keeps the history.
 
@@ -159,7 +159,7 @@ Three settings, three jobs:
 - **Rigor** is how hard it presses on each answer.
   - `gentle` takes answers as given and logs gaps as assumptions.
   - `firm` rephrases a vague answer once, then logs an assumption.
-  - `relentless` tests the goal in round 1, asks for numbers or evidence, asks "What would make this the wrong call?", re-asks a vague answer up to 3 times, and ends with "What would make this fail?" at any heat.
+  - `relentless` tests the goal in round 1, asks for numbers or evidence, asks "What would make this the wrong call?", and re-asks a vague answer up to 3 times.
 - **Tone** is the wording. It never changes how often it follows up.
 
 "You decide", `go`, `enough` and `write it` end the pressure at every level.
@@ -194,7 +194,7 @@ A preset named in a config file sits below your config keys. A preset typed as a
 | `recommend` | `always`, `sourced` (only when the guess cites a file, memory or session), `never` | `always` |
 | `research` | `none`, `light` (repo and memory), `deep` (adds git history, linked issues and other sessions, unless you opted out) | `light` |
 | `reflect` | `off`, `start`, `every_round` | `start` |
-| `ask_what_i_missed` | `off`, `end`, `every_round`. `true` means `end`, `false` means `off`. | `end` |
+| `ask_what_i_missed` | `off`, `end`, `every_round`. `end` asks one closing card: anything missing or risky. `every_round` also asks "Anything I didn't ask that matters?" after each round. `true` means `end`, `false` means `off`. | `end` |
 | `show_progress` | `true`, `false`. Prints "Round 2 of up to 3." | `true` |
 
 ### The brief

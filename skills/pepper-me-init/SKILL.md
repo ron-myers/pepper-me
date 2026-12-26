@@ -120,10 +120,10 @@ Stop when all hold, or the heat limit or `max_questions` is reached:
 - no hard conflicts are open
 - the build, test, and run commands are confirmed or listed as open
 
-Then ask the closing cards (see Closing cards in `references/shared.md`):
+Then ask the closing card (see Closing card in `references/shared.md`):
 
-- If `ask_what_i_missed` is `end` or `every_round` (`true` counts as `end`), ask: "Anything I didn't ask that a new teammate should know?" Options: "No, write it (Recommended)", "Yes".
-- If rigor is `relentless`, then ask the fail card: "What's the mistake people make here most often?" Options: "Nothing comes to mind, write it (Recommended)", "Something does" (user types it in Other). Log the answer under Never do or Open items. It runs at any heat.
+- If `ask_what_i_missed` is `end` or `every_round` (`true` counts as `end`), ask: "Before I write it: anything missing or risky a new teammate should know?" Options: "No, write it (Recommended)", "Yes" (user types it in Other).
+- Log a risk under Never do or Open items. Log anything else where it fits in `PROJECT.md`.
 
 ## 9. Write PROJECT.md
 
