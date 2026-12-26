@@ -10,3 +10,6 @@ site/node_modules/
 site/.next/
 site/out/
 !.pepper-me/config.json
+
+# Claude Code lays mod types here when it loads the plugin
+.claude-plugin/types/

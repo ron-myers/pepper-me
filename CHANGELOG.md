@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.0 - 2026-12-26
+
+- New prompt check (PEP-62), a Claude Code mod in the plugin: `hooks/hooks.json` and `hooks/register.tsx`. When you press Enter on a vague prompt it asks one question above the prompt, with 2 to 4 answers, "Send anyway" and "Pepper me". An answer adds one line to the end of the prompt and sends it. Your own words stay as typed. "Pepper me" starts the kickoff with the prompt as the task.
+- It never checks slash commands, short replies mid-task, prompts with a file, link, error, code block or brief, the same prompt twice, a session where pepper me already ran, or prompts a plugin, schedule or other session sent. A prompt with an attachment is sent as is, with a toast.
+- Local rules clear most prompts with no delay. The rest go to Haiku with a 2 second limit, and a slow or failed call lets the prompt through. No prompt text is logged or saved.
+- New config key `prompt_check.mode`: `normal` (default), `quiet` (local rules and canned questions, no model call) or `off`. It is read only from `~/.pepper-me/config.json`. Updated in `SKILL.md`, `config.example.json` and the README.
+- The rules (PEP-61) are in `hooks/prompt-check/`. `node scripts/prompt-check-score.mts` scores them against 200 test prompts plus a 100-prompt held-out set. On both sets, normal mode interrupts none of the fine prompts and catches at least 70% of the vague ones.
+- Only the Claude Code plugin install gets the prompt check. skills.sh installs the skills alone.
+
 ## 0.15.0 - 2026-12-26
 
 - The two closing cards are now one (#97). `pepper-me` asks "Before I write the brief: anything missing or risky?" and `pepper-me-init` asks "Before I write it: anything missing or risky a new teammate should know?" A risk goes under Risks (`pepper-me`) or under Never do or Open items (`pepper-me-init`).
