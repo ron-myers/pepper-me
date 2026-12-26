@@ -5,7 +5,7 @@ Standards for this repo. Generated 2026-11-27 by candid-init (medium). Context: 
 Analysis summary:
 - Two Markdown skills (`skills/pepper-me/`, `skills/pepper-me-init/`), packaged as a Claude Code plugin (`.claude-plugin/`).
 - One Next.js 16 static-export marketing site in `site/` (React 19, TypeScript strict, MDX). 1,117 lines across 19 source files.
-- No linter, formatter, test runner or CI exists. Rules below cover what no tool checks.
+- No linter, formatter or CI exists. Tests exist only for the prompt check mod (`claude plugin test .`) and the hook script (`scripts/test-hooks.sh`). Rules below cover what no tool checks.
 
 Tags: `[observed N/M]` = convention followed in N of M relevant files. `[recommended]` = not yet present, see Gaps. Reviews flag only NEW violations of `[observed]` rules and treat `[recommended]` as suggestions.
 
@@ -29,7 +29,7 @@ Tags: `[observed N/M]` = convention followed in N of M relevant files. `[recomme
 - Replace judgment words ("nuance", "if appropriate") with conditions an agent can observe (release 0.2.3).
 - `pepper-me` and `pepper-me-init` must route away from each other: `pepper-me` description says "Not for 'pepper me init'". Keep both trigger lists disjoint.
 - Skill reads are bounded: state the exact files and counts (e.g. at most 3 transcripts). No open-ended "read the repo".
-- Verification is manual: run the changed skill in a real Claude Code session and paste a transcript or brief in the PR. No automated check exists.
+- Verification is manual: run the changed skill in a real Claude Code session and paste a transcript or brief in the PR. Skills have no automated check. The mod and the hook script do (section 7).
 
 ## 3. Site Architecture (`site/`)
 
@@ -74,12 +74,13 @@ site/src/lib/          site.ts (repo/version reads), skills.ts (content data), b
 
 ## 7. Testing and Verification
 
-No test runner exists. Verification per change type:
+The only automated tests are `claude plugin test .` (the prompt check mod, `tests/prompt-check/register.test.tsx`) and `scripts/test-hooks.sh` (the hook script). There is no CI. Verification per change type:
 
 | Change | Required before PR |
 |---|---|
 | `SKILL.md` / `config.example.json` | Run in a real Claude Code session; paste transcript or brief in PR |
 | `site/` | `cd site && npm run build` passes; check changed pages at 360px and desktop, light and dark |
+| `hooks/`, `types/index.d.ts` | `claude plugin test .` and `claude plugin validate .` pass; run `node scripts/prompt-check-score.mts` if the rules in `hooks/prompt-check/` changed |
 | `plugin.json` / `marketplace.json` | Versions match each other and `CHANGELOG.md` top entry |
 | Docs only | Links resolve; no stale claims |
 
@@ -107,7 +108,7 @@ Run `candid-review` or `candid-ship` on the diff before every PR and fix finding
 | Area | Current State | Recommended | Priority |
 |---|---|---|---|
 | CI | None. Builds only verified manually | GitHub Action running `cd site && npm ci && npm run build` on PRs [recommended] | High |
-| Release consistency | Three-file version sync is by hand | Script or CI check that `plugin.json`, `marketplace.json`, `CHANGELOG.md` agree [recommended] | High |
+| Release consistency | `scripts/bump-version.sh` sets 16 manifests and `--check` fails on drift. `CHANGELOG.md` is still added by hand and nothing runs the check in CI | Run `scripts/bump-version.sh --check` in CI, and check the `CHANGELOG.md` top entry matches [recommended] | Medium |
 | Docs drift | `CONTRIBUTING.md` step 2 names only `pepper-me`; `PRODUCT.md` says "No analytics" but Fathom ships; `PRODUCT.md` skills.sh note stale; "Never edit a SKILL.md" wording differs from `PROJECT.md` (see `PROJECT.md` Open items) | Fix all four | High |
 | Lint/format | No ESLint, Prettier or Biome | Add `next lint`/ESLint with `eslint-config-next` [recommended] | Medium |
 | Type check | Only `next build` type-checks | `tsc --noEmit` script in `site/package.json` [recommended] | Low |

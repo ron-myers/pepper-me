@@ -19,10 +19,14 @@ Winning means adoption by other developers.
 - Non-developers using agents, such as PMs and founders
 
 ## Stack and commands
-The skills are Markdown and JSON, plus one shell script for the Claude Code hooks (`skills/pepper-me/references/route.sh`, needs `sh` and `jq`). There is no build or lint. `scripts/test-hooks.sh` tests the script.
+The skills are Markdown and JSON, plus one shell script for the Claude Code hooks (`skills/pepper-me/references/route.sh`, needs `sh` and `jq`). There is no build or lint. `scripts/test-hooks.sh` tests the script. The prompt check mod (`hooks/`) has tests in `tests/prompt-check/register.test.tsx`, run with `claude plugin test .`.
 
 | Task | Command |
 |---|---|
+| Mod tests | `claude plugin test .` (Claude Code CLI, from the repo root) |
+| Plugin check | `claude plugin validate .` |
+| Hook script tests | `scripts/test-hooks.sh` (needs `jq`) |
+| Prompt check score | `node scripts/prompt-check-score.mts` (Node 22.18+, see `tests/prompt-check/README.md`) |
 | Site install | `cd site && npm install` (npm only, current LTS Node, no pin) |
 | Site dev | `cd site && npm run dev` |
 | Site build | `cd site && npm run build` (static export to `site/out`) |
@@ -53,7 +57,8 @@ The skills are Markdown and JSON, plus one shell script for the Claude Code hook
 ## Verification
 - Skills: run the changed skill in a real Claude Code session. Paste a short transcript or brief in the PR (CONTRIBUTING.md).
 - Site: `cd site && npm run build` passes, then check the changed pages in a browser at 360px and desktop, in light and dark.
-- No automated checks or CI exist.
+- Mod and hook script: `claude plugin test .`, `claude plugin validate .` and `scripts/test-hooks.sh` pass. Run them by hand.
+- No CI exists.
 
 ## Working agreements
 - Proceed without asking on docs and typo fixes outside `SKILL.md`.

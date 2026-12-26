@@ -1,6 +1,6 @@
 # Prompt check test sets
 
-Test prompts for the vague-prompt check in `hooks/prompt-check/`. Every prompt was written for these sets. None are real user prompts, and they hold no names or private details.
+Test prompts for the vague-prompt check in `hooks/prompt-check/`. Every prompt was written for these sets. None are real user prompts, and they hold no names or private details. The folder also holds the mod's own tests (see "Mod tests" below).
 
 | File | Prompts | Written |
 |---|---|---|
