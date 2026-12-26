@@ -2,11 +2,13 @@
 
 Tracks questions raised during Candid code reviews and their resolutions.
 
-Last updated: 2026-11-30T00:00:00Z
+Last updated: 2026-12-26T00:00:00Z
 
 ## Open Questions
 
-_No open questions._
+| # | File/Component | Question | Asked By | Asked At | Status |
+|---|----------------|----------|----------|----------|--------|
+| 2 | hooks/hooks.json | Cursor and Factory plugins may auto-discover hooks/hooks.json with their own schema. Does the Claude Code mod's `{ "modules": [...] }` file break or confuse those installs? | Reviewer | 2026-12-26 | open |
 
 ## Resolved Questions
 
