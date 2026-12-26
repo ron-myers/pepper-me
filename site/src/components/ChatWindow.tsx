@@ -190,7 +190,7 @@ export function ChatWindow() {
             <div className="chat-agent">
               <p className="agent-label">agent&gt;</p>
               <p>
-                Brief saved to <code>.pepper-me/brief.md</code>. Approve to start?
+                The full brief shows here in chat, also saved to <code>.pepper-me/brief.md</code>. Approve to start?
               </p>
               <p className="ask-why">
                 Five kinds of question: reflect back, biggest unknown, conflict check, what could go

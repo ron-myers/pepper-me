@@ -4,6 +4,12 @@ Notes on always-on personal agents (Grok Bot, OpenAI Dots, Claude Duet, Meta Mus
 
 Everything here comes from each vendor's public pages, read on 2026-11-29. Each file lists what the pages say and what they do not say. The skills in this repo are written for coding sessions. The chat-first skill [`pepper-me-chat`](../../skills/pepper-me-chat/SKILL.md) ([#73](https://github.com/ron-myers/pepper-me/issues/73)) is written for these agents. We have not run it in them yet. These notes are the reference. They are not install instructions.
 
+The skill's own reference files build on these notes:
+
+- [`context-sources.md`](../../skills/pepper-me-chat/references/context-sources.md): what each agent can offer when it gathers context (memory, past chats, connected apps). It asks before it searches past chats or reads a connected app.
+- [`workstream.md`](../../skills/pepper-me-chat/references/workstream.md): a shared note for several agents on one task, with a `pepper_workstream: v1` header. It grants no approval for sending, paying, signing or deleting.
+- [`task-types.md`](../../skills/pepper-me-chat/references/task-types.md): extra questions for campaigns, research briefs, decks, hires, purchases and decision memos.
+
 | Agent | Adding a skill | How it asks questions | Memory and files | Approval for send, pay, delete |
 |---|---|---|---|---|
 | [Grok Bot](grok-bot.md) | Save a skill from chat, or install from Connect apps. No `SKILL.md` import is documented. | Not documented. | Not documented. | Guidance only: require approval for sending, purchasing, deleting. |

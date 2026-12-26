@@ -16,8 +16,12 @@ Pepper Me is a set of agent skills. It works in Claude Code, Gemini CLI, GitHub 
 
 ## Skills
 
-- [pepper-me](${SITE_URL}/skills/pepper-me): Type \`pepper me\`. A kickoff meeting before any task. The agent reads the room, reflects back, asks what's missing, checks for conflicts, and writes a brief you approve. By default, work starts only after you say yes.
-- [pepper-me-init](${SITE_URL}/skills/pepper-me-init): Type \`pepper me init\`. Reads your repo, asks only what it can't find, and writes PROJECT.md.
+- [pepper-me](${SITE_URL}/skills/pepper-me): Type \`pepper me\`. A kickoff meeting before any task. The agent reads the room, reflects back, asks what's missing, checks for conflicts, and writes a brief you approve. One closing card asks "Before I write the brief: anything missing or risky?" (set \`ask_what_i_missed\` to \`off\` to skip it). The full brief shows in chat before the approve card, even when saved to a file. By default, work starts only after you say yes.
+- [pepper-me-init](${SITE_URL}/skills/pepper-me-init): Type \`pepper me init\`. Reads your repo, asks only what it can't find, and writes PROJECT.md. The full file shows in chat before you approve it.
+- [pepper-me-chat](${SITE_URL}/skills/pepper-me-chat): Type \`pepper chat\`. A short kickoff for always-on personal agents (Grok Bot, OpenAI Dots, Claude Duet, Meta Muse) and chats with no project folder. Not yet run in these agents. It asks before searching past chats or reading connected apps (\`references/context-sources.md\`). Several agents on one task can share a workstream note with a \`pepper_workstream: v1\` header (\`references/workstream.md\`). The brief and the note never approve sending, paying, signing or deleting.
+- [pepper-me-feedback](${SITE_URL}/skills/pepper-me-feedback): Type \`pepper me feedback\`. Changes your settings, opens a GitHub issue, or drafts an email, and acts only after you confirm.
+
+Hooks (Claude Code only): \`pepper me hooks on\` routes the agent's questions through pepper me with a \`PreToolUse\` hook on \`AskUserQuestion\` and a \`Stop\` hook. It asks first. \`off\` removes them, \`status\` shows them and \`reset\` also clears consent. \`pepper me doctor\` checks and repairs the setup, with consent. The hook script needs \`sh\` and \`jq\`. Without \`jq\` the hooks stay silent.
 
 ## Install
 
@@ -128,6 +132,8 @@ ${articleList}## Links
 - [Source and README](${REPO_URL})
 - [Skill source: pepper-me](${REPO_URL}/blob/stable/skills/pepper-me/SKILL.md)
 - [Skill source: pepper-me-init](${REPO_URL}/blob/stable/skills/pepper-me-init/SKILL.md)
+- [Skill source: pepper-me-chat](${REPO_URL}/blob/stable/skills/pepper-me-chat/SKILL.md)
+- [Skill source: pepper-me-feedback](${REPO_URL}/blob/stable/skills/pepper-me-feedback/SKILL.md)
 - [Contributing](${REPO_URL}/blob/stable/CONTRIBUTING.md)
 
 License: MIT.

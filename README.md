@@ -111,7 +111,14 @@ Agent:   Conflict. Earlier you said "no discount messaging".
          README.md says "20% off annual".
          [ Skip discounts ]  [ README is out of date ]
 
-Agent:   Brief saved to .pepper-me/brief.md. Approve to start?
+Agent:   Here's the brief, also saved to .pepper-me/brief.md:
+         (the full brief, shown in chat)
+
+Agent:   Approve and start?
+         - Goal: convert free users to Pro
+         - Done: page live, linked from the banner
+         - Top constraint: monthly pricing only
+         [ Approve and start (Recommended) ]  [ Edit something ]  [ Pepper me more ]
 ```
 
 ### Why it works
@@ -120,7 +127,7 @@ Agent:   Brief saved to .pepper-me/brief.md. Approve to start?
 - **Ranked by risk.** Each unknown is scored by cost of a wrong guess times how unsure the agent is. High scores become questions. Low scores become stated assumptions you can veto in the brief.
 - **Batched questions.** Up to 4 clickable questions per card, grouped so none depend on each other.
 - **Handles messy answers.** Vague, skipped, "you decide" and "go" each have defined behavior. Say `go` at any point to jump to the brief.
-- **Clear finish line.** It stops when every high-risk unknown has an answer or a logged assumption, then asks one last thing: "Before I write the brief: anything missing or risky?"
+- **Clear finish line.** It stops when every high-risk unknown has an answer or a logged assumption, then asks one last thing: "Before I write the brief: anything missing or risky?" Set `ask_what_i_missed` to `off` to skip it.
 - **Answers travel.** With other-session lookup on, answers you gave in other sessions appear as one-tap recommendations labelled with their source. You still confirm each one.
 - **Check-ins mid-task.** Run it again when the work drifts. The brief bumps a version and the decision log keeps the history.
 
@@ -159,7 +166,7 @@ Three settings, three jobs:
 - **Rigor** is how hard it presses on each answer.
   - `gentle` takes answers as given and logs gaps as assumptions.
   - `firm` rephrases a vague answer once, then logs an assumption.
-  - `relentless` tests the goal in round 1, asks for numbers or evidence, asks "What would make this the wrong call?", and re-asks a vague answer up to 3 times.
+  - `relentless` tests the goal in round 1, asks for numbers or evidence, asks "What would make this the wrong call?", and re-asks a vague answer up to 3 times. It adds no closing card of its own. `ask_what_i_missed` alone sets the closing card.
 - **Tone** is the wording. It never changes how often it follows up.
 
 "You decide", `go`, `enough` and `write it` end the pressure at every level.
@@ -194,12 +201,14 @@ A preset named in a config file sits below your config keys. A preset typed as a
 | `recommend` | `always`, `sourced` (only when the guess cites a file, memory or session), `never` | `always` |
 | `research` | `none`, `light` (repo and memory), `deep` (adds git history, linked issues and other sessions, unless you opted out) | `light` |
 | `reflect` | `off`, `start`, `every_round` | `start` |
-| `ask_what_i_missed` | `off`, `end`, `every_round`. `end` asks one closing card: anything missing or risky. `every_round` also asks "Anything I didn't ask that matters?" after each round. `true` means `end`, `false` means `off`. | `end` |
+| `ask_what_i_missed` | `off`, `end`, `every_round`. `end` asks one closing card: anything missing or risky, at any heat and any rigor. `every_round` also asks "Anything I didn't ask that matters?" after each round. `true` means `end`, `false` means `off`. | `end` |
 | `show_progress` | `true`, `false`. Prints "Round 2 of up to 3." | `true` |
 
 ### The brief
 
 Saved to `.pepper-me/brief.md`. YAML frontmatter, versioned, with empty sections dropped.
+
+The full brief always shows in chat before the approve card, even when it is saved to a file. The approve card's question holds a summary of up to 4 lines (goal, done looks like and the top constraint), so you see what you approve while the dialog is open.
 
 | Size | Contains |
 |---|---|
@@ -294,7 +303,7 @@ Copy `skills/pepper-me/config.example.json` to `~/.pepper-me/config.json` and ed
 
 ### Hooks
 
-Claude Code only. `pepper me hooks on` makes your agent ask its questions through pepper me. It writes a marked rule into `~/.claude/CLAUDE.md` and a `PreToolUse` hook on `AskUserQuestion` into `~/.claude/settings.json`.
+Claude Code only. `pepper me hooks on` makes your agent ask its questions through pepper me. It writes a marked rule into `~/.claude/CLAUDE.md`, and two hooks into `~/.claude/settings.json`: a `PreToolUse` hook on `AskUserQuestion` and a `Stop` hook.
 
 ```
 pepper me hooks on
@@ -302,12 +311,13 @@ pepper me hooks on project
 pepper me hooks status
 pepper me hooks off
 pepper me hooks reset
+pepper me doctor
 ```
 
 - `on` asks first and records your answer as `hooks.consent`. It writes nothing without `accepted`.
 - Inside a pepper me session the hook stays quiet. It checks the session transcript, so it cannot loop. Outside one it nudges the agent to run pepper me. With `hooks.ask_mode` set to `block` it holds the first question of a session once, then lets later ones through.
 - A `Stop` hook catches questions asked in plain text. It acts only when the last line of the agent's last message is a question of 3 or more words, outside a code fence and not quoted. It holds at most twice per session. Set `hooks.stop` to `false` to turn it off. `on` wires Claude Code only.
-- It needs `jq`. Without it the hook stays silent. `on` copies the hook script to `~/.pepper-me/hooks/route.sh`.
+- The hook script needs `sh` and `jq`. Without `jq` the hooks stay silent. `on` copies the hook script to `~/.pepper-me/hooks/route.sh`.
 - Hooks run shell commands outside model approval.
 - `on` backs up `settings.json` before it changes it, and is safe to run twice. It leaves your other hooks and settings alone. If `settings.json` is not valid JSON, it reports that and writes nothing.
 - `project` writes `./CLAUDE.md` and `./.claude/settings.local.json` instead.
@@ -384,7 +394,7 @@ Every new session starts cold. The agent re-learns your commands, guesses your c
 2. **Reflects back.** "Here's what I read about this project." You correct a draft.
 3. **Asks only the gaps.** Purpose, users, constraints, conventions, how work is verified. Questions cite your own files: "CI runs `pnpm test` but package.json has no `test` script. Which is right?"
 4. **Checks for conflicts.** README says Jest, package.json says Vitest. You see both and choose.
-5. **Writes `PROJECT.md`.** You approve a preview first. Unknowns are marked open, never guessed.
+5. **Writes `PROJECT.md`.** Unless `ask_what_i_missed` is `off`, it first asks: "Before I write it: anything missing or risky a new teammate should know?" A risk goes under Never do or Open items. Then the full file shows in chat and you approve it. The approve card's question holds a summary of up to 4 lines. Unknowns are marked open, never guessed.
 6. **Links it.** With your OK, it appends a three-line pointer to `CLAUDE.md` or `AGENTS.md` so agents read the file. It touches nothing else in them.
 7. **Ignores briefs in git.** By default it appends `.pepper-me/*` and `!.pepper-me/config.json` to `.gitignore` without asking, so briefs stay local and the config stays in. It skips outside a git repo, and when `.gitignore` already ignores the `.pepper-me` folder or its contents. Set `update_gitignore` to `ask` or `never` to change that.
 
@@ -440,7 +450,13 @@ At the end of a run, init asks how to configure pepper me. Pick the default setu
 
 > Type `pepper chat` in a messaging thread. Your agent asks a few questions in chat, writes a short brief, and starts only after you approve it.
 
-For personal agents and chats with no project folder. Agents with a project folder use `pepper-me`. It has no config file. Questions use the app's cards if it has them, otherwise numbered options you answer like `1a 2c`. The brief goes to the agent's memory or files if it has them, otherwise it shows in chat. Approving a brief never approves sending, paying, signing or deleting. The agent's own approval step still applies. For campaigns, research briefs, decks, hires, purchases and decision memos it asks a few type-specific questions first (`references/task-types.md`). `references/context-sources.md` says what each agent can offer when it gathers context, and `references/workstream.md` describes a shared note for several agents on one task. What each vendor documents is in [`docs/personal-agents/`](docs/personal-agents/README.md).
+For personal agents and chats with no project folder. Agents with a project folder use `pepper-me`. It has no config file. Questions use the app's cards if it has them, otherwise numbered options you answer like `1a 2c`. The brief goes to the agent's memory or files if it has them. Either way, the full brief shows in chat before you approve it. Approving a brief never approves sending, paying, signing or deleting. The agent's own approval step still applies. For campaigns, research briefs, decks, hires, purchases and decision memos it asks a few type-specific questions first ([`references/task-types.md`](skills/pepper-me-chat/references/task-types.md)).
+
+[`references/context-sources.md`](skills/pepper-me-chat/references/context-sources.md) says what each agent can offer when it gathers context: memory, past chats and connected apps. It asks before it searches your past chats or connected apps, and it reads, never writes.
+
+[`references/workstream.md`](skills/pepper-me-chat/references/workstream.md) describes a shared note for several agents on one task. The note starts with a `pepper_workstream: v1` header. It does not change `PROJECT.md` or the brief format. Like the brief, it grants no approval for sending, paying, signing or deleting.
+
+What each vendor documents is in [`docs/personal-agents/`](docs/personal-agents/README.md).
 
 ---
 

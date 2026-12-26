@@ -8,7 +8,7 @@ export const metadata = pageMeta({
 
 # Personal agents
 
-Grok Bot, OpenAI Dots, Claude Duet and Meta Muse are always-on agents you message in a chat thread. Pepper Me's coding skills are written for coding sessions. `pepper-me-chat` is the chat version. It asks a few questions in the thread, then writes a brief you approve before the agent starts. We have not run it in these agents yet, so treat the steps below as untested.
+Grok Bot, OpenAI Dots, Claude Duet and Meta Muse are always-on agents you message in a chat thread. Pepper Me's coding skills are written for coding sessions. [`pepper-me-chat`](/skills/pepper-me-chat) is the chat version. It asks a few questions in the thread, shows the full brief in chat, and waits for your approval before the agent starts. It asks before it searches your past chats or reads a connected app. We have not run it in these agents yet, so treat the steps below as untested.
 
 For terminal agents, see [Install](/#install). For desktop apps, see [Install in desktop apps](/install/desktop).
 
@@ -24,7 +24,10 @@ xAI's docs describe no `SKILL.md` import, and no install from a GitHub link. The
 
 1. Open the raw skill: [pepper-me-chat/SKILL.md](https://raw.githubusercontent.com/ron-myers/pepper-me/stable/skills/pepper-me-chat/SKILL.md). Copy all of it.
 2. In a chat with your Bot, paste it with: "Save this as a skill called pepper chat."
-3. Optional: copy [task-types.md](https://raw.githubusercontent.com/ron-myers/pepper-me/stable/skills/pepper-me-chat/references/task-types.md) the same way, as "pepper chat task types". The skill works without it.
+3. Optional: copy the reference files the same way. The skill works without them.
+   - [task-types.md](https://raw.githubusercontent.com/ron-myers/pepper-me/stable/skills/pepper-me-chat/references/task-types.md) as "pepper chat task types"
+   - [context-sources.md](https://raw.githubusercontent.com/ron-myers/pepper-me/stable/skills/pepper-me-chat/references/context-sources.md) as "pepper chat context sources"
+   - [workstream.md](https://raw.githubusercontent.com/ron-myers/pepper-me/stable/skills/pepper-me-chat/references/workstream.md) as "pepper chat workstream"
 4. Type `pepper chat` and a task. If the Bot can't find the skill, open **Connect apps**, then **Private skills**, and enable it for that Bot.
 
 We haven't confirmed the Bot keeps the wording intact when it saves a skill. If it doesn't work, [tell us](https://github.com/ron-myers/pepper-me/issues/71). Sources: [Skills and routines](https://docs.grok.com/grok-bot/skills-routines-and-automations), [Computer and apps](https://docs.grok.com/grok-bot/computer-and-apps).
