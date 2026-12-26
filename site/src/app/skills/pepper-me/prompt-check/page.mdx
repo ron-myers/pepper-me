@@ -1,0 +1,77 @@
+import { pageMeta } from '@/lib/meta'
+
+export const metadata = pageMeta({
+  title: 'Prompt check: one question before a vague prompt is sent',
+  description: 'How the pepper me prompt check catches a vague prompt in Claude Code, what it never interrupts, and how to turn it down or off.',
+  path: '/skills/pepper-me/prompt-check',
+})
+
+# Prompt check
+
+You press Enter on a vague prompt. Pepper Me asks the one question that matters most, adds your answer, and sends it. It catches the times you forget to type `pepper me`.
+
+**Claude Code only, from the Claude Code plugin.** Installing with skills.sh gets you the skills but not the prompt check.
+
+```
+/plugin marketplace add ron-myers/pepper-me
+/plugin install pepper-me@pepper-me
+```
+
+## What it looks like
+
+```
+❯ make a dashboard
+
+Pepper Me: What should the dashboard show?
+[ Sales and revenue numbers ] [ Website or app usage stats ]
+[ Tasks or project progress ] [ Send anyway ] [ Pepper me ]
+Your prompt is back in the box. Type your own answer and press Enter, or pick one.
+```
+
+- **Pick an answer.** It adds one line to the end of your prompt, such as `What should the dashboard show? Sales and revenue numbers`, and sends it. Your own words stay as you typed them.
+- **Type your own answer.** Your prompt is back in the box. Add to it and press Enter. The next Enter after a question is never checked.
+- **Send anyway** sends the prompt as typed, in one press.
+- **Pepper me** starts the full kickoff with your prompt as the task.
+
+Click a button, or press ctrl+x tab and then its key: `1` to `4` for the answers, `s` for Send anyway, `p` for Pepper me.
+
+## What it never interrupts
+
+- Slash commands
+- Short replies in the middle of a task, such as "yes", "continue" or "fix it"
+- Prompts with a file, a link, an error message or a code block
+- Long or structured prompts that already hold a brief
+- The same prompt twice
+- A session where pepper me already ran
+- Prompts a plugin, a schedule or another session sent
+
+A prompt with an image or file attached is sent as is, because attachments can't go back in the box. If it looked vague, a short note shows the question Pepper Me would have asked.
+
+## How it decides
+
+1. **Local rules first.** Most prompts pass with no delay and no model call.
+2. **A small model for the rest.** Haiku reads only the prompt and either says it's fine or writes one question with 2 to 4 answers. It has 2 seconds. If it is slow or fails, your prompt goes through. The call counts toward your session's usage.
+
+The rules are measured on 300 test prompts in the repo, including 100 written without seeing the rules. In normal mode they interrupted none of the fine prompts and caught at least 70% of the vague ones. Run `node scripts/prompt-check-score.mts` to score them yourself.
+
+## Privacy
+
+No prompt text is logged or saved. The debug log gets only the model's verdict and how long it took.
+
+## Settings
+
+In `~/.pepper-me/config.json`:
+
+```json
+{
+  "prompt_check": {
+    "mode": "normal"
+  }
+}
+```
+
+- `normal` (default): local rules, then the model step.
+- `quiet`: asks only on clearly vague prompts, using local rules and ready-made questions, with no model call.
+- `off`: never asks.
+
+It is read from `~/.pepper-me/config.json` only, never from a project config. A change applies on your next prompt.

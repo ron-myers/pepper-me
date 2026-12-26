@@ -283,11 +283,14 @@ Copy `skills/pepper-me/config.example.json` to `~/.pepper-me/config.json` and ed
     "consent": null,
     "ask_mode": "nudge",
     "stop": true
+  },
+  "prompt_check": {
+    "mode": "normal"
   }
 }
 ```
 
-`hooks.consent` is `accepted`, `declined` or `null` (not asked). `pepper me hooks on` writes it after you say yes, and reads it only from `~/.pepper-me/config.json`, never from a project config. `hooks.ask_mode` is `nudge` (default) or `block`. `hooks.stop` is `true` (default) or `false`. See [Hooks](#hooks).
+`hooks.consent` is `accepted`, `declined` or `null` (not asked). `pepper me hooks on` writes it after you say yes, and reads it only from `~/.pepper-me/config.json`, never from a project config. `hooks.ask_mode` is `nudge` (default) or `block`. `hooks.stop` is `true` (default) or `false`. See [Hooks](#hooks). `prompt_check.mode` is `normal` (default), `quiet` or `off`, read only from `~/.pepper-me/config.json`. See [Prompt check](#prompt-check).
 
 ### Hooks
 
@@ -311,6 +314,31 @@ pepper me hooks reset
 - When no hook is wired, `pepper me` prints one line before round 1 saying questions are not auto-routed, and how to turn that on. On agents other than Claude Code the line says hooks are Claude Code only for now. It stays quiet if you declined hooks.
 - `off` removes the rule and the hook. `reset` does that for both scopes and clears `hooks.consent`. `status` changes nothing.
 - `pepper me doctor` checks the rule, both hook entries and the script. It reports what is missing, duplicated or stale, and offers to repair it once you have accepted hooks. It never repairs a `settings.json` that is not valid JSON.
+
+### Prompt check
+
+Claude Code only, and only with the Claude Code plugin install (skills.sh installs the skills alone). When you press Enter on a vague prompt, Pepper Me asks the one question that matters most before it is sent.
+
+```
+❯ make a dashboard
+
+Pepper Me: What should the dashboard show?
+[ Sales and revenue numbers ] [ Website or app usage stats ]
+[ Tasks or project progress ] [ Send anyway ] [ Pepper me ]
+Your prompt is back in the box. Type your own answer and press Enter, or pick one.
+```
+
+- Pick an answer and it adds one line to the end of your prompt, such as `What should the dashboard show? Sales and revenue numbers`, then sends it. Your own words stay as you typed them.
+- Or type your own answer in the box and press Enter. The next Enter after a question is never checked again.
+- "Send anyway" sends the prompt as typed, in one press. "Pepper me" starts the full kickoff with your prompt as the task.
+- Click a button, or press ctrl+x tab and then its key: `1` to `4` for the answers, `s` for Send anyway, `p` for Pepper me.
+- It never interrupts slash commands, short replies in the middle of a task, prompts with a file, link, error or code block, long briefs, the same prompt twice, or a session where pepper me already ran. Prompts sent by a plugin, a schedule or another session are never checked.
+- A prompt with an image or file attached is sent as is, because attachments can't go back in the box. If it looked vague, a toast shows the question Pepper Me would have asked.
+- Most prompts are cleared by local rules with no delay. The rest go to a small model (Haiku) with a 2 second limit. If the model is slow or fails, the prompt goes through. The model call counts toward your session's usage.
+- No prompt text is logged or saved. The debug log gets only the model's verdict and how long it took.
+- `prompt_check.mode` in `~/.pepper-me/config.json`: `normal` (default), `quiet` (asks only on clearly vague prompts, using local rules and canned questions, with no model call) or `off`. It is never read from a project config. Changes apply on the next prompt.
+
+The rules are in `hooks/prompt-check/screen.mts`. `node scripts/prompt-check-score.mts` scores them against 200 test prompts in `tests/prompt-check/prompts.jsonl`. `--set holdout` scores a second set of 100, written without seeing the rules. `--local` skips the model and `--quiet` scores quiet mode. It needs Node 22.18 or later and the `claude` CLI.
 
 ### Privacy
 

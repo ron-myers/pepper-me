@@ -121,6 +121,7 @@ Desktop apps (Claude Desktop, ChatGPT desktop app, Cursor, Windsurf): [step-by-s
 ${articleList}## Links
 
 - [Hooks: route questions through pepper me (Claude Code only)](${SITE_URL}/skills/pepper-me/hooks)
+- [Prompt check: one question before a vague prompt is sent (Claude Code plugin only)](${SITE_URL}/skills/pepper-me/prompt-check)
 - [Install in desktop apps](${SITE_URL}/install/desktop)
 - [Personal agents: what each vendor documents](${SITE_URL}/install/personal-agents)
 - [Changelog](${SITE_URL}/changelog)

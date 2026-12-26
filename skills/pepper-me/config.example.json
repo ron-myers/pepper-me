@@ -46,5 +46,9 @@
     "consent": null,
     "ask_mode": "nudge",
     "stop": true
+  },
+
+  "prompt_check": {
+    "mode": "normal"
   }
 }

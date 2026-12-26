@@ -25,6 +25,7 @@ Check the text after the trigger first.
    - hooks.ask_mode: nudge (`block` holds the first question per session)
    - hooks.stop: true (`false` turns the Stop hook off)
    - hooks.consent: not asked (only `pepper me hooks on` reads it, and only from `~/.pepper-me/config.json`)
+   - prompt_check.mode: normal (`quiet` asks only on clearly vague prompts, with no model call; `off` turns the prompt check off). Read only from `~/.pepper-me/config.json`, never from a project config
    - conflict_check.repo_files: README.md, CLAUDE.md, AGENTS.md, docs/, .pepper-me/brief.md (`PROJECT.md` is always included)
 4. Parse arguments after the trigger. Any order, all optional:
    - Preset: `quick`, `standard`, `deep`, `audit` (see Presets in `references/shared.md`)

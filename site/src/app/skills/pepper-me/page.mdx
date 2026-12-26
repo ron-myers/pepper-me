@@ -221,11 +221,16 @@ Copy `skills/pepper-me/config.example.json` to `~/.pepper-me/config.json` and ed
     "consent": null,
     "ask_mode": "nudge",
     "stop": true
+  },
+  "prompt_check": {
+    "mode": "normal"
   }
 }
 ```
 
 `hooks` controls question routing in Claude Code. See [Hooks](/skills/pepper-me/hooks).
+
+`prompt_check` asks one question before a vague prompt is sent, in Claude Code. See [Prompt check](/skills/pepper-me/prompt-check).
 
 ## Other agents
 
