@@ -4,7 +4,8 @@ export type Skill = {
   command: string
   summary: string
   scope: string
-  heat: 1 | 2 | 3
+  // Only for skills with a heat setting.
+  heat?: 1 | 2 | 3
 }
 
 // Source: README.md "Skills" table. Add a skill here and the grid takes it.
@@ -25,6 +26,22 @@ export const SKILLS: Skill[] = [
       'The same idea for a whole project. Interviews you once and writes PROJECT.md, the context file your agent reads every session.',
     scope: 'Per project',
     heat: 2,
+  },
+  {
+    slug: 'pepper-me-chat',
+    name: 'pepper-me-chat',
+    command: 'pepper chat',
+    summary:
+      'A short kickoff for always-on personal agents and chats with no project folder. Questions as numbered options, the brief approved in chat.',
+    scope: 'Per chat',
+  },
+  {
+    slug: 'pepper-me-feedback',
+    name: 'pepper-me-feedback',
+    command: 'pepper me feedback',
+    summary:
+      'Send feedback on Pepper Me from inside your agent. It changes your settings, opens a GitHub issue, or drafts an email, and waits for your OK.',
+    scope: 'Anytime',
   },
 ]
 
@@ -66,7 +83,7 @@ export const WHY = [
   },
   {
     title: 'Clear finish line',
-    body: 'It stops when every high-risk unknown has an answer or a logged assumption, then asks one last thing: "Before I write the brief: anything missing or risky?"',
+    body: 'It stops when every high-risk unknown has an answer or a logged assumption, then asks one last thing: "Before I write the brief: anything missing or risky?" Set ask_what_i_missed to off to skip it.',
   },
   {
     title: 'Answers travel',
@@ -107,5 +124,15 @@ export const TRANSCRIPT: Beat[] = [
     lines: ['Conflict. Earlier you said "no discount messaging".', 'README.md says "20% off annual".'],
     chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
   },
-  { from: 'agent', lines: ['Brief saved to .pepper-me/brief.md. Approve to start?'] },
+  { from: 'agent', lines: ["Here's the brief, also saved to .pepper-me/brief.md:", '(the full brief, shown in chat)'] },
+  {
+    from: 'agent',
+    lines: [
+      'Approve and start?',
+      'Goal: convert free users to Pro',
+      'Done: page live, linked from the banner',
+      'Top constraint: monthly pricing only',
+    ],
+    chips: [{ label: 'Approve and start', recommended: true }, { label: 'Edit something' }, { label: 'Pepper me more' }],
+  },
 ]

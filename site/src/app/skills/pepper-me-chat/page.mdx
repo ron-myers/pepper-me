@@ -1,0 +1,55 @@
+import { pageMeta } from '@/lib/meta'
+
+export const metadata = pageMeta({
+  title: 'pepper-me-chat',
+  description: 'Type pepper chat. A short kickoff for personal agents and chats with no project folder. The agent starts only after you approve the brief.',
+  path: '/skills/pepper-me-chat',
+})
+
+# pepper-me-chat
+
+> Type `pepper chat` in a messaging thread. Your agent asks a few questions in chat, writes a short brief, and starts only after you approve it.
+
+For always-on personal agents (Grok Bot, OpenAI Dots, Claude Duet, Meta Muse) and any chat with no project folder. Agents with a project folder use [`pepper-me`](/skills/pepper-me). It has no config file. We have not run it in these personal agents yet. See [Personal agents](/install/personal-agents) for what each vendor documents.
+
+## How it runs
+
+1. **Gathers context.** The conversation, the agent's memory and any files you shared. It never asks what the context already answers.
+2. **Reflects back.** "Here's what I think you want." Goal, audience, what done looks like and the biggest unknown.
+3. **Asks in rounds.** Up to 3 questions per message. It uses the app's cards if it has them, otherwise numbered options you answer like `1a 2c`. Its best guess comes first. Say `go`, `enough` or `write it` to stop the questions.
+4. **Writes a brief.** Goal, audience, done looks like, constraints and assumptions. It saves the brief to the agent's memory or files if it has them.
+5. **Waits for your approval.** The full brief shows in chat first, even when it is saved. If it asks with a card, the card holds a summary of up to 4 lines. It never starts the task without approval.
+
+## What it may read
+
+`references/context-sources.md` lists what each personal agent can offer: memory, past chats and connected apps. It holds only what the vendor pages say.
+
+- Before it searches your past chats, it asks: "May I search your past chats for this task?"
+- Before it reads a connected app, such as email or a calendar, it asks for that app.
+- It reads only after a yes, and it reads, never writes.
+- If your agent is not listed, it asks what it may read.
+
+## Task types
+
+For a campaign, research brief, deck, hire, purchase or decision memo, it asks that type's questions first. Each asks who it is for, what done looks like, budget, deadline and who approves. A hire keeps candidate details out of the saved brief. A purchase leaves the buying to the agent's own approval step. See `references/task-types.md`.
+
+## Recurring work
+
+If the task repeats, it asks how often, what done looks like each run and what needs approval. It saves the brief with `recurring: true` and an "Each run" list. Later runs read the saved brief instead of asking again.
+
+## Several agents, one task
+
+When several agents work on the same task, `references/workstream.md` describes a shared note they all read and add to. The note starts with a `pepper_workstream: v1` header and holds the approved brief, dated decisions and open questions.
+
+- Before it first saves the note, it tells you which agents can read it.
+- Each agent adds dated entries and never edits another agent's entry.
+- If new work clashes with the approved brief, it quotes both and asks you which wins.
+- The note does not change `PROJECT.md` or the brief format.
+
+## What approval covers
+
+Approving the brief starts the task. It never approves sending, paying, signing or deleting. A saved brief and a workstream note grant no approval either. The agent's own approval step still applies to those, on every run.
+
+---
+
+Source: [`SKILL.md`](https://github.com/ron-myers/pepper-me/blob/stable/skills/pepper-me-chat/SKILL.md) · [Personal agents](/install/personal-agents) · [Changelog](/changelog)

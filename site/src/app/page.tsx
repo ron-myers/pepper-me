@@ -83,7 +83,7 @@ export default function Home() {
               summary={s.summary}
               extra={
                 <p className="meta">
-                  <code>{s.command}</code> <Heat level={s.heat} />
+                  <code>{s.command}</code> {s.heat && <Heat level={s.heat} />}
                 </p>
               }
               action={{ href: `/skills/${s.slug}`, label: `Read about ${s.name}` }}

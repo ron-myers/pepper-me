@@ -23,7 +23,7 @@ If you change `skills/pepper-me/references/route.sh`, run `scripts/test-hooks.sh
 
 ## Releases
 
-Run `scripts/bump-version.sh <version>` (needs `jq`). It sets the version in every manifest listed in `.version-bump.json`. `scripts/bump-version.sh --check` prints them and fails on drift. Add the new version to `CHANGELOG.md` by hand. Adding an agent means adding its manifest to `.version-bump.json`, a `references/<agent>-tools.md` in both skills, and a row in the README table.
+Run `scripts/bump-version.sh <version>` (needs `jq`). It sets the version in every manifest listed in `.version-bump.json`. `scripts/bump-version.sh --check` prints them and fails on drift. Add the new version to `CHANGELOG.md` by hand. Adding an agent means adding its manifest to `.version-bump.json`, a `references/<agent>-tools.md` in `pepper-me`, `pepper-me-init` and `pepper-me-feedback` (`pepper-me-chat` has none), and a row in the README table.
 
 ## Style
 

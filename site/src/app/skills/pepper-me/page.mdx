@@ -76,6 +76,16 @@ Run it bare when you just want the default:
 pepper me
 ```
 
+Set up question routing and check it (Claude Code only). See [Hooks](/skills/pepper-me/hooks) for what each writes.
+
+```
+pepper me hooks on
+pepper me hooks off
+pepper me hooks status
+pepper me hooks reset
+pepper me doctor
+```
+
 Arguments go in any order. All are optional.
 
 | Argument | Values | Default |
@@ -97,7 +107,7 @@ Three settings, three jobs:
 - **Rigor** is how hard it presses on each answer.
   - `gentle` takes answers as given and logs gaps as assumptions.
   - `firm` rephrases a vague answer once, then logs an assumption.
-  - `relentless` tests the goal in round 1, asks for numbers or evidence, asks "What would make this the wrong call?", and re-asks a vague answer up to 3 times.
+  - `relentless` tests the goal in round 1, asks for numbers or evidence, asks "What would make this the wrong call?", and re-asks a vague answer up to 3 times. It adds no closing card of its own. `ask_what_i_missed` alone sets the closing card.
 - **Tone** is the wording. It never changes how often it follows up.
 
 "You decide", `go`, `enough` and `write it` end the pressure at every level.
@@ -132,12 +142,14 @@ A preset named in a config file sits below your config keys. A preset typed as a
 | `recommend` | `always`, `sourced` (only when the guess cites a file, memory or session), `never` | `always` |
 | `research` | `none`, `light` (repo and memory), `deep` (adds git history, linked issues and other sessions, unless you opted out) | `light` |
 | `reflect` | `off`, `start`, `every_round` | `start` |
-| `ask_what_i_missed` | `off`, `end`, `every_round`. `end` asks one closing card: anything missing or risky. `every_round` also asks "Anything I didn't ask that matters?" after each round. `true` means `end`, `false` means `off`. | `end` |
+| `ask_what_i_missed` | `off`, `end`, `every_round`. `end` asks one closing card: anything missing or risky, at any heat and any rigor. `every_round` also asks "Anything I didn't ask that matters?" after each round. `true` means `end`, `false` means `off`. | `end` |
 | `show_progress` | `true`, `false`. Prints "Round 2 of up to 3." | `true` |
 
 ## Output: the brief
 
 Saved to `.pepper-me/brief.md`. YAML frontmatter, versioned, with empty sections dropped.
+
+The full brief always shows in chat before the approve card, even when it is saved to a file. The approve card's question holds a summary of up to 4 lines (goal, done looks like and the top constraint), so you see what you approve while the dialog is open.
 
 | Size | Contains |
 |---|---|
@@ -175,7 +187,7 @@ status: approved
 
 ## Configuration
 
-Copy `skills/pepper-me/config.example.json` to `~/.pepper-me/config.json` and edit. A `.pepper-me/config.json` in a project overrides your global settings for that project.
+Copy `skills/pepper-me/config.example.json` to `~/.pepper-me/config.json` and edit. A `.pepper-me/config.json` in a project overrides your global settings for that project. The exception is `hooks.*` (`consent`, `ask_mode`, `stop`): those keys are read only from `~/.pepper-me/config.json`, so a repo cannot change them for you.
 
 ```json
 {
@@ -237,6 +249,8 @@ Copy `skills/pepper-me/config.example.json` to `~/.pepper-me/config.json` and ed
 The skills are the same on every agent. Each agent has a tool-mapping note in `skills/*/references/<agent>-tools.md`. It covers question asking, the agent file, other-session lookup and subagents. See [Install](/#install) for your agent.
 
 Other-session lookup reads Claude Code transcripts, so it works only in Claude Code. On other agents leave `other_sessions.enabled` false.
+
+[Hooks](/skills/pepper-me/hooks) are Claude Code only too. When no hook is wired, `pepper me` prints one line before round 1 saying questions are not auto-routed. On other agents that line says hooks are Claude Code only for now. It stays quiet if you declined hooks.
 
 ## Privacy
 
