@@ -201,7 +201,10 @@ status: draft
 
 ### Approve
 
-Show the file (in update mode, show a diff-style summary of what changes). Then ask with AskUserQuestion: "Approve and write (Recommended)", "Edit something", "Pepper me more". On approval set `status: approved` and write it.
+- Show the full file in chat before the approval question (in update mode, show a diff-style summary of what changes).
+- Then ask with AskUserQuestion: "Approve and write (Recommended)", "Edit something", "Pepper me more".
+- Put a summary, up to 4 lines, in the question text: purpose, what is new or changed, and the open items left. The dialog can cover the chat, so the user still sees what they approve.
+- On approval set `status: approved` and write it.
 
 ## 10. Link the agent files
 

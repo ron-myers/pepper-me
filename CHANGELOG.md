@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 - 2026-12-26
+
+- The brief now always shows in chat before the approve card, even when it is saved to a file (#85). Before, a saved brief could count as shown, and in Claude Code the approve dialog could cover it. This applies to `pepper-me`, `pepper-me-init` (`PROJECT.md`) and `pepper-me-chat`.
+- The approve card's question text holds a short summary of the brief or file (up to 4 lines), so you can see what you approve while the dialog is open.
+
 ## 0.13.0 - 2026-12-09
 
 - New `pepper me hooks on|off|status|reset` (#89), Claude Code only. `on` writes a marked rule into `CLAUDE.md` and hooks into `settings.json` (or `settings.local.json` for `project`). It backs up settings first, is safe to run twice, leaves other hooks alone and leaves a settings file that is not valid JSON untouched. New file `skills/pepper-me/references/hooks.md`.

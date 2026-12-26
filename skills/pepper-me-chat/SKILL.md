@@ -33,8 +33,10 @@ Open with 3 to 4 lines: "Here's what I think you want." Cover goal, audience, wh
 
 ## 5. The brief
 - Write a card: goal, audience, done looks like, constraints, assumptions.
-- Save it to the agent's memory or files if it has them. Otherwise show it in chat.
+- Save it to the agent's memory or files if it has them.
+- Show the full brief in chat before asking for approval, even when it is saved. A saved brief does not count as shown.
 - Ask: "Approve and start, edit, or ask me more?" Approval means start the task.
+- If you ask with a card, put a summary of the brief, up to 4 lines, in the question text: goal, done looks like and the top constraint.
 
 ## 6. Limits
 - Approving the brief does not approve sending, paying, signing or deleting. Keep using the agent's own approval step for those.
