@@ -1,6 +1,6 @@
 # Prompt check test sets
 
-Test prompts for the vague-prompt check in `hooks/prompt-check/`. Every prompt was written for these sets. None are real user prompts, and they hold no names or private details.
+Test prompts for the vague-prompt check in `hooks/prompt-check/`. Every prompt was written for these sets. None are real user prompts, and they hold no names or private details. The folder also holds the mod's own tests (see "Mod tests" below).
 
 | File | Prompts | Written |
 |---|---|---|
@@ -17,6 +17,16 @@ One JSON object per line:
 - `label`: `ask` if the check should ask a question, `quiet` if it should stay out of the way.
 - `cat`: the kind of prompt, such as `short-reply`, `slash`, `error`, `brief`, `file-ref`, `specific`, `question`, `dev-oneline`, `nondev-oneline`, `medium` or `deixis`.
 - `q` and `a`: the best single question and 2 to 4 answers, for `ask` prompts only. They are a reference for reviewers, not scored.
+
+## Mod tests
+
+`register.test.tsx` holds the tests for the mod in `hooks/register.tsx`. Run them from the repo root:
+
+```
+claude plugin test .
+```
+
+The test file is kept out of `hooks/`. It is not left out of the install: `plugin.json` has no exclude field (`claude plugin validate` flags `exclude`, `files` and `ignore` as unknown fields), so `tests/` ships with the plugin.
 
 ## Scoring
 
