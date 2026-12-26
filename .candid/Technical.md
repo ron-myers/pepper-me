@@ -79,7 +79,7 @@ The only automated tests are `claude plugin test .` (the prompt check mod, `test
 | Change | Required before PR |
 |---|---|
 | `SKILL.md` / `config.example.json` | Run in a real Claude Code session; paste transcript or brief in PR |
-| `site/` | `cd site && npm run build` passes; check changed pages at 360px and desktop, light and dark |
+| `site/` | `cd site && npm run build` passes; check changed pages at 360px and desktop, light and dark; `scripts/lighthouse.sh <paths>` passes on changed pages |
 | `hooks/`, `types/index.d.ts` | `claude plugin test .` and `claude plugin validate .` pass; run `node scripts/prompt-check-score.mts` if the rules in `hooks/prompt-check/` changed |
 | `plugin.json` / `marketplace.json` | Versions match each other and `CHANGELOG.md` top entry |
 | Docs only | Links resolve; no stale claims |
