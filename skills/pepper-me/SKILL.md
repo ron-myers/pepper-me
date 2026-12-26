@@ -218,12 +218,15 @@ If `brief.template` points to a file, use its sections instead and keep the fron
 
 ### Save and version
 
-- If `brief.save` is true and the folder is writable, save to `brief.path`. Otherwise show the brief in chat.
+- If `brief.save` is true and the folder is writable, save to `brief.path`. Approve still shows it in chat.
 - If a brief already exists and `versioning` is true, increment `version` (2, 3). `pepper_brief` is the format version. Never change it. Keep the old decision log and append new entries. Never overwrite earlier decisions without logging the change.
 
 ### Approve
 
-Show the brief, then ask with AskUserQuestion: "Approve and start (Recommended)", "Edit something", "Pepper me more". Set `status: approved` in the frontmatter on approval, then start the task from the brief.
+- Show the full brief in chat before the approval question, even when it is saved to a file. A saved file does not count as shown.
+- Then ask with AskUserQuestion: "Approve and start (Recommended)", "Edit something", "Pepper me more".
+- Put a summary of the brief, up to 4 lines, in the question text: goal, done looks like and the top constraint. The dialog can cover the chat, so the user still sees what they approve.
+- Set `status: approved` in the frontmatter on approval, then start the task from the brief.
 
 If auto start is on, do not ask. The setting is the approval:
 
