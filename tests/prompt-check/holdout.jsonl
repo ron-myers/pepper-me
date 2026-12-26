@@ -1,0 +1,100 @@
+{"id":"h001","ctx":"mid","cat":"short-reply","label":"quiet","text":"yes go ahead"}
+{"id":"h002","ctx":"mid","cat":"short-reply","label":"quiet","text":"no, keep the old function name, just change the body"}
+{"id":"h003","ctx":"mid","cat":"short-reply","label":"quiet","text":"looks good. now do the same for the orders table"}
+{"id":"h004","ctx":"mid","cat":"short-reply","label":"quiet","text":"use pnpm not npm"}
+{"id":"h005","ctx":"mid","cat":"short-reply","label":"quiet","text":"ship it"}
+{"id":"h006","ctx":"mid","cat":"short-reply","label":"quiet","text":"actually make the tone a bit warmer, it reads like a legal notice rn"}
+{"id":"h007","ctx":"mid","cat":"short-reply","label":"quiet","text":"option 2 pls"}
+{"id":"h008","ctx":"mid","cat":"short-reply","label":"quiet","text":"revert that last change, it broke the header layout on mobile"}
+{"id":"h009","ctx":"start","cat":"slash","label":"quiet","text":"/review"}
+{"id":"h010","ctx":"mid","cat":"slash","label":"quiet","text":"/compact"}
+{"id":"h011","ctx":"start","cat":"slash","label":"quiet","text":"/init"}
+{"id":"h012","ctx":"start","cat":"error","label":"quiet","text":"TypeError: Cannot read properties of undefined (reading 'map')\n    at ProductList (src/components/ProductList.tsx:24:18)\n    at renderWithHooks (react-dom.development.js:14985:18)\n    at mountIndeterminateComponent (react-dom.development.js:17811:13)"}
+{"id":"h013","ctx":"start","cat":"error","label":"quiet","text":"getting this when i run npm run build:\n\nModule not found: Error: Can't resolve './config' in '/app/src/lib'"}
+{"id":"h014","ctx":"mid","cat":"error","label":"quiet","text":"still failing:\nFAILED tests/test_billing.py::test_prorate_mid_cycle - AssertionError: assert 1450 == 1500"}
+{"id":"h015","ctx":"start","cat":"error","label":"quiet","text":"psql: error: connection to server at \"localhost\" (::1), port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?"}
+{"id":"h016","ctx":"start","cat":"error","label":"quiet","text":"Traceback (most recent call last):\n  File \"app.py\", line 12, in <module>\n    import pandas as pd\nModuleNotFoundError: No module named 'pandas'"}
+{"id":"h017","ctx":"start","cat":"brief","label":"quiet","text":"Goal: add CSV export to the admin users page.\n- Button top right, next to Filter\n- Export respects the current filters\n- Columns: name, email, plan, signup date\n- Done when: clicking it downloads users.csv and there's a test for the export endpoint\nDon't touch the existing pagination."}
+{"id":"h018","ctx":"start","cat":"brief","label":"quiet","text":"I need a one-page onboarding checklist for new hires at my bakery (6 staff). Audience: part-time counter staff, mostly students. Cover: first-day tour, till training, food safety basics, uniform and breaks. Plain language, printable, under 400 words. Save it as onboarding.md."}
+{"id":"h019","ctx":"start","cat":"brief","label":"quiet","text":"Plan our Q1 content calendar.\nContext: B2B accounting software, audience is bookkeepers at small firms.\nCapacity: 2 blog posts a week plus a newsletter every other Friday.\nThemes: tax season prep in Jan-Feb, automation in March.\nOutput: a table with date, title, format, owner (leave owner blank). Put it in planning/q1-calendar.md."}
+{"id":"h020","ctx":"start","cat":"brief","label":"quiet","text":"Analyse data/survey-2026.csv. Questions I need answered: 1) what % of respondents rate us 9-10, 2) which plan tier has the lowest scores, 3) top 3 themes in the free-text 'why' column. Write the findings as 5-8 bullets for Monday's leadership meeting, no charts needed."}
+{"id":"h021","ctx":"start","cat":"brief","label":"quiet","text":"Refactor the email sending code so it goes through a queue instead of sending inline in the request.\nConstraints:\n- keep the public sendEmail() signature\n- use the existing Redis connection in lib/redis.ts\n- 3 retries with exponential backoff\n- add a test that a failed send gets retried\nOut of scope: templates, the unsubscribe flow."}
+{"id":"h022","ctx":"start","cat":"file-ref","label":"quiet","text":"in src/auth/session.ts the token expiry is hardcoded to 3600, read it from env SESSION_TTL and fall back to 3600"}
+{"id":"h023","ctx":"start","cat":"file-ref","label":"quiet","text":"explain what scripts/deploy.sh does step by step, I inherited this repo and have no idea"}
+{"id":"h024","ctx":"start","cat":"file-ref","label":"quiet","text":"change the headings in README.md to sentence case, don't touch anything else"}
+{"id":"h025","ctx":"start","cat":"file-ref","label":"quiet","text":"add docstrings to every public function in billing/invoice.py"}
+{"id":"h026","ctx":"start","cat":"file-ref","label":"quiet","text":"docs/pricing.md is out of date - Pro is $29/mo now not $24, update every mention of it"}
+{"id":"h027","ctx":"start","cat":"file-ref","label":"quiet","text":"Could you proofread proposal-draft.md and list any typos or grammar problems? Please don't rewrite anything, just the list."}
+{"id":"h028","ctx":"start","cat":"specific","label":"quiet","text":"add a loading spinner to the submit button on the signup form while the request is in flight, and disable the button so ppl cant double submit"}
+{"id":"h029","ctx":"start","cat":"specific","label":"quiet","text":"bump eslint to v9 and fix whatever breaks"}
+{"id":"h030","ctx":"start","cat":"specific","label":"quiet","text":"write unit tests for the formatCurrency helper - cover negatives, zero and rounding"}
+{"id":"h031","ctx":"start","cat":"specific","label":"quiet","text":"make the navbar sticky on mobile only"}
+{"id":"h032","ctx":"start","cat":"specific","label":"quiet","text":"add a --dry-run flag to the cleanup command that prints what would be deleted without deleting anything"}
+{"id":"h033","ctx":"start","cat":"specific","label":"quiet","text":"add an index on orders.customer_id in a new migration"}
+{"id":"h034","ctx":"start","cat":"specific","label":"quiet","text":"the date on the invoice pdf is showing UTC, it should show in the customer's timezone"}
+{"id":"h035","ctx":"start","cat":"specific","label":"quiet","text":"remove the lodash dependency, i think we only use it for debounce in one place"}
+{"id":"h036","ctx":"start","cat":"specific","label":"quiet","text":"set up a github action that runs the test suite on every PR"}
+{"id":"h037","ctx":"start","cat":"specific","label":"quiet","text":"rate limit POST /login to 5 attempts per minute per IP"}
+{"id":"h038","ctx":"start","cat":"specific","label":"quiet","text":"write a 150 word email to our 40 wholesale customers saying prices go up 6% on March 1. friendly but firm, no apologizing"}
+{"id":"h039","ctx":"start","cat":"specific","label":"quiet","text":"Draft a job post for a part-time bookkeeper: 20 hrs/week, remote, $30-35/hr, must know QuickBooks Online."}
+{"id":"h040","ctx":"start","cat":"specific","label":"quiet","text":"turn my notes in meeting-notes.txt into a summary for the board: decisions, owners, deadlines. one page max"}
+{"id":"h041","ctx":"start","cat":"specific","label":"quiet","text":"make a packing list for a 4 day trade show in Denver, 3 of us working the booth, we're bringing our own banner and 200 brochures"}
+{"id":"h042","ctx":"start","cat":"specific","label":"quiet","text":"write a linkedin post announcing we just hit 1,000 customers. under 100 words, thank the early users, no emojis"}
+{"id":"h043","ctx":"start","cat":"specific","label":"quiet","text":"give me 10 name ideas for a mobile dog grooming van in Austin, short and punny"}
+{"id":"h044","ctx":"start","cat":"specific","label":"quiet","text":"compare Stripe, Square and PayPal fees for a shop doing about $8k/month in card payments, put it in a table"}
+{"id":"h045","ctx":"start","cat":"specific","label":"quiet","text":"update our returns policy to a 30 day window instead of 14, keep everything else the same"}
+{"id":"h046","ctx":"start","cat":"question","label":"quiet","text":"how does auth work in this project?"}
+{"id":"h047","ctx":"start","cat":"question","label":"quiet","text":"whats the difference between a 301 and a 302 redirect"}
+{"id":"h048","ctx":"start","cat":"question","label":"quiet","text":"where do we set the database url"}
+{"id":"h049","ctx":"start","cat":"question","label":"quiet","text":"which tests are currently skipped and why?"}
+{"id":"h050","ctx":"start","cat":"question","label":"quiet","text":"is it safe to delete the legacy/ folder or is anything still importing from it?"}
+{"id":"h051","ctx":"start","cat":"dev-oneline","label":"ask","text":"can u add auth","q":"How should people sign in?","a":["Email and password","Google or other social login","Magic link by email","Just protect the admin pages"]}
+{"id":"h052","ctx":"start","cat":"dev-oneline","label":"ask","text":"refactor everything","q":"What should the refactor achieve?","a":["Easier to read","Faster","Split into smaller modules","Prep for a new feature"]}
+{"id":"h053","ctx":"start","cat":"dev-oneline","label":"ask","text":"set up the database","q":"Which database should I set up?","a":["Postgres","SQLite for local dev","Supabase","Whatever fits best"]}
+{"id":"h054","ctx":"start","cat":"dev-oneline","label":"ask","text":"make it faster pls its so slow","q":"What feels slow?","a":["Page load","Search","Build time","API responses"]}
+{"id":"h055","ctx":"start","cat":"dev-oneline","label":"ask","text":"add notifications","q":"Where should notifications show up?","a":["In-app bell","Email","Mobile push","Slack"]}
+{"id":"h056","ctx":"start","cat":"dev-oneline","label":"ask","text":"hook up payments","q":"What are people paying for?","a":["One-time purchase","Monthly subscription","Donations","Invoices"]}
+{"id":"h057","ctx":"start","cat":"dev-oneline","label":"ask","text":"write some tests","q":"Which part should the tests cover first?","a":["Core business logic","API endpoints","End-to-end user flows","Whatever has none now"]}
+{"id":"h058","ctx":"start","cat":"dev-oneline","label":"ask","text":"migrate to the new version","q":"Which upgrade do you mean?","a":["Framework major version","Node or Python version","Database schema","A specific library"]}
+{"id":"h059","ctx":"start","cat":"dev-oneline","label":"ask","text":"tidy up the codebase a bit?","q":"What bothers you most about it now?","a":["Dead code","Inconsistent style","Files too big","Confusing names"]}
+{"id":"h060","ctx":"start","cat":"dev-oneline","label":"ask","text":"need an admin panel","q":"What should admins be able to do?","a":["Manage users","Edit content","See metrics","Handle refunds"]}
+{"id":"h061","ctx":"start","cat":"dev-oneline","label":"ask","text":"deploy it somewhere","q":"Where should it run?","a":["Vercel","Fly.io","AWS","Wherever is cheapest"]}
+{"id":"h062","ctx":"start","cat":"dev-oneline","label":"ask","text":"hey could you integrate some AI into the app","q":"What should the AI do for users?","a":["Answer questions about their data","Write or summarize text","Search smarter","Suggest next steps"]}
+{"id":"h063","ctx":"start","cat":"dev-oneline","label":"ask","text":"the ui looks dated can u modernize it","q":"What look are you going for?","a":["Clean and minimal","Bold and colorful","Match a site I like","Just fix spacing and fonts"]}
+{"id":"h064","ctx":"start","cat":"dev-oneline","label":"ask","text":"improve error handling","q":"Where is error handling hurting you?","a":["Crashes in production","Unhelpful messages to users","Silent failures","Missing logs"]}
+{"id":"h065","ctx":"start","cat":"dev-oneline","label":"ask","text":"add analytics","q":"What do you want to measure?","a":["Page views","Signups and conversions","Feature usage","Errors"]}
+{"id":"h066","ctx":"start","cat":"nondev-oneline","label":"ask","text":"write something for the newsletter","q":"What's this issue about?","a":["A product update","An upcoming event","Tips for customers","Company news"]}
+{"id":"h067","ctx":"start","cat":"nondev-oneline","label":"ask","text":"help me with my pitch deck","q":"What kind of help do you need?","a":["Write it from scratch","Tighten the story","Fix the numbers slides","Prep for tough questions"]}
+{"id":"h068","ctx":"start","cat":"nondev-oneline","label":"ask","text":"I need a marketing plan","q":"What's the main goal of the plan?","a":["More leads","Launch a product","More repeat customers","Brand awareness"]}
+{"id":"h069","ctx":"start","cat":"nondev-oneline","label":"ask","text":"can you do a competitor analysis for us","q":"What decision will this analysis feed?","a":["Pricing","Positioning","Feature roadmap","Fundraising deck"]}
+{"id":"h070","ctx":"start","cat":"nondev-oneline","label":"ask","text":"write me a bio","q":"Where will the bio appear?","a":["LinkedIn","Website about page","Speaker page","Book jacket"]}
+{"id":"h071","ctx":"start","cat":"nondev-oneline","label":"ask","text":"draft an email to the team","q":"What's the email about?","a":["An announcement","A policy change","Thanks or recognition","Asking for input"]}
+{"id":"h072","ctx":"start","cat":"nondev-oneline","label":"ask","text":"make me a budget","q":"What's the budget for?","a":["Household","A single project","The business next year","An event"]}
+{"id":"h073","ctx":"start","cat":"nondev-oneline","label":"ask","text":"pls write up some interview questions","q":"What are the interviews for?","a":["Hiring for a role","User research","Podcast guests","Press"]}
+{"id":"h074","ctx":"start","cat":"nondev-oneline","label":"ask","text":"give me some social media posts","q":"What should the posts promote?","a":["A sale or offer","A new product","An event","General brand awareness"]}
+{"id":"h075","ctx":"start","cat":"nondev-oneline","label":"ask","text":"write a proposal","q":"Who is the proposal for?","a":["A new client","A grant funder","My boss or internal team","A partner"]}
+{"id":"h076","ctx":"start","cat":"nondev-oneline","label":"ask","text":"plan the offsite","q":"How big and how long is it?","a":["Under 10 people, one day","10-30 people, one day","10-30 people, 2-3 days","Bigger than that"]}
+{"id":"h077","ctx":"start","cat":"nondev-oneline","label":"ask","text":"Hi! Could you help me write a policy?","q":"Which policy?","a":["Remote work","Refunds","Privacy","Expenses"]}
+{"id":"h078","ctx":"start","cat":"nondev-oneline","label":"ask","text":"need a report on sales","q":"What should the report answer?","a":["How last month went","Trends over the year","Which products sell best","A forecast"]}
+{"id":"h079","ctx":"start","cat":"nondev-oneline","label":"ask","text":"write copy for the webiste","q":"Which page is the copy for?","a":["Homepage","About","Pricing","A product page"]}
+{"id":"h080","ctx":"start","cat":"nondev-oneline","label":"ask","text":"figure out pricing for us","q":"What are you pricing?","a":["A new product","Raising current prices","SaaS tiers","Services or hourly rates"]}
+{"id":"h081","ctx":"start","cat":"medium","label":"ask","text":"our onboarding emails arent working, can you rewrite the sequence so more people stick around","q":"What should a new user have done by the end of week one?","a":["Finished setup","Invited a teammate","Used the core feature","Upgraded to paid"]}
+{"id":"h082","ctx":"start","cat":"medium","label":"ask","text":"I want to add a feature where users can share stuff with each other in the app","q":"What do users share?","a":["Files","Posts or notes","A whole project","Links"]}
+{"id":"h083","ctx":"start","cat":"medium","label":"ask","text":"can you look at the checkout flow and fix the issues customers have been complaining about","q":"What are customers complaining about?","a":["It's slow","Payment fails","Steps are confusing","Totals are wrong"]}
+{"id":"h084","ctx":"start","cat":"medium","label":"ask","text":"write a doc explaining our product so new people understand it better","q":"Who are the new people?","a":["New hires","New customers","Investors","Partners"]}
+{"id":"h085","ctx":"start","cat":"medium","label":"ask","text":"the dashboard is kind of a mess, reorganize it so it makes more sense for everyone","q":"Who uses the dashboard most?","a":["Execs checking numbers","Ops staff daily","Customers","Support team"]}
+{"id":"h086","ctx":"start","cat":"medium","label":"ask","text":"need a script that pulls data from our api and puts it somewhere useful","q":"Where should the data end up?","a":["A Google Sheet","A CSV file","Our database","A Slack message"]}
+{"id":"h087","ctx":"start","cat":"medium","label":"ask","text":"help me prep for my meeting tomorrow with the investors about the numbers","q":"What do you need for the meeting?","a":["Talking points","A one-page summary","Likely tough questions","A check of the numbers"]}
+{"id":"h088","ctx":"start","cat":"medium","label":"ask","text":"we're switching to a new system for orders, can you help get everything moved over","q":"What are you moving from and to?","a":["Spreadsheet to Shopify","Shopify to another platform","Old database to a new one","Not decided yet"]}
+{"id":"h089","ctx":"start","cat":"medium","label":"ask","text":"set up some kind of testing so we stop breaking things every time we deploy","q":"What breaks most often?","a":["UI pages","API or backend","Database changes","Everything, start broad"]}
+{"id":"h090","ctx":"start","cat":"medium","label":"ask","text":"can you rewrite the about page, it doesnt really sound like us anymore","q":"How should it sound?","a":["Warm and personal","Confident and professional","Playful","Like the founder talking"]}
+{"id":"h091","ctx":"start","cat":"medium","label":"ask","text":"i need to cut costs on our cloud bill, go through everything and make changes","q":"Should I change live infrastructure or just recommend changes?","a":["Just recommend","Change dev and staging only","Change anything, I'll review"]}
+{"id":"h092","ctx":"start","cat":"medium","label":"ask","text":"put together a training for the support team on the new release","q":"What format should the training take?","a":["Slide deck","Written guide","Quiz","Video script"]}
+{"id":"h093","ctx":"start","cat":"medium","label":"ask","text":"make the app work offline, our people in the field keep losing their work","q":"Which parts must work offline?","a":["Filling in forms","Viewing saved records","Taking photos","Everything"]}
+{"id":"h094","ctx":"start","cat":"medium","label":"ask","text":"add roles and permissions so different people see different things","q":"What roles do you need?","a":["Admin and member","Admin, editor, viewer","Access per team","Customer vs staff"]}
+{"id":"h095","ctx":"start","cat":"medium","label":"ask","text":"So I was thinking we should have a case study about one of our happy customers on the site","q":"Which customer should it feature?","a":["I'll name one","Pick from our testimonials","Make a template for now"]}
+{"id":"h096","ctx":"start","cat":"deixis","label":"ask","text":"sort that out","q":"What needs sorting out?","a":["A bug or error","A file or doc","Something from an earlier session"]}
+{"id":"h097","ctx":"start","cat":"deixis","label":"ask","text":"can you finish what we were doing yesterday","q":"What were you working on yesterday?","a":["A feature","A bug fix","A document","I'll describe it"]}
+{"id":"h098","ctx":"start","cat":"deixis","label":"ask","text":"do the thing we talked about for the pricing page","q":"What change did you have in mind for the pricing page?","a":["New prices","New layout","Add a plan","Add a FAQ"]}
+{"id":"h099","ctx":"start","cat":"deixis","label":"ask","text":"fix it the same way as last time","q":"What's broken this time?","a":["A build or test failure","Something on the site","Data or a report","I'll paste the error"]}
+{"id":"h100","ctx":"start","cat":"deixis","label":"ask","text":"ok same as before but for the other client","q":"What task and which client?","a":["I'll name the client","Same report, new client","Same proposal, new client"]}
