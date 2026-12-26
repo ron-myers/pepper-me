@@ -188,3 +188,16 @@ test('no config file means normal mode', async ($, on) => {
   await $.prompt.submit({ text: 'build an app', origin: COMPOSER, wait: false })
   expect(r.sent).toEqual([])
 })
+
+test('a slash command after a question takes the question down', async ($, on) => {
+  config(on, 'normal')
+  const r = engine(on)
+  await $.prompt.submit({ text: 'build an app', origin: COMPOSER, wait: false })
+  await $.prompt.submit({ text: '/clear', origin: COMPOSER, wait: false, command: { name: 'clear', args: '' } })
+  const ui = await $.ui.mount({ ...ABOVE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /What should the app do/ })).toBeUndefined()
+  await ui.unmount()
+  const out = await $.prompt.submit({ text: 'build an app please', origin: COMPOSER, wait: false })
+  expect(out).toEqual({ drop: expect.any(String) })
+  expect(r.sent).toEqual(['/clear'])
+})

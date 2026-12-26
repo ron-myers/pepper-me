@@ -66,8 +66,9 @@ async function sendBox($: EngineInterface, line: string | null, consent: string)
   await clearQuestion($)
   session.skipNext = false
   if (typed === '') return
-  await $.prompt.fill({ text: '', mode: 'replace' })
+  // Submit first: if it fails, the prompt is still in the box.
   await $.prompt.submit({ text: line ? `${typed}\n\n${line}` : typed, asUser: true, consent })
+  await $.prompt.fill({ text: '', mode: 'replace' })
 }
 
 async function pepperBox($: EngineInterface): Promise<void> {
@@ -75,8 +76,8 @@ async function pepperBox($: EngineInterface): Promise<void> {
   const typed = box.text.trim()
   await clearQuestion($)
   session.skipNext = false
-  await $.prompt.fill({ text: '', mode: 'replace' })
   await $.prompt.submit({ text: typed ? `pepper me ${typed}` : 'pepper me', asUser: true, consent: 'Pressed Pepper me' })
+  await $.prompt.fill({ text: '', mode: 'replace' })
 }
 
 export const register: Register = on => {
@@ -95,14 +96,16 @@ export const register: Register = on => {
     // Only what a person typed at the prompt. Plugins, schedules, peers, the
     // SDK and notifications go straight through. (Our own resends after a press
     // never reach our hooks.)
-    if (e.origin.kind !== 'composer' || e.command || e.isMeta) return next(e)
+    if (e.origin.kind !== 'composer') return next(e)
 
-    // The prompt after a question is the person's answer or edit: never ask again.
+    // The prompt after a question is the person's answer, edit or a command:
+    // never ask again, and take the question down.
     if (session.skipNext) {
       session.skipNext = false
       await clearQuestion($)
       return next(e)
     }
+    if (e.command || e.isMeta) return next(e)
     if (session.pepperRan) return next(e)
 
     const mode = await readMode($)
