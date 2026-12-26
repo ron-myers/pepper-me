@@ -8,12 +8,26 @@ import { ChatWindow } from '@/components/ChatWindow'
 import { Transcript } from '@/components/Transcript'
 import { BriefSwitch } from '@/components/BriefSwitch'
 import { InstallPicker } from '@/components/InstallPicker'
+import { ArticleCards } from '@/components/ArticleCards'
+import { getArticles, getArticlesByTopic } from '@/lib/articles'
+import { DESKTOP_APPS } from '@/lib/desktop'
 import { SKILLS, STEPS, WHY } from '@/lib/skills'
 import { INSTALL, REPO_URL } from '@/lib/site'
+import { TOPICS } from '@/lib/topics'
+
+// The real exchange from the prompt check page, shown as it appears in the terminal.
+const PROMPT_CHECK_SAMPLE = `❯ make a dashboard
+
+Pepper Me: What should the dashboard show?
+[ Sales and revenue numbers ] [ Website or app usage stats ]
+[ Tasks or project progress ] [ Send anyway ] [ Pepper me ]
+Your prompt is back in the box. Type your own answer and press Enter, or pick one.`
 
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default function Home() {
+  const latest = getArticles().slice(0, 3)
+  const topics = TOPICS.filter((t) => getArticlesByTopic(t.slug).length > 0)
   return (
     <>
       {/* 1. Hero: two voices */}
@@ -168,12 +182,86 @@ export default function Home() {
         </ul>
       </section>
 
-      {/* 9. Install: the page ends on the action */}
+      {/* 9. Prompt check: the mod that catches vague prompts */}
+      <section className="page" id="prompt-check" aria-labelledby="h-prompt-check">
+        <h2 id="h-prompt-check">Forgot to type pepper me? It still asks.</h2>
+        <p className="lede">
+          The prompt check catches a vague prompt when you press Enter. It asks the one question that matters most, adds
+          your answer to the end of your prompt, and sends it. Most prompts pass with no delay. Claude Code only, from the
+          Claude Code plugin.
+        </p>
+        <div className="code sample" data-lang="text">
+          <div className="codebar">
+            <span>Claude Code</span>
+          </div>
+          <pre tabIndex={0}>
+            <code>{PROMPT_CHECK_SAMPLE}</code>
+          </pre>
+        </div>
+        <ul className="grid trio">
+          <Panel as="li" tab="Answer" title="Pick an answer" summary="It adds one line to your prompt and sends it. Your own words stay as you typed them. Or type your own answer." />
+          <Panel as="li" tab="Skip" title="Send anyway" summary="Sends the prompt as typed, in one press. The same prompt is never checked twice." />
+          <Panel as="li" tab="Go deeper" tone="accent" title="Pepper me" summary="Starts the full kickoff with your prompt as the task, and ends with a brief you approve." />
+        </ul>
+        <p className="alt">
+          <Link href="/skills/pepper-me/prompt-check" data-track={EVENTS.homePromptCheck}>
+            How the prompt check decides
+          </Link>
+        </p>
+      </section>
+
+      {/* 10. Desktop apps */}
+      <section className="page" id="desktop" aria-labelledby="h-desktop">
+        <h2 id="h-desktop">Work in a desktop app?</h2>
+        <p className="lede">
+          Pepper Me runs in desktop apps and IDEs too. Each one has step-by-step install instructions, written from that
+          app&apos;s own docs.
+        </p>
+        <ul className="apps">
+          {DESKTOP_APPS.map((a) => (
+            <li key={a.id}>
+              <Link href={`/install/desktop#${a.id}`} data-track={EVENTS.homeDesktop(a.name)}>
+                <span className="app-name">{a.name}</span>
+                <span className="app-how">{a.how}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="alt">
+          <Link href="/install/desktop">All desktop install steps</Link>
+        </p>
+      </section>
+
+      {/* 11. Articles and topic hubs, once there are articles */}
+      {latest.length > 0 && (
+        <section className="page" id="read" aria-labelledby="h-read">
+          <h2 id="h-read">Guides for working with agents</h2>
+          <p className="lede">How to brief an agent, write better prompts, and set up context files and skills.</p>
+          <ArticleCards articles={latest} level="h3" />
+          {topics.length > 0 && (
+            <nav className="topics-nav" aria-label="Topics">
+              {topics.map((t) => (
+                <Link key={t.slug} href={`/topics/${t.slug}`}>
+                  {t.name}
+                </Link>
+              ))}
+            </nav>
+          )}
+          <p className="alt">
+            <Link href="/articles" data-track={EVENTS.homeArticles}>
+              All articles
+            </Link>
+          </p>
+        </section>
+      )}
+
+      {/* 12. Install: the page ends on the action */}
       <section className="page" id="install" aria-labelledby="h-install">
         <h2 id="h-install">Install</h2>
         <InstallPicker commands={INSTALL} />
         <p className="lede">
-          Using a desktop app? See <Link href="/install/desktop">install steps for Claude Desktop, ChatGPT, Cursor and Windsurf</Link>.
+          Using a desktop app? See <Link href="/install/desktop">desktop install steps</Link> for Claude Desktop, ChatGPT,
+          Cursor and more.
         </p>
         <p className="last-word">
           Then type <span className="last-cmd">pepper me</span>.

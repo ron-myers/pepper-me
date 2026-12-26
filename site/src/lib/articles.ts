@@ -4,13 +4,30 @@
 // dated, linked source. Pepper Me facts trace to the repo. Nothing invented.
 
 import type { ComponentType } from 'react'
+import { type TopicSlug, TOPICS } from '@/lib/topics'
 
 export type FaqItem = { q: string; a: string }
+
+// The format of a piece. It sets the label on cards. Glossary entries also get DefinedTerm structured data.
+export type ArticleKind = 'guide' | 'install' | 'comparison' | 'glossary' | 'template'
+
+export const KIND_LABEL: Record<ArticleKind, string> = {
+  guide: 'Guide',
+  install: 'Install guide',
+  comparison: 'Comparison',
+  glossary: 'Definition',
+  template: 'Template',
+}
 
 export type Article = {
   slug: string
   title: string
   description: string
+  // The hub on /topics/<topic> this piece belongs to.
+  topic: TopicSlug
+  kind: ArticleKind
+  // The search query the piece answers. Used in keywords and, for glossary entries, as the term.
+  query: string
   // ISO dates, YYYY-MM-DD.
   date: string
   updated?: string
@@ -28,8 +45,6 @@ export const AUTHOR = {
   url: 'https://optionality.vc',
 } as const
 
-export const DISCLOSURE = 'Drafted with AI, edited and fact-checked by a person before posting.'
-
 const ARTICLES: Article[] = []
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
@@ -41,12 +56,20 @@ for (const a of ARTICLES) {
     }
   }
 }
+const TOPIC_SLUGS = new Set<string>(TOPICS.map((t) => t.slug))
+for (const a of ARTICLES) {
+  if (!TOPIC_SLUGS.has(a.topic)) throw new Error(`Article "${a.slug}": unknown topic "${a.topic}".`)
+}
 if (new Set(ARTICLES.map((a) => a.slug)).size !== ARTICLES.length) {
   throw new Error('Duplicate article slug in lib/articles.ts')
 }
 
 export function getArticles(): Article[] {
   return [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date))
+}
+
+export function getArticlesByTopic(topic: string): Article[] {
+  return getArticles().filter((a) => a.topic === topic)
 }
 
 export function getArticle(slug: string): Article | undefined {

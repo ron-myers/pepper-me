@@ -160,8 +160,8 @@ h2 + .grid, h2 + .narration { margin-top: 1.75rem; }
 
 /* ---------- transcript: you are big, the agent is small ---------- */
 .transcript { border-top: 1px solid var(--rule); padding-top: 2.5rem; }
-.beats { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.75rem; max-width: 100%; }
-.beat { display: grid; gap: 0.6rem; }
+.beats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; max-width: 100%; }
+.beat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
 .beat .who { font: 700 0.78rem/1 var(--font-m); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
 .beat.you .bubble { font: 400 clamp(2.2rem, 5.6vw, 4.4rem)/0.95 var(--font-d); text-transform: uppercase; margin: 0; background: none; padding: 0; border: 0; text-wrap: balance; }
 .beat.agent { max-width: 40rem; margin-left: clamp(0rem, 8vw, 7rem); }
@@ -267,6 +267,8 @@ h2 + .grid, h2 + .narration { margin-top: 1.75rem; }
 .tablewrap { overflow-x: auto; border: 1px solid var(--rule); margin: 1.25rem 0; }
 .tablewrap:focus-visible { outline-offset: 2px; }
 .prose table { border-collapse: collapse; width: 100%; font-size: 0.95rem; min-width: 34rem; }
+/* Two short columns fit a phone, so they never need to scroll. */
+.prose [data-cols='2'] table { min-width: 0; }
 .prose th { text-align: left; background: var(--cell); font: 600 0.8rem var(--font-m); text-transform: uppercase; letter-spacing: 0.06em; }
 .prose th, .prose td { padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--hair); vertical-align: top; }
 .prose tr:last-child td { border-bottom: 0; }
@@ -326,7 +328,7 @@ h2 + .grid, h2 + .narration { margin-top: 1.75rem; }
 /* Article titles are sentences, so they take the Headline step, not the doc-title step. */
 .article h1 { font-size: clamp(2.6rem, 6.5vw, 5rem); line-height: 0.95; max-width: 20ch; overflow-wrap: break-word; }
 .article header { margin-bottom: 2.5rem; }
-.article .lede, .article .prose :is(p, li), .articles .panel p, .disclosure { text-wrap: pretty; }
+.article .lede, .article .prose :is(p, li), .articles .panel p { text-wrap: pretty; }
 .byline { border-top: 1px solid var(--rule); padding-top: 1rem; }
 
 /* Code: only shell blocks are actions. Other blocks get a quiet Copy and no "text" label. */
@@ -343,9 +345,8 @@ h2 + .grid, h2 + .narration { margin-top: 1.75rem; }
 .exchange .beat.agent { margin-left: clamp(1rem, 5vw, 3.5rem); }
 .exchange .beat .bubble p { max-width: 60ch; }
 
-/* End of an article: disclosure, one red action, then more to read. */
+/* End of an article: one red action, then more to read. */
 .article-end { margin-top: 4.5rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
-.disclosure { margin: 0; max-width: 65ch; }
 .next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; margin: 2rem 0 0; font: 600 0.9rem var(--font-m); }
 .next a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .article-end section .next { margin-top: 1rem; }
@@ -402,3 +403,27 @@ h2 + .grid, h2 + .narration { margin-top: 1.75rem; }
   .article [data-layout='stack'] tr td:last-child { border-bottom: 0; }
   .article [data-layout='stack'] td::before { content: attr(data-label); font: 600 0.75rem/1.5 var(--font-m); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 }
+
+/* ---------- home: prompt check, desktop apps, articles ---------- */
+.code.sample { margin: 0 0 2rem; max-width: 52rem; }
+.code.sample .codebar > span { font: 500 0.78rem/1 var(--font-m); letter-spacing: 0.04em; text-transform: uppercase; }
+@media (min-width: 48rem) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Desktop apps: one hairline grid of links, name over method. The whole cell is the target. */
+.apps { list-style: none; margin: 0; padding: 1px 0 0 1px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+.apps li { margin: -1px 0 0 -1px; border: 1px solid var(--rule); }
+.apps a { display: flex; flex-direction: column; gap: 0.35rem; min-height: 2.75rem; padding: 1rem 1.1rem; text-decoration: none; color: var(--fg); transition: background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+.apps a:hover, .apps a:focus-visible { background: var(--cell); }
+.apps a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.app-name { font: 400 1.6rem/1 var(--font-d); text-transform: uppercase; letter-spacing: 0.005em; }
+.app-how { font: 500 0.8rem/1.2 var(--font-m); color: var(--muted); }
+.app-how::after { content: '\00a0\2192'; }
+
+/* Topic links: a quiet row of mono links under article grids. */
+.topics-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; }
+.topics-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.9rem; border: 1px solid var(--rule); font: 600 0.85rem var(--font-m); text-decoration: none; }
+.topics-nav a:hover { border-color: var(--fg); }
+.kicker { margin: 0 0 1rem; font-family: var(--font-m); }
+@media (prefers-reduced-motion: reduce) { .apps a { transition: none; } }
+/* The sample is output, not a command, so on phones it wraps instead of scrolling. */
+@media (max-width: 40rem) { .code.sample pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; padding-inline: 1rem; } }

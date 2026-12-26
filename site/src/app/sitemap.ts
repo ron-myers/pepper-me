@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getArticles, lastUpdated } from '@/lib/articles'
 import { SITE_URL } from '@/lib/site'
+import { TOPICS } from '@/lib/topics'
 
 export const dynamic = 'force-static'
 
@@ -24,6 +25,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...pages,
     { url: `${SITE_URL}/articles`, lastModified: lastUpdated(articles[0]) },
+    // Only hubs with articles; empty hubs are noindex.
+    ...TOPICS.flatMap((t) => {
+      const inTopic = articles.filter((a) => a.topic === t.slug)
+      return inTopic.length ? [{ url: `${SITE_URL}/topics/${t.slug}`, lastModified: lastUpdated(inTopic[0]) }] : []
+    }),
     ...articles.map((a) => ({ url: `${SITE_URL}/articles/${a.slug}`, lastModified: lastUpdated(a) })),
   ]
 }

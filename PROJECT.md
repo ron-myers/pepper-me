@@ -52,7 +52,7 @@ The skills are Markdown and JSON, plus one shell script for the Claude Code hook
 
 ## Verification
 - Skills: run the changed skill in a real Claude Code session. Paste a short transcript or brief in the PR (CONTRIBUTING.md).
-- Site: `cd site && npm run build` passes, then check the changed pages in a browser at 360px and desktop, in light and dark.
+- Site: `cd site && npm run build` passes, then check the changed pages in a browser at 360px and desktop, in light and dark. Run `scripts/lighthouse.sh <paths>` on the changed pages.
 - No automated checks or CI exist.
 
 ## Working agreements
@@ -90,3 +90,7 @@ The skills are Markdown and JSON, plus one shell script for the Claude Code hook
 | 19 | 2026-11-28 | Multi-agent support | Support all superpowers agents in stages (issues #29-#39). Stage 1: Codex, Cursor, Gemini CLI, Copilot. Pattern: one `skills/` dir, a manifest per agent, `references/<agent>-tools.md`. Supersedes #2 | asked |
 | 20 | 2026-11-28 | Untested agents | List as supported, no untested label. Exception to PRODUCT.md claim rule and Verification above. Tracked in #39 | asked, conflict |
 | 21 | 2026-11-28 | Site update | Written as `.pepper/site-update-prompt.md`, not run in the stage 1 PR | asked |
+| 22 | 2026-12-26 | Articles disclosure | No AI disclosure on articles. The owner reviews and tweaks after they go live. Supersedes the PEP-22 disclosure rule | asked |
+| 23 | 2026-12-26 | Content loop | `/loop /content-next` (`.claude/commands/content-next.md`) builds one piece per tick from the Linear "Content loop" queue, runs candid review, and auto-merges its PR | asked |
+| 24 | 2026-12-26 | Desktop coverage | `/install/desktop` covers every desktop app or IDE whose own docs confirm skills support, plus the desktop surface of each supported agent. Steps come from vendor docs only | asked |
+| 25 | 2026-12-26 | Lighthouse | `scripts/lighthouse.sh` gates SEO 100, accessibility 95 and best practices 95 on changed pages | asked |

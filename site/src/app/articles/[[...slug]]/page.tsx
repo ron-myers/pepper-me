@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { type Article, AUTHOR, DISCLOSURE, formatDate, getArticle, getArticles, lastUpdated } from '@/lib/articles'
+import { ArticleCards } from '@/components/ArticleCards'
+import { type Article, AUTHOR, formatDate, getArticle, getArticles, getArticlesByTopic, KIND_LABEL, lastUpdated } from '@/lib/articles'
 import { EVENTS } from '@/lib/events'
 import { SITE_URL } from '@/lib/site'
+import { getTopic, TOPICS } from '@/lib/topics'
 
 // One optional catch-all serves /articles (no slug) and /articles/<slug>. With
 // output: export, a plain [slug] route can't build while no article exists yet.
@@ -39,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: article.title,
     description: article.description,
+    keywords: [article.query],
     alternates: { canonical: path, types: { 'application/rss+xml': '/articles/rss.xml' } },
     authors: [{ name: AUTHOR.name, url: AUTHOR.url }],
     // Next replaces the parent openGraph object, so restate siteName and the image.
@@ -58,11 +61,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function jsonLd(article: Article) {
   const url = `${SITE_URL}/articles/${article.slug}`
+  const topic = getTopic(article.topic)
   const graph: object[] = [
     {
       '@type': 'Article',
       headline: article.title,
       description: article.description,
+      keywords: article.query,
+      articleSection: topic?.name,
+      inLanguage: 'en-US',
       datePublished: article.date,
       dateModified: lastUpdated(article),
       mainEntityOfPage: url,
@@ -77,6 +84,23 @@ function jsonLd(article: Article) {
       publisher: { '@type': 'Organization', name: 'Pepper Me', url: SITE_URL, logo: `${SITE_URL}/icon.svg` },
     },
   ]
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Articles', item: `${SITE_URL}/articles` },
+      ...(topic ? [{ '@type': 'ListItem', position: 2, name: topic.name, item: `${SITE_URL}/topics/${topic.slug}` }] : []),
+      { '@type': 'ListItem', position: topic ? 3 : 2, name: article.title, item: url },
+    ],
+  })
+  if (article.kind === 'glossary') {
+    graph.push({
+      '@type': 'DefinedTerm',
+      name: article.query,
+      description: article.description,
+      url,
+      inDefinedTermSet: `${SITE_URL}/topics/${article.topic}`,
+    })
+  }
   if (article.faq?.length) {
     graph.push({
       '@type': 'FAQPage',
@@ -91,45 +115,6 @@ function jsonLd(article: Article) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
 }
 
-function Dates({ article }: { article: Article }) {
-  const updated = lastUpdated(article)
-  return (
-    <>
-      <span>
-        <time dateTime={article.date}>{formatDate(article.date, 'short')}</time>
-      </span>
-      {updated !== article.date && (
-        <span>
-          Updated <time dateTime={updated}>{formatDate(updated, 'short')}</time>
-        </span>
-      )}
-    </>
-  )
-}
-
-function ArticleCards({ articles, level }: { articles: Article[]; level: 'h2' | 'h3' }) {
-  const H = level
-  return (
-    <ul className="grid articles">
-      {articles.map((a) => (
-        <li key={a.slug} className="panel">
-          <H>
-            <Link href={`/articles/${a.slug}`}>{a.title}</Link>
-          </H>
-          <p>{a.description}</p>
-          <p className="meta fine">
-            <Dates article={a} />
-          </p>
-          {/* The whole card is the link (the title's ::after), so this is a visual cue only. */}
-          <span className="act" aria-hidden="true">
-            Read
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 function Index() {
   const articles = getArticles()
   return (
@@ -140,6 +125,13 @@ function Index() {
         <p className="fine">The first articles are on the way.</p>
       ) : (
         <>
+          <nav className="topics-nav" aria-label="Topics">
+            {TOPICS.filter((t) => getArticlesByTopic(t.slug).length > 0).map((t) => (
+              <Link key={t.slug} href={`/topics/${t.slug}`}>
+                {t.name}
+              </Link>
+            ))}
+          </nav>
           <ArticleCards articles={articles} level="h2" />
           <p className="fine feed">
             <a href="/articles/rss.xml">RSS feed</a>
@@ -151,19 +143,20 @@ function Index() {
 }
 
 function ArticleEnd({ current }: { current: Article }) {
-  const more = getArticles()
-    .filter((a) => a.slug !== current.slug)
-    .slice(0, 2)
+  // Siblings in the same topic first, then the newest of the rest.
+  const others = getArticles().filter((a) => a.slug !== current.slug)
+  const more = [...others.filter((a) => a.topic === current.topic), ...others.filter((a) => a.topic !== current.topic)].slice(0, 2)
   const skill = current.skill ?? 'pepper-me'
+  const topic = getTopic(current.topic)
   const all = <Link href="/articles">All articles</Link>
   return (
     <footer className="article-end">
-      <p className="disclosure fine">{DISCLOSURE}</p>
       <nav className="next" aria-label="Next steps">
         <a className="go" href="/#install" data-track={EVENTS.articleInstall}>
           Install Pepper Me
         </a>
         <Link href={`/skills/${skill}`}>How {skill} works</Link>
+        {topic && <Link href={`/topics/${topic.slug}`}>More on {topic.name.toLowerCase()}</Link>}
         {more.length === 0 && all}
       </nav>
       {more.length > 0 && (
@@ -188,6 +181,11 @@ export default async function ArticlesPage({ params }: Props) {
     <article className="page doc article">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(article) }} />
       <header>
+        {getTopic(article.topic) && (
+          <p className="kicker fine">
+            <Link href={`/topics/${article.topic}`}>{getTopic(article.topic)?.name}</Link> · {KIND_LABEL[article.kind]}
+          </p>
+        )}
         <h1>{article.title}</h1>
         <p className="lede">{article.description}</p>
         <p className="byline fine">

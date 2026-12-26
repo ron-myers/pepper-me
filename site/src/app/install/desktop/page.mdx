@@ -1,16 +1,60 @@
 import { pageMeta } from '@/lib/meta'
 
 export const metadata = pageMeta({
-  title: 'Install in desktop apps',
-  description: 'How to add Pepper Me to Claude Desktop, the ChatGPT desktop app, Cursor and Windsurf, with what each app’s docs say.',
+  title: 'Install in desktop apps and IDEs',
+  description: 'How to add Pepper Me to Claude Desktop, ChatGPT and Codex, Cursor, VS Code, JetBrains, Windsurf, Zed and more desktop apps and IDEs, from each app’s docs.',
   path: '/install/desktop',
 })
 
-# Install in desktop apps
+# Install in desktop apps and IDEs
 
-Pepper Me is a set of skills. This page covers desktop apps that can load a skill folder. For terminal agents, see [Install](/#install).
+Pepper Me is a set of skills. This page covers desktop apps and IDEs that can load a skill folder. For terminal agents, see [Install](/#install).
 
 Each skill is a folder with a `SKILL.md` file. The steps below were written from each app's current docs, linked in each section. These are install steps only. We have not run the skills in each app. If a label differs in your version, follow the linked doc.
+
+## Pick your app
+
+### Chat apps
+
+| App | How you install |
+|---|---|
+| [Claude Desktop](#claude-desktop) | Upload a ZIP |
+| [ChatGPT](#chatgpt-desktop-app) | Upload a skill |
+| [Perplexity](#perplexity-desktop-app) | Upload a ZIP |
+
+### Agent apps
+
+| App | How you install |
+|---|---|
+| [Claude Code in Desktop](#claude-desktop-code-tab) | Plugin or folder |
+| [Codex in ChatGPT](#chatgpt-desktop-app) | One command |
+| [Conductor](#conductor) | Install for your agent |
+| [Factory App](#factory-app) | One command |
+| [Hermes Desktop](#hermes-desktop) | One command |
+| [Grok Build](#grok-build-agents-window) | Copy a folder |
+| [goose](#goose-desktop) | Copy a folder |
+| [Warp](#warp) | One command |
+
+### IDEs and editors
+
+| App | How you install |
+|---|---|
+| [Cursor](#cursor) | One command |
+| [VS Code (Copilot)](#github-copilot-in-vs-code) | Install the plugin |
+| [Visual Studio (Copilot)](#github-copilot-in-visual-studio) | Copy a folder |
+| [JetBrains (Copilot)](#github-copilot-in-jetbrains-ides) | Copy a folder |
+| [JetBrains (Junie)](#jetbrains-junie) | Copy a folder |
+| [Windsurf / Devin Desktop](#windsurf-devin-desktop) | One command |
+| [Antigravity](#antigravity) | One command |
+| [OpenCode in an IDE](#opencode-ide-extension) | Copy a folder |
+| [Android Studio](#android-studio) | Copy a folder |
+| [Cline](#cline) | Copy a folder |
+| [Trae](#trae) | Upload a ZIP |
+| [Zed](#zed) | Copy a folder |
+| [Kilo Code](#kilo-code) | Copy a folder |
+| [Kiro](#kiro) | Import a folder |
+
+Not listed? See [Not covered yet](#not-covered-yet).
 
 ## Get the skill folders
 
@@ -23,6 +67,8 @@ If you use git, `git clone https://github.com/ron-myers/pepper-me.git` gives you
 
 ## Claude Desktop
 
+This is the chat side of Claude Desktop. For Claude Code in the same app, see [Claude Desktop Code tab](#claude-desktop-code-tab).
+
 Claude takes a skill as a ZIP file that contains the skill folder. The folder name must match the skill name (`pepper-me`), or the upload fails.
 
 1. Turn on code execution. In **Settings > Capabilities**, enable **Code execution and file creation** (shown as **Create and edit files** in newer layouts). Skills need it.
@@ -32,11 +78,36 @@ Claude takes a skill as a ZIP file that contains the skill folder. The folder na
 
 Repeat steps 2 and 3 for `pepper-me-init`.
 
-Skills are available on Free, Pro, Max, Ultra, Team and Enterprise plans. On Team and Enterprise, an owner can turn off user-created skills, which blocks the upload. Source: [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills).
+Skills are available on Free, Pro, Max, Ultra, Team and Enterprise plans. On Team and Enterprise, an owner can turn off user-created skills, which blocks the upload. Cowork uses these same account skills. It does not read `~/.claude`.
+
+Source: [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude), checked December 2026.
+
+## Claude Desktop Code tab
+
+The **Code** tab runs Claude Code inside Claude Desktop. In local sessions, Desktop and the terminal read the same settings files, so a plugin you install at user scope in one is there in the other. Claude's docs say hooks and skills defined in settings apply to both.
+
+With the plugin:
+
+1. Add the marketplace from Claude Code in a terminal. The Desktop docs don't describe this step. Run `/plugin marketplace add ron-myers/pepper-me`, then `/plugin install pepper-me@pepper-me`.
+2. In Claude Desktop, open the **Code** tab and start a local session.
+3. Click **+** next to the prompt box and select **Add plugins**. If the menu shows **Plugins** instead, select **Plugins**, then **Browse plugins**. If **Browse plugins** is missing, select **Manage plugins**.
+4. Select `pepper-me` and choose a scope: your user account, this project, or local only. Skip this if step 1 already installed it at user scope.
+
+With a folder: copy `skills/pepper-me` into `~/.claude/skills/`, or into `.claude/skills/` inside one project. Then start a new local session in the **Code** tab.
+
+To run it, type `/` (or click **+** and select **Slash commands**) and pick `/pepper-me`, or `/pepper-me:pepper-me` for the plugin. Typing `pepper me` works too.
+
+- Cloud sessions don't get plugins from your machine. For cloud use, add the plugin at `claude.ai/customize/plugins`.
+- Plugins aren't available in WSL sessions.
+- On Team and Enterprise, an admin can turn off Claude Code in Desktop, or withhold plugins and skills you add yourself.
+
+Source: [Desktop application](https://code.claude.com/docs/en/desktop), checked December 2026.
 
 ## ChatGPT desktop app
 
-ChatGPT can load skills, but only for some plans and workspaces.
+The ChatGPT desktop app has two ways in. Chat skills are uploaded and need an eligible plan. Codex, in the same app, reads skill folders from disk.
+
+### Chat skills
 
 1. In the sidebar, select **Plugins**. In the **Plugin Directory**, open the **Skills** tab.
 2. Select **Add**, then **Upload from your computer**. Choose the skill.
@@ -47,7 +118,103 @@ What the docs say, and what they don't:
 - Skills are for eligible ChatGPT Business, Enterprise, Healthcare and Edu users, subject to workspace settings. An admin controls whether members can upload skills. Free and Plus are not mentioned.
 - The page doesn't say whether to upload a ZIP or a folder. It also gives no separate steps for the desktop app. Follow the doc below for the file format.
 
-Source: [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt).
+### Codex
+
+The Codex desktop app is now part of the ChatGPT desktop app. Its old docs page redirects there.
+
+1. Run `npx skills add ron-myers/pepper-me`. Or copy `skills/pepper-me` into `~/.agents/skills/` for all projects, or into `.agents/skills/` inside one repo.
+2. Open the ChatGPT desktop app, choose **Codex** in the sidebar, and open the project folder.
+3. Type `pepper me`. Codex finds new skills on its own. If `pepper-me` doesn't appear, restart the app.
+
+OpenAI's Codex skills docs don't tie skill folders to a plan. Workspace admins can restrict plugins.
+
+Source: [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), [ChatGPT desktop app](https://learn.chatgpt.com/docs/app) and [Build skills](https://learn.chatgpt.com/docs/build-skills), checked December 2026.
+
+## Perplexity desktop app
+
+Perplexity Computer takes a skill as an upload. Unlike Claude, it wants `SKILL.md` at the root of the ZIP.
+
+1. Make a ZIP of the contents of `pepper-me`, not the folder. From a terminal, `cd` into `skills/pepper-me` and run `zip -r ../pepper-me.zip .`. In Finder or Explorer, select everything inside the folder and compress it.
+2. In Computer, open **Plugins > Add custom > Upload plugin or skill**, and drop in the ZIP.
+3. To run it, type `/` and pick it under **Plugins**, or type `pepper me`.
+
+If you already installed Pepper Me in Claude Desktop, Claude Code or Codex, **Settings > Import** can bring it over instead. On Windows, import needs app version 26.12.2 or later.
+
+Computer needs a paid plan that includes it. In a managed organization, an admin must allow uploads. Uploads are capped at 20 MB and 100 files.
+
+Source: [How to use Computer Skills](https://www.perplexity.ai/help-center/en/articles/13914413-how-to-use-computer-skills), checked December 2026.
+
+## Conductor
+
+Conductor runs Claude Code, Codex and other agents in their own workspaces. It has no skills folder of its own. Its docs say Codex, Claude Code and OpenCode can use skills in Conductor.
+
+1. Install Pepper Me for the agent you run. For Claude Code, run `/plugin marketplace add ron-myers/pepper-me`, then `/plugin install pepper-me@pepper-me`. For any agent, run `npx skills add ron-myers/pepper-me`, or copy the folder: `~/.claude/skills/` for Claude Code, `~/.agents/skills/` for Codex.
+2. To share skills between Claude Code and Codex, open **Settings > General** and click **Sync Agent Configs**.
+3. In a workspace, open a Claude Code or Codex chat. Type `pepper me`, or type `/` to find it.
+
+- Antigravity and Muse Code don't support Conductor's skills list. Muse Code skills appear as slash commands.
+- Conductor's docs don't say whether Cursor sessions load skills.
+- Conductor ships its own Claude Code and Codex. To use the ones on your system, go to **Settings > Advanced**.
+- Skills committed to the repo travel with each workspace. The docs don't say whether skills in your home folder reach cloud workspaces.
+
+Conductor itself is free. Model usage bills through each provider.
+
+Source: [Agent modes](https://www.conductor.build/docs/concepts/agent-modes) and [Sync agent configs](https://www.conductor.build/changelog/0.57.0-sync-agent-configs), checked December 2026.
+
+## Factory App
+
+The Factory App is Droid on the desktop (macOS, Windows and Linux) and the web.
+
+1. In a terminal, run `droid plugin marketplace add ron-myers/pepper-me`, then `droid plugin install pepper-me@pepper-me`. The App's plugin settings take the same sources, but the docs don't give the labels. Or copy `skills/pepper-me` into `~/.factory/skills/` or `~/.agents/skills/`.
+2. Type `/pepper-me`, or `pepper me`.
+
+To use your personal skills on other machines, turn on **Settings > General > Cloud Sync**.
+
+Source: [Skills](https://docs.factory.com/harness/skills) and [Plugins](https://docs.factory.com/harness/plugins), checked December 2026.
+
+## Hermes Desktop
+
+Hermes Desktop shares config, sessions and skills with the Hermes Agent CLI.
+
+1. Install Hermes Desktop from [hermesagent.com/desktop](https://hermesagent.com/desktop), or run `hermes desktop` on an existing install.
+2. Run `hermes plugins install ron-myers/pepper-me --enable`. Or use **Install from Git** under **Capabilities > Plugins**, which takes the same sources. Or copy `skills/pepper-me` into `~/.hermes/skills/`.
+3. Check the **Skills** tab in **Capabilities** for `pepper-me`.
+4. Type `/pepper-me`, or `/pepper-me:pepper-me` for the plugin.
+
+Hermes Desktop runs on macOS (Apple Silicon), Windows and Linux. Desktop plugins are not sandboxed.
+
+Source: [Hermes Desktop](https://hermesagent.com/docs/user-guide/desktop), checked December 2026.
+
+## Grok Build Agents Window
+
+Grok's install page downloads the Agents Window from cursor.com, and it reads Cursor's skill folders. If you use Cursor, see [Cursor](#cursor) too.
+
+1. Copy `skills/pepper-me` into `~/.agents/skills/`. It is the only folder that both the Agents Window and the Grok Build terminal read. `.agents/skills/` and `.cursor/skills/` in a project also work.
+2. Open **Customize** in the sidebar and go to **Skills** to check that `pepper-me` is listed.
+3. In Agent chat, type `/` and search for `pepper-me`, or type `pepper me`.
+
+The **Customize > From GitHub Repository** import needs a `.cursor-plugin/marketplace.json`. This repo doesn't have one, so copy the folder.
+
+Source: [Agent skills](https://docs.grok.com/build/agents-window/skills) and [Download and install Grok Build](https://docs.grok.com/build/agents-window/help/getting-started/install), checked December 2026.
+
+## goose desktop
+
+1. Copy `skills/pepper-me` into `~/.agents/skills/`, or into `.agents/skills/` inside one project.
+2. In goose Desktop, open the sidebar and click **Extensions**. Check that **Skills** is on. It is on by default.
+3. Type `pepper me`, or ask for the `pepper-me` skill by name. `/skills` is for the goose CLI only.
+
+Source: [Agent Skills](https://goose-docs.ai/docs/guides/context-engineering/using-skills/) and [Using Extensions](https://goose-docs.ai/docs/getting-started/using-extensions/), checked December 2026.
+
+## Warp
+
+Warp reads skill folders from disk. Its docs describe no menu to install one.
+
+1. Run `npx skills add ron-myers/pepper-me`. Or copy `skills/pepper-me` into `~/.agents/skills/`, or into `.agents/skills/` inside one project.
+2. Type `/pepper-me`, use `/skills` to search, or type `pepper me`.
+
+Warp also reads other agents' folders, such as `.claude/skills/` and `.cursor/skills/`. A skill you installed for another agent shows up too.
+
+Source: [Skills for agents](https://docs.warp.dev/agents/capabilities/skills/), checked December 2026.
 
 ## Cursor
 
@@ -57,21 +224,174 @@ Cursor reads skill folders from disk, so there is nothing to upload.
 2. Restart Cursor. Open **Customize** in the sidebar, then **Skills**, and check that `pepper-me` is listed.
 3. In Agent chat, type `pepper me`.
 
-Cursor's docs don't install a bare skill from a GitHub URL. Source: [Cursor skills](https://cursor.com/docs/skills). Tool notes: `skills/*/references/cursor-tools.md`.
+Cursor's skills docs now redirect to the Grok Build Agents Window docs. The folders and steps are the same. See [Grok Build Agents Window](#grok-build-agents-window).
 
-## Windsurf
+Tool notes: `skills/*/references/cursor-tools.md`.
 
-Windsurf also reads skill folders from disk. Its docs describe no menu to install one.
+Source: [Agent skills](https://docs.grok.com/build/agents-window/skills) (redirected from cursor.com/docs/skills), checked December 2026.
 
-1. Copy `skills/pepper-me` into `~/.agents/skills/` for all projects, or into `.agents/skills/` inside one project. Windsurf reads both. Its own folders are `~/.config/devin/skills/` and `.devin/skills/`.
-2. Open **Customize** in the agent sidebar and check the **Skills** tab for `pepper-me`.
-3. Type `pepper me`, or `/pepper-me`.
+## GitHub Copilot in VS Code
 
-Source: [Cascade skills](https://docs.windsurf.com/windsurf/cascade/skills), which now redirects to the Devin docs.
+Needs VS Code 1.108.0 or later.
+
+With the plugin:
+
+1. Turn on the `chat.plugins.enabled` setting.
+2. Run **Chat: Install Plugin from Source** from the Command Palette.
+3. Enter `https://github.com/ron-myers/pepper-me`. Or open the Agent Customizations editor, select **Plugins**, then **+**.
+
+With a folder: copy `skills/pepper-me` into `~/.copilot/skills/`, or into `.github/skills/` inside one project. VS Code reads other folders too, but only through its older agent harness, which it plans to remove in February 2027.
+
+To run it, type `/` in the chat input and pick `/pepper-me`, or `/pepper-me:pepper-me` for the plugin. Or type `pepper me`. Your organization's policy can limit plugins.
+
+Source: [Use Agent Skills in VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills) and [Agent plugins in VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins), checked December 2026.
+
+## GitHub Copilot in Visual Studio
+
+Needs Visual Studio 2026 version 18.5 or later and a GitHub Copilot subscription. The docs describe no plugin install.
+
+1. Copy `skills/pepper-me` into `~/.agents/skills/` for all solutions, or into `.agents/skills/` in the repo. `~/.copilot/skills/` and `~/.claude/skills/` also work.
+2. On 18.12 or later, open **AI Customization > Skills** and check that `pepper-me` is listed and on.
+3. In agent mode, type `pepper me`. The agent picks the skill when it fits.
+
+Source: [Use Agent Skills with GitHub Copilot](https://learn.microsoft.com/en-us/visualstudio/ide/copilot-agent-skills), checked December 2026.
+
+## GitHub Copilot in JetBrains IDEs
+
+Needs the Copilot plugin version 1.5.64 or later. On Business and Enterprise plans, an admin must turn on the **Editor preview features** policy.
+
+1. Copy `skills/pepper-me` into `~/.copilot/skills/`, or into `.github/skills/` inside one project.
+2. Make sure agent mode is on. GitHub's changelog puts it under **Settings > GitHub Copilot > Chat > Agent**.
+3. Type `/` and pick `pepper-me`, or type `pepper me`.
+
+Source: [Copilot feature matrix](https://docs.github.com/en/copilot/reference/copilot-feature-matrix) and [Agent skills](https://docs.github.com/en/copilot/concepts/customizations/agent-skills), checked December 2026.
+
+## JetBrains Junie
+
+Junie is JetBrains' own agent. It is included with a JetBrains AI subscription.
+
+1. Copy `skills/pepper-me` into `~/.junie/skills/` or `~/.agents/skills/`. In a trusted project, `.junie/skills/` and `.agents/skills/` also work.
+2. Type `/pepper-me`, `$pepper-me`, or `pepper me`. `/skills` lists your skills and turns them on or off.
+
+Source: [Agent skills](https://junie.jetbrains.com/docs/agent-skills.html), checked December 2026.
+
+## Windsurf (Devin Desktop)
+
+Windsurf is now called Devin Desktop. Devin's docs say only the name and branding changed.
+
+1. If you have the Devin CLI, run `devin plugins install ron-myers/pepper-me`. Or, on the Devin web app's Customize page (`app.devin.ai/customize`), choose **Plugins > Add plugin > From repository**. Devin Desktop picks it up when you are signed in. Or copy `skills/pepper-me` into `~/.agents/skills/` for all projects, or into `.agents/skills/` inside one project.
+2. Click **Customize** in the agent sidebar and check the **Plugins** or **Skills** tab for `pepper-me`.
+3. Type `pepper me`, `/pepper-me`, or `/pepper-me:pepper-me` for the plugin.
+
+Devin's docs name two different global skill folders, `~/.config/devin/skills/` and `~/.codeium/windsurf/skills/`. `~/.agents/skills/` avoids the question. An enterprise can turn off plugins for its members.
+
+Source: [Devin Local Customizations](https://docs.devin.ai/desktop/devin-local/customizations) and [Devin Desktop FAQ](https://docs.devin.ai/desktop/devin-desktop-faq), checked December 2026.
+
+## Antigravity
+
+This covers the Antigravity IDE and the Antigravity App.
+
+1. Run `agy plugin install https://github.com/ron-myers/pepper-me`. Or copy `skills/pepper-me` into `~/.gemini/config/skills/`, or into `.agents/skills/` inside one workspace. The App also reads `~/.agents/skills/`.
+2. Open **Customizations** in the agent side panel and check that `pepper-me` is listed.
+3. Type `pepper me`. In the App, `/pepper-me` works too.
+
+The App has **Plugins > Marketplace** in its sidebar, but its docs don't describe adding a plugin from a Git URL. Use the command in step 1.
+
+Source: [Agent skills](https://antigravity.google/docs/skills) and [Plugins](https://antigravity.google/docs/plugins), checked December 2026.
+
+## OpenCode IDE extension
+
+The OpenCode extension runs `opencode` in your IDE's terminal, so it uses the same skills as the CLI.
+
+1. Install OpenCode from your IDE's extension marketplace (VS Code, Cursor, Windsurf or VSCodium).
+2. Copy `skills/pepper-me` into `~/.agents/skills/` or `~/.config/opencode/skills/`. The `opencode.json` setup on [Install](/#install) works too.
+3. Type `@pepper-me` in a prompt, or `pepper me`.
+
+Source: [IDE](https://opencode.ai/docs/ide/) and [Skills](https://opencode.ai/docs/skills/), checked December 2026.
+
+## Android Studio
+
+The Gemini agent in Android Studio reads skills from Android Studio Quail 1 on.
+
+1. Copy `skills/pepper-me` into `~/.agents/skills/`, or into `.agents/skills/` at your project root. `.android-studio/skills/` also works.
+2. Type `pepper me`, or type `@` in the input box to pick the skill.
+
+Source: [Extend the agent with skills](https://developer.android.com/studio/gemini/skills), checked December 2026.
+
+## Cline
+
+1. Copy `skills/pepper-me` into `~/.cline/skills/`, or into `.cline/skills/` inside one project.
+2. Click the scale icon at the bottom of the Cline panel and open the **Skills** tab. Check that `pepper-me` is listed and on.
+3. Type `/pepper-me`, or `pepper me`.
+
+If the same skill is in both places, the global one wins.
+
+Source: [Skills](https://docs.cline.bot/customization/skills), checked December 2026.
+
+## Trae
+
+Trae can take the skill as a ZIP.
+
+1. Make a ZIP of the `pepper-me` folder, as in [Claude Desktop](#claude-desktop) step 2.
+2. Open **Settings > Skills & Commands**. In **Skills**, click **Create** and pick **Global** or **Project**.
+3. Upload the ZIP in **Create Skill**, then click **Confirm**.
+4. Type `pepper me`, or ask for the `pepper-me` skill by name.
+
+Trae reads `~/.trae/skills/` and `.trae/skills/`. To use `~/.agents/skills/` too, turn on **Enable .agents Skills Directory** under **Settings > Skills & Commands > Import Settings**.
+
+Source: [Skills](https://docs.trae.ai/ide/skills), checked December 2026.
+
+## Zed
+
+1. Copy `skills/pepper-me` into `~/.agents/skills/`, or into `.agents/skills/` in a trusted project.
+2. Open the Skills Manager (`cmd-alt-l` on macOS, `ctrl-alt-l` elsewhere, or **...** > **Skills** in the Agent Panel) and check that it's listed.
+3. Type `/` and pick `pepper-me`, mention it with `@`, or type `pepper me`.
+
+Skills work in the Zed Agent only, not in external agents or terminal threads. Zed asks your permission the first time the agent uses a skill you installed.
+
+Source: [Agent Skills](https://zed.dev/docs/ai/skills), checked December 2026.
+
+## Kilo Code
+
+1. Copy `skills/pepper-me` into `~/.agents/skills/` or `~/.kilo/skills/`, or into `.agents/skills/` inside one project.
+2. Start a new session, or run `/reload`.
+3. Type `pepper me`, or pick it from the `/` menu under **Skills**.
+
+Kilo reads `.claude/skills/` only with **Claude Code Compatibility** on.
+
+Source: [Skills](https://kilo.ai/docs/customize/skills), checked December 2026.
+
+## Kiro
+
+1. In the Kiro panel, open **Agent Steering & Skills**. Click **+**, then **Import a skill**.
+2. Choose **Import skill from a folder** and pick `skills/pepper-me`. Or copy the folder into `~/.kiro/skills/`, or into `.kiro/skills/` inside one workspace.
+3. Type `/pepper-me`, or `pepper me`.
+
+Custom agents don't load skills unless you add `skill://` resources to them.
+
+Source: [Agent Skills](https://kiro.dev/docs/skills/), checked December 2026.
+
+## Not covered yet
+
+These have no steps here yet. Most have no skills steps in their own docs, or run only in a terminal.
+
+- **Gemini Code Assist** (VS Code, JetBrains): its agent mode docs don't mention skills. Google points individual users to Antigravity. For Gemini CLI, see [Install](/#install).
+- **Kimi Code for VS Code**: its docs don't mention skills. For the Kimi Code CLI, see [Install](/#install).
+- **Qwen Code** in VS Code, Zed and JetBrains: its IDE docs don't mention skills. For the CLI, see [Install](/#install).
+- **Muse Code**: Meta's docs describe it for the terminal and CI. See [Install](/#install), or run it inside [Conductor](#conductor).
+- **Pi**: the Pi coding agent runs in a terminal. See [Install](/#install). The docs don't say Pi packages load in Pi Roam.
+- **Factory in VS Code, JetBrains and Zed**: these run `droid`, and the docs don't confirm skills there. Use the [Factory App](#factory-app) or see [Install](/#install).
+- **Antigravity inside other IDEs**: the skills docs cover only the Antigravity IDE and App.
+- **OpenCode Desktop**: no doc says it loads skills. Use the [IDE extension](#opencode-ide-extension) or see [Install](/#install).
+- **JetBrains AI Assistant**: its skills cover only its Claude Agent and Codex agents. Use [Junie](#jetbrains-junie).
+- **Xcode**: Apple's docs mention skills but name no `SKILL.md` folder.
+- **Continue**: its docs have no skills page.
+- **Roo Code**: the product has shut down.
+- **Amp, Augment Code, Mistral Vibe and LM Studio Bionic**: their docs cover skills. Steps for them aren't on this page yet.
 
 ## What to expect
 
-- `pepper me` shows the brief in chat. By default it also saves it to `.pepper-me/brief.md` when the folder is writable. It reads `PROJECT.md` when researching. A project folder, as in Cursor or Windsurf, gives it somewhere to save.
+- `pepper me` shows the brief in chat. By default it also saves it to `.pepper-me/brief.md` when the folder is writable. It reads `PROJECT.md` when researching. A project folder, as in the IDEs and agent apps above, gives it somewhere to save.
 - Looking up other sessions reads Claude Code transcripts, so it works only in Claude Code. The `deep` and `audit` presets try it. Set `other_sessions.enabled` to `false` to stop that.
 
 ---

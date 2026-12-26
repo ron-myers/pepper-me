@@ -71,7 +71,7 @@ export function Table({ children, ...props }: { children?: ReactNode }) {
       </table>
     </div>
   ) : (
-    <div className="tablewrap" data-layout="scroll" tabIndex={0} role="region" aria-label={label}>
+    <div className="tablewrap" data-layout="scroll" data-cols={headers.length} tabIndex={0} role="region" aria-label={label}>
       <table {...props}>{labelled}</table>
     </div>
   )
