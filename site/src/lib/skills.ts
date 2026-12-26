@@ -66,7 +66,7 @@ export const WHY = [
   },
   {
     title: 'Clear finish line',
-    body: 'It stops when every high-risk unknown has an answer or a logged assumption, then asks one last thing: "What didn\'t I ask?"',
+    body: 'It stops when every high-risk unknown has an answer or a logged assumption, then asks one last thing: "Before I write the brief: anything missing or risky?"',
   },
   {
     title: 'Answers travel',

@@ -51,8 +51,8 @@ const QUESTIONS: Q[] = [
   {
     kind: 'Last call',
     why: 'It stops once every high-risk unknown has an answer or a logged assumption.',
-    ask: "What didn't I ask?",
-    options: [{ label: 'Nothing, write the brief', recommended: true }, { label: 'One more thing' }],
+    ask: 'Before I write the brief: anything missing or risky?',
+    options: [{ label: 'No, write the brief', recommended: true }, { label: 'Yes' }],
   },
 ]
 
