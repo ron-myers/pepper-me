@@ -59,14 +59,14 @@ Always-on agents you message in a chat thread (Grok Bot, OpenAI Dots, Claude Due
 
 ### Desktop apps
 
-Step-by-step install for Claude Desktop, the ChatGPT desktop app, Cursor and Windsurf is at [pepperme.dev/install/desktop](https://www.pepperme.dev/install/desktop). In short:
+Step-by-step install for Claude Desktop (chat and the Code tab), the ChatGPT desktop app (chat and Codex), Cursor, Windsurf (now Devin Desktop), GitHub Copilot in VS Code, Visual Studio and JetBrains, JetBrains Junie, Antigravity, Conductor, Zed, Cline, Warp and other desktop apps and IDEs is at [pepperme.dev/install/desktop](https://www.pepperme.dev/install/desktop). The main four, in short:
 
 | App | How |
 |---|---|
 | Claude Desktop | Zip a skill folder, then **Customize > Skills > + > Create skill > Upload a skill**. Needs code execution on. |
 | ChatGPT desktop app | **Plugins > Plugin Directory > Skills > Add > Upload from your computer**. Business, Enterprise, Healthcare and Edu workspaces only. |
 | Cursor | `npx skills add ron-myers/pepper-me`, then check **Customize > Skills**. |
-| Windsurf | Copy a skill folder into `~/.agents/skills/` or `.agents/skills/`. |
+| Windsurf (Devin Desktop) | Copy a skill folder into `~/.agents/skills/` or `.agents/skills/`. |
 
 Other-session lookup reads Claude Code transcripts, so it only works in Claude Code. On other agents set `other_sessions.enabled` to `false`. That also keeps the `deep` and `audit` presets from trying the lookup. More agents are tracked in the issues.
 

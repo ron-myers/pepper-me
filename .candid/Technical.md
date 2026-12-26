@@ -56,7 +56,7 @@ site/src/lib/          site.ts (repo/version reads), skills.ts (content data), b
 - Props are typed inline on the function signature for single-use components (see `CopyButton.tsx`) and as exported `type` aliases for shared data shapes (`Skill` in `lib/skills.ts`). Use `type`, not `interface`. [observed, no `interface` in `site/src`]
 - Interactive controls that change visible state announce it: `CopyButton.tsx` pairs the button with an `aria-live="polite"` `sr-only` status. Copy that pattern for any new transient state.
 - Every `<button>` outside a `<form>` sets `type="button"`. [observed 5/5 files with buttons]
-- `dangerouslySetInnerHTML` is allowed only for build-time HTML from repo-owned Markdown (`app/changelog/page.tsx`, via `marked` on `CHANGELOG.md`). Never pass user input, query strings or env values into it. Known exceptions: `app/changelog/page.tsx`, and the JSON-LD script in `app/articles/[[...slug]]/page.tsx` (built from `lib/articles.ts`, with `<` escaped).
+- `dangerouslySetInnerHTML` is allowed only for build-time HTML from repo-owned Markdown (`app/changelog/page.tsx`, via `marked` on `CHANGELOG.md`). Never pass user input, query strings or env values into it. Known exceptions: `app/changelog/page.tsx`, and the JSON-LD scripts in `app/articles/[[...slug]]/page.tsx` and `app/topics/[topic]/page.tsx` (built from `lib/articles.ts` and `lib/topics.ts`, with `<` escaped).
 
 ## 5. Styling and Design
 
