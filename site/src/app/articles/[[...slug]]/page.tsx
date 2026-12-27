@@ -101,6 +101,20 @@ function jsonLd(article: Article) {
       inDefinedTermSet: `${SITE_URL}/topics/${article.topic}`,
     })
   }
+  if (article.items?.length) {
+    graph.push({
+      '@type': 'ItemList',
+      name: article.title,
+      numberOfItems: article.items.length,
+      itemListElement: article.items.map((it, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: it.name,
+        url: it.url,
+        description: it.description,
+      })),
+    })
+  }
   if (article.faq?.length) {
     graph.push({
       '@type': 'FAQPage',

@@ -1,0 +1,136 @@
+The best Claude Code skills for planning each cover a different moment. Interview skills such as grill-me and Pepper Me run first, when you have an idea but no plan. Brainstorming skills weigh approaches and write a design. Spec and plan skills turn decisions into documents and steps. Pick by where you are, then pair them.
+
+| Skill | Repo | When it runs | What you end up with |
+|---|---|---|---|
+| `grill-me` | mattpocock/skills | An idea worth taking seriously | A clearer idea. It writes no files |
+| `grill-with-docs` | mattpocock/skills | The same, inside a codebase | Decisions, plus `GLOSSARY.md` and ADRs |
+| `pepper-me` | ron-myers/pepper-me | A task with a goal but no brief | A brief you approve, in `.pepper-me/brief.md` |
+| `brainstorming` | obra/superpowers | Before building anything new | A design doc you approve |
+| `to-spec` | mattpocock/skills | After you've talked it through | A spec published to your issue tracker |
+| `writing-plans` | obra/superpowers | You have a spec, before code | A step-by-step implementation plan |
+
+The list runs in the order the skills fit into the work. It isn't a ranking. Every entry comes from its own repo, checked December 2026: [mattpocock/skills](https://github.com/mattpocock/skills), [obra/superpowers](https://github.com/obra/superpowers) and [ron-myers/pepper-me](https://github.com/ron-myers/pepper-me).
+
+## What are the best Claude Code skills for planning?
+
+These six cover the stretch from idea to plan. Two interview you, one brainstorms a design, one writes a spec and one writes the implementation plan. Pepper Me is our project, so we've described it the same way as the others.
+
+### grill-me (mattpocock/skills)
+
+**What it's for.** Its docs say it "takes a loose idea and interviews you until you can commit to it." It asks in rounds, and each round holds every question whose prerequisites you've already settled. It writes no files. The result is a clearer idea in your own head.
+
+**When to use it.** Any idea, code or not. It loads only when you type `/grill-me`. The docs suggest a fresh conversation, with Claude Code's plan mode left off.
+
+**Install.** `claude plugin install mattpocock-skills@claude-plugins-official`, or `npx skills@latest add mattpocock/skills` for editable copies.
+
+### grill-with-docs (mattpocock/skills)
+
+**What it's for.** The same interview, but it reads your code and keeps what it learns in `GLOSSARY.md` and ADRs. Its README pitches it as a way to build a shared language with the agent.
+
+**When to use it.** When there's a codebase to align against and you want the decisions written down. It also loads only when you type its name.
+
+**Install.** Comes with the mattpocock-skills install above. Run `/setup-matt-pocock-skills` once per repo, which asks about your issue tracker and where to save docs.
+
+### pepper-me (ron-myers/pepper-me)
+
+**What it's for.** A kickoff before one task. The agent reads your repo first, then asks only about the gaps. It scores each unknown by the cost of a wrong guess times how unsure it is. High scorers become questions, and the rest become assumptions in the brief, where you can veto them. It ends with a brief you approve, saved to `.pepper-me/brief.md`.
+
+**When to use it.** When you know the goal and want the agent to start from settled answers, not guesses. Run it again mid-task when the work drifts. The brief bumps a version and keeps a decision log.
+
+**Install.** `/plugin marketplace add ron-myers/pepper-me`, then `/plugin install pepper-me@pepper-me`. Or `npx skills add ron-myers/pepper-me`.
+
+### brainstorming (obra/superpowers)
+
+**What it's for.** Finding out what you want, and why, before anything gets built. Before building, it lays out approaches for you to pick from, writes a design doc and asks you to approve it. The doc goes to `docs/superpowers/specs/`.
+
+**When to use it.** Before new features or behavior changes. Its description tells Claude to load it on its own before creative work, so you rarely call it by name. For a small change, it shows the change itself as the design.
+
+**Install.** `/plugin install superpowers@claude-plugins-official`.
+
+### to-spec (mattpocock/skills)
+
+**What it's for.** Turning the conversation you've already had into a spec, then publishing it to your issue tracker. Its instructions say not to interview you, only to synthesize what's known.
+
+**When to use it.** Right after a grilling session, when the decisions are made and you want them in a ticket. It needs `/setup-matt-pocock-skills` run first.
+
+**Install.** Comes with mattpocock-skills.
+
+### writing-plans (obra/superpowers)
+
+**What it's for.** An implementation plan for a multi-step task, written for an engineer who hasn't seen the codebase. It maps files first, then breaks the work into small tasks with exact tests. Plans save to `docs/superpowers/plans/`.
+
+**When to use it.** Once you have a spec or requirements, before touching code. The brainstorming skill hands off to it after you approve the design.
+
+**Install.** Comes with Superpowers.
+
+## Is there a Claude Code skill that asks clarifying questions before it codes?
+
+Yes. grill-me and grill-with-docs interview you in rounds until nothing is left unstated. brainstorming asks when something non-trivial is missing. Pepper Me asks a few questions ranked by risk, with its best guess first, and writes the answers into a brief.
+
+Here's a Pepper Me kickoff from its README, trimmed:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Annual pricing at launch?'],
+      chips: [{ label: 'Monthly only', recommended: true }, { label: 'Both' }, { label: 'You decide' }],
+      note: 'From README.md: "annual in Q2"',
+    },
+  ]}
+/>
+
+For ways to get questions without installing a skill, see [how to make Claude ask clarifying questions before it codes](/articles/make-ai-agent-ask-questions-before-coding).
+
+## Which planning skills pair well together?
+
+Interview first, then design or spec, then plan. Skills from different repos don't hand off to each other on their own, so you run those steps yourself.
+
+- **grill-with-docs, then to-spec.** Both come from mattpocock/skills, and to-spec is built to synthesize a conversation you've already had.
+- **brainstorming, then writing-plans.** Superpowers chains these itself once you approve the design.
+- **Pepper Me, then brainstorming or plan mode.** The brief settles the goal, audience and what done looks like. A design or plan then works from that file. See [plan mode vs a brief](/articles/plan-mode-vs-brief) for the plan mode version.
+
+Pepper Me's README says it works when you have a goal but no plan yet, and that it pairs well with grill-me.
+
+## How do you pick the right planning skill for a task?
+
+Start from what's in front of you.
+
+| Task | Reach for |
+|---|---|
+| A loose idea, any subject | `grill-me` |
+| A change to a codebase where terms keep drifting | `grill-with-docs` |
+| A task with a goal, where wrong guesses cost time | `pepper-me` |
+| A new feature where the approach is open | `brainstorming` |
+| Decisions made, ticket needed | `to-spec` |
+| A spec ready, code next | `writing-plans` |
+
+For a typo fix or a rename, skip all of them. For how skills differ from slash commands, subagents and hooks, see [skills vs slash commands vs subagents vs hooks](/articles/skills-vs-slash-commands-vs-subagents-vs-hooks).
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), or read the [pepper-me skill page](/skills/pepper-me). More on skills is in the [agent skills hub](/topics/agent-skills).
+
+## FAQ
+
+### Is Pepper Me the same as plan mode?
+
+No. Plan mode designs the solution. Pepper Me captures the intent a plan should be built on, such as the goal, audience and what done looks like. Run Pepper Me first, then plan.
+
+### Do grill-me and Pepper Me compete?
+
+They overlap, since both interview you before work starts. grill-me runs exhaustive rounds and writes no files. Pepper Me asks a few questions ranked by risk and saves a brief you approve. Use grill-me to think an idea through, and Pepper Me to hand a task to an agent.
+
+### How do I install a skill in Claude Code?
+
+Install the plugin that carries it with `/plugin install`, or run `npx skills add owner/repo`. You can also copy a skill folder into `~/.claude/skills/`. Each entry above gives the command its repo documents.

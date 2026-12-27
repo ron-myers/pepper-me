@@ -8,6 +8,9 @@ import { type TopicSlug, TOPICS } from '@/lib/topics'
 
 export type FaqItem = { q: string; a: string }
 
+// One entry in a roundup. It becomes an ItemList entry in the structured data.
+export type ListEntry = { name: string; url: string; description: string }
+
 // The format of a piece. It sets the label on cards. Glossary entries also get DefinedTerm structured data.
 export type ArticleKind = 'guide' | 'install' | 'comparison' | 'glossary' | 'template'
 
@@ -33,6 +36,8 @@ export type Article = {
   updated?: string
   // Mirror the article's FAQ section word for word. It becomes FAQPage structured data.
   faq?: FaqItem[]
+  // For roundups: the entries in the order the piece lists them. It becomes ItemList structured data.
+  items?: ListEntry[]
   // Which skill page the article's end links to. Defaults to pepper-me.
   skill?: 'pepper-me' | 'pepper-me-init'
   // Static import path, e.g. () => import('@/content/articles/my-slug.mdx').
@@ -778,6 +783,39 @@ const ARTICLES: Article[] = [
       },
     ],
     body: () => import('@/content/articles/plan-mode-vs-brief.mdx'),
+  },
+  {
+    slug: 'best-claude-code-skills-planning',
+    title: "Best Claude Code skills for planning and requirements",
+    description:
+      "The best Claude Code skills for planning, in the order they run: grill-me, Pepper Me, brainstorming, to-spec and writing-plans, with installs and pairings.",
+    topic: 'agent-skills',
+    kind: 'comparison',
+    query: "best claude code skills",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Is Pepper Me the same as plan mode?",
+        a: "No. Plan mode designs the solution. Pepper Me captures the intent a plan should be built on, such as the goal, audience and what done looks like. Run Pepper Me first, then plan.",
+      },
+      {
+        q: "Do grill-me and Pepper Me compete?",
+        a: "They overlap, since both interview you before work starts. grill-me runs exhaustive rounds and writes no files. Pepper Me asks a few questions ranked by risk and saves a brief you approve. Use grill-me to think an idea through, and Pepper Me to hand a task to an agent.",
+      },
+      {
+        q: "How do I install a skill in Claude Code?",
+        a: "Install the plugin that carries it with `/plugin install`, or run `npx skills add owner/repo`. You can also copy a skill folder into `~/.claude/skills/`. Each entry above gives the command its repo documents.",
+      },
+    ],
+    items: [
+      { name: "grill-me", url: "https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me", description: "Interviews you in rounds about a loose idea until you can commit to it. Writes no files." },
+      { name: "grill-with-docs", url: "https://github.com/mattpocock/skills/tree/main/skills/engineering/grill-with-docs", description: "The grill-me interview inside a codebase, keeping a GLOSSARY.md and ADRs." },
+      { name: "pepper-me", url: "https://github.com/ron-myers/pepper-me/tree/stable/skills/pepper-me", description: "A kickoff before one task: questions ranked by risk, ending in a brief you approve." },
+      { name: "brainstorming", url: "https://github.com/obra/superpowers/tree/main/skills/brainstorming", description: "Lays out approaches, writes a design doc and gets your approval before building." },
+      { name: "to-spec", url: "https://github.com/mattpocock/skills/tree/main/skills/engineering/to-spec", description: "Turns the conversation so far into a spec and publishes it to your issue tracker." },
+      { name: "writing-plans", url: "https://github.com/obra/superpowers/tree/main/skills/writing-plans", description: "Writes a step-by-step implementation plan from a spec, before code." },
+    ],
+    body: () => import('@/content/articles/best-claude-code-skills-planning.mdx'),
   },
 ]
 
