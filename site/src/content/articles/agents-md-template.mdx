@@ -1,0 +1,149 @@
+This AGENTS.md template has eleven sections: Purpose, Users, Stack and commands, Conventions, Constraints, Never do, Verification, Working agreements, Unconfirmed, Open items and Decisions. Copy the blank version below, fill each section from your repo, and delete any section that stays empty. A filled-in example from a real project follows it.
+
+The sections are the ones `pepper me init` writes into `PROJECT.md`, minus its version header. AGENTS.md has no required sections, per [agents.md](https://agents.md) (checked December 2026), so treat this as a starting shape and change it freely.
+
+## What sections should an AGENTS.md template have?
+
+The ones an agent can't work out from the code. Commands, rules, checks and the things still undecided. Here's the template to copy:
+
+```md
+# <Project name>
+
+## Purpose
+<What this is for and what winning looks like, in 2 to 4 lines.>
+
+## Users
+- <Who, and in what situation>
+
+## Stack and commands
+| Task | Command |
+|---|---|
+| Install | `...` |
+| Dev | `...` |
+| Build | `...` |
+| Test | `...` |
+| Lint | `...` |
+
+<One line per major technology. Versions only when a manifest or lockfile pins one.>
+
+## Conventions
+- <Rule a new teammate would otherwise break>
+
+## Constraints
+- <Hard limit, with the reason>
+
+## Never do
+- <Thing agents must not do, with the reason>
+
+## Verification
+<What "done" means here. Which command proves it. What reviewers look at.>
+
+## Working agreements
+- <How to behave: when to ask, scope of changes, commit and PR habits>
+
+## Unconfirmed
+- <Fact you think is true but haven't checked> (source: <file>)
+
+## Open items
+- [ ] <Unknown or conflict> (open since <date>, source: <file or "asked">)
+
+## Decisions
+| # | Date | Decision | Answer | Source |
+|---|------|----------|--------|--------|
+```
+
+## What goes in each section?
+
+Keep each one short. `pepper-me-init` aims for under about 150 lines in total and links to docs instead of copying them.
+
+- **Purpose.** Two to four lines on what the project is for and what winning means. It's the line an agent uses to break ties.
+- **Users.** Who uses it and in what situation. One bullet per group.
+- **Stack and commands.** Exact commands in a table. Agents run what they find here, so use real commands, not placeholders.
+- **Conventions.** Only the rules you'd correct in review. Skip what a linter already enforces.
+- **Constraints.** Hard limits such as deadlines, platforms or compliance, each with its reason.
+- **Never do.** The few actions that cost money or trust. Give the reason so the agent can spot near misses.
+- **Verification.** What has to pass before the agent says it's done, and how to run it.
+- **Working agreements.** When to ask, how big a change can be, and branch and PR habits.
+- **Unconfirmed.** Facts you believe but haven't checked, each with its source. The agent knows to verify these first.
+- **Open items.** What's undecided. Pepper Me's own pointer tells the agent to ask instead of guessing on these.
+- **Decisions.** A dated log of answers. Add a row when an open item is settled, and don't rewrite old rows.
+
+## What does a filled-in AGENTS.md look like?
+
+Here's an excerpt from this repo's own `PROJECT.md`, which `pepper me init` wrote and the owner approved. It's shown as is, trimmed to a few lines per section:
+
+```md
+# Pepper Me
+
+## Purpose
+Pepper Me is a set of agent skills that give an agent context before it works.
+Winning means adoption by other developers.
+
+## Stack and commands
+| Task | Command |
+|---|---|
+| Site build | `cd site && npm run build` (static export to `site/out`) |
+| Hook script tests | `scripts/test-hooks.sh` (needs `jq`) |
+
+## Never do
+- Push to `stable` directly. Work on a branch and open a PR.
+- Edit any `SKILL.md` without asking first, whatever the task. Skill wording is the product.
+
+## Verification
+- Site: `cd site && npm run build` passes, then check the changed pages in a browser at 360px and desktop, in light and dark.
+- No CI exists.
+
+## Decisions
+| # | Date | Decision | Answer | Source |
+|---|------|----------|--------|--------|
+| 13 | 2026-11-27 | SKILL.md edits | Always ask first, whatever the task | asked |
+```
+
+The "Never do" lines carry their reasons. "No CI exists" saves the agent from looking for a pipeline. Decision 13 records when the SKILL.md rule was settled and where the answer came from.
+
+## How do you adapt the template to your project?
+
+Fill it from the repo first, then from your head. Copy commands out of `package.json` or your Makefile and run each one once. Pull conventions from recent review comments. Leave anything you're unsure of in Unconfirmed with its source, not in the main sections.
+
+Then delete every section that's still empty. An empty heading tells the agent nothing. A leftover placeholder can read like a rule.
+
+For what belongs in the file and what to leave out, see the [AGENTS.md guide](/articles/agents-md-guide). For the Claude Code version, see [CLAUDE.md best practices](/articles/claude-md-best-practices).
+
+## Can you generate AGENTS.md from your repo instead?
+
+Yes. `pepper me init` reads the repo first, then interviews you about the gaps and writes the file. Pepper Me: skills that give your agent the context it needs. Its skill opens with a short read of the project and asks if it's right:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me init' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I read about this project:",
+        'Purpose: agent skills that give an agent context before it works',
+        'Users: developers starting a task with vague intent',
+        'Stack: Markdown skills, plus a Next.js site in site/',
+        'Biggest unknown: PRODUCT.md and PROJECT.md disagree on SKILL.md edits',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly, fix it in the questions' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+That read-back is built from this repo's `PROJECT.md`, and the options are the ones the skill offers. It writes `PROJECT.md` with these sections and, with your OK, adds a three-line pointer to AGENTS.md or CLAUDE.md so every agent finds it. Facts only the scan found go under Unconfirmed, never as fact.
+
+Install it from the [install section](/#install), read the [pepper-me-init skill page](/skills/pepper-me-init), or browse the [context files hub](/topics/context-files).
+
+## FAQ
+
+### Should the template live in AGENTS.md or in a separate file?
+
+Either works. Put it straight in AGENTS.md for one file every agent reads. `pepper me init` keeps it in `PROJECT.md` and adds a short pointer to AGENTS.md or CLAUDE.md, so one source serves every agent.
+
+### How long should the filled-in file be?
+
+Short enough to read in a minute. `pepper-me-init` aims for under about 150 lines, and links to longer docs instead of copying them in.
+
+### Does the same template work for CLAUDE.md?
+
+Yes. CLAUDE.md holds the same kind of content for Claude Code. Use the same sections, or keep one file and point the other at it.
