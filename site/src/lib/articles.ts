@@ -71,6 +71,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/make-ai-agent-ask-questions-before-coding.mdx'),
   },
+  {
+    slug: 'how-to-brief-an-ai-coding-agent',
+    title: 'How to brief an AI coding agent: the kickoff it never got',
+    description:
+      "Brief an AI coding agent the way you'd kick off a new teammate: let it read the repo, reflect back your goal, ask about the risky gaps, then approve a brief.",
+    topic: 'briefing-agents',
+    kind: 'guide',
+    query: 'how to brief an ai coding agent',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: 'What is an agent kickoff?',
+        a: 'An agent kickoff is a short interview the agent runs before it starts a task. It reads the context it already has, reflects back what it thinks you want, asks only about high-risk gaps, checks your answers against your repo, and writes a brief you approve before work begins.',
+      },
+      {
+        q: 'How is this different from plan mode?',
+        a: 'Plan mode designs the solution. A kickoff captures the intent the plan should be built on. Run the kickoff first, then plan.',
+      },
+      {
+        q: "Isn't this more work for me?",
+        a: 'At the lightest setting, `pepper me mild`, it\'s one round of questions, and most answers are one tap. Fixing a wrong guess after the work is done usually costs more.',
+      },
+    ],
+    body: () => import('@/content/articles/how-to-brief-an-ai-coding-agent.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
