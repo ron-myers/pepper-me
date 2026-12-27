@@ -1,0 +1,151 @@
+To install skills in Codex, run `npx skills add <owner/repo>` from your project, or copy the skill's folder, the one that holds `SKILL.md`, into `~/.agents/skills/` for every project or `.agents/skills/` in a repo. Codex picks up new skills on its own. Run `/skills` in a session to check it's there.
+
+Every Codex step below is from OpenAI's [Codex skills docs](https://learn.chatgpt.com/docs/build-skills), checked December 2026. The `npx skills` steps are from the [skills CLI README](https://github.com/vercel-labs/skills) and its [agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md), checked the same month. Pepper Me is the example throughout.
+
+## Where does Codex look for skills?
+
+Codex loads a skill from any folder that holds a `SKILL.md` with a `name` and a `description`. It looks in four kinds of place.
+
+| Scope | Path | Loads in |
+|---|---|---|
+| User | `~/.agents/skills/<skill-name>/SKILL.md` | Every project on this machine |
+| Repo | `.agents/skills/<skill-name>/SKILL.md` | This repo. Codex checks every folder from where you start it up to the repo root |
+| Admin | `/etc/codex/skills/` | Skills an admin sets up for the machine |
+| System | Bundled with Codex | Every session. Includes `skill-creator` and `skill-installer` |
+
+Codex follows symlinked skill folders. If two skills share a `name`, Codex doesn't merge them, and both can show in the skill picker.
+
+## How do you install skills in Codex?
+
+Pick one of two paths. The skills CLI is one command. A manual copy needs no tools beyond `git`. Pepper Me's README lists both for Codex.
+
+| Method | Where the skill lands | Pick it when |
+|---|---|---|
+| `npx skills add` | The project's `.agents/skills/`, or `~/.agents/skills/` with `-g` | You want one command that also works in other agents |
+| Manual copy | Wherever you copy it | You want to read the files first, or can't run Node |
+
+### Install with npx skills add
+
+The skills CLI needs Node.js 22.20 or later. It installs to the current project by default.
+
+1. Open a terminal in your project folder.
+2. Run the add command with the skill's repo:
+
+   ```sh
+   npx skills add ron-myers/pepper-me
+   ```
+
+3. Answer its prompts. The default run is interactive.
+4. Start Codex in the same folder.
+
+To install for every project on your machine instead, pass `-g`:
+
+```sh
+npx skills add ron-myers/pepper-me -g
+```
+
+For Codex, the CLI puts project skills in `.agents/skills/` and user-wide skills in `~/.agents/skills/`. Later, `npx skills update` updates them and `npx skills remove` takes them out.
+
+### Install by copying the folder
+
+Copy the skill's whole folder. A skill can read files that sit next to its `SKILL.md`. Pepper Me's interview skill reads `references/shared.md` and `references/codex-tools.md` from its own folder, for example.
+
+1. Clone the repo, or download it.
+2. Copy the folder you want into `~/.agents/skills/` for every project, or `.agents/skills/` in one repo:
+
+   ```sh
+   git clone https://github.com/ron-myers/pepper-me.git
+   mkdir -p ~/.agents/skills
+   cp -r pepper-me/skills/pepper-me ~/.agents/skills/
+   ```
+
+3. Repeat for each skill you want. Pepper Me keeps each one in its own folder under `skills/`.
+
+Codex also ships `$skill-installer`, a built-in skill for curated skills from `openai/skills`. OpenAI's docs say you can also ask it to fetch skills from other repos.
+
+## How to check it worked
+
+Run `/skills` in a Codex session, or type `$` to mention a skill. Your skill should be in the list. In the Codex desktop app, open **Skills** in the sidebar.
+
+Then use it. Type `$pepper-me`, or say the words that start it. For Pepper Me, type `pepper me` with a task:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+      note: 'In Codex the options can arrive as a lettered list you answer in text.',
+    },
+  ]}
+/>
+
+If the agent reads your request back like this before it asks anything, the skill is running. This exchange is the opening of the transcript in Pepper Me's README.
+
+## Why isn't my skill showing in Codex?
+
+Check these in order:
+
+1. **Codex hasn't seen it yet.** OpenAI's docs say Codex detects skill changes automatically. If a new skill doesn't appear, restart Codex.
+2. **The folder is in the wrong place.** Codex wants `~/.agents/skills/<skill-name>/SKILL.md`. Some older guides use `~/.codex/skills/`. OpenAI's current list of locations names `~/.agents/skills/`.
+3. **You started Codex outside the repo.** Repo skills load from `.agents/skills/` folders between where you start Codex and the repo root. Start it inside the repo.
+4. **The frontmatter is missing a field.** `SKILL.md` must have a `name` and a `description`.
+5. **It's turned off.** Look in `~/.codex/config.toml` for a `[[skills.config]]` entry with `enabled = false` that matches the skill's path or name.
+
+If the skill shows in `/skills` but never starts on its own, check its name. OpenAI's docs say that from Codex 0.176.0 the model's default skill list holds only names and locations, and it can pick a skill when the name matches your task. To give it descriptions again, set `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml` and restart Codex. Either way, `$skill-name` runs a skill directly. For writing names and descriptions agents act on, see [how to write a SKILL.md agents follow](/articles/how-to-write-a-skill-md).
+
+## How do you turn off or remove a Codex skill?
+
+To turn a skill off without deleting it, add an entry to `~/.codex/config.toml` and restart Codex:
+
+```toml
+[[skills.config]]
+path = "/Users/you/.agents/skills/pepper-me/SKILL.md"
+enabled = false
+```
+
+Use an absolute `path` to match one `SKILL.md`, or `name` to match every skill with that name. To remove a skill for good, run `npx skills remove` if the CLI installed it, or delete its folder.
+
+## What works differently for Pepper Me in Codex?
+
+Pepper Me's skills are written for Claude Code. The `pepper-me`, `pepper-me-init` and `pepper-me-feedback` folders each carry a `references/codex-tools.md` note, and the skill tells any agent other than Claude Code to read its own note first.
+
+| Part | In Codex |
+|---|---|
+| Questions | Numbered questions with lettered options and the recommended one marked, unless the session has a structured question tool |
+| Instructions file | `pepper me init` links `PROJECT.md` from `AGENTS.md` |
+| Other-session lookup | Unavailable. It reads Claude Code transcripts, which Codex doesn't have. Set `other_sessions.enabled` to `false` |
+| Subagents | Uses Codex's multi-agent tools if your Codex config turns them on |
+| Prompt check | Not available. It comes only with the Claude Code plugin |
+
+The repo also has a Codex plugin manifest, `.codex-plugin/plugin.json`. OpenAI's docs say plugins share a directory across ChatGPT and Codex. The README's Codex install is `npx skills add` or a folder copy, so that's what this guide uses.
+
+## What can you do after Pepper Me is installed?
+
+Pepper Me: skills that give your agent the context it needs. Once it's installed, try it on your next task:
+
+- `pepper me` runs a kickoff for one task and ends with a brief you approve. See the [pepper-me skill page](/skills/pepper-me).
+- `pepper me init` interviews you once and writes `PROJECT.md`, linked from `AGENTS.md`, so later sessions start with your project's context.
+
+For Claude Code, see [how to install skills in Claude Code](/articles/install-skills-claude-code). For ChatGPT chat, see [how to add skills to ChatGPT](/articles/add-skills-to-chatgpt). Codex in the ChatGPT desktop app reads the same folders, and its steps are in the [desktop install guide](/install/desktop#chatgpt-desktop-app). Every other agent's command is in the [install section](/#install), and more guides are in the [install hub](/topics/install).
+
+## FAQ
+
+### Where are Codex skills stored?
+
+User skills live in `~/.agents/skills/<skill-name>/SKILL.md` and load in every project. Repo skills live in `.agents/skills/` folders, from where you start Codex up to the repo root. Admin skills live in `/etc/codex/skills/`, and system skills come bundled with Codex.
+
+### Can I use Claude Code skills in Codex?
+
+Yes, when the skill is a folder with a `SKILL.md` that has a `name` and a `description`, which is what Codex requires. Copy the folder into `~/.agents/skills/`. Parts that call Claude Code tools may need a fallback, which is why Pepper Me ships a `codex-tools.md` note.
+
+### Do I need to restart Codex after installing a skill?
+
+Usually not. OpenAI's docs say Codex detects skill changes automatically. If a new skill doesn't appear, restart Codex. Changes to `~/.codex/config.toml` do need a restart.

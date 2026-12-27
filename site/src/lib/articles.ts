@@ -527,6 +527,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/add-skills-to-chatgpt.mdx'),
   },
+  {
+    slug: 'install-skills-codex-cli',
+    title: "How to install skills in Codex CLI",
+    description:
+      "How to install skills in Codex: run npx skills add or copy a SKILL.md folder into ~/.agents/skills/, then check with /skills. Covers repo paths and fixes.",
+    topic: 'install',
+    kind: 'install',
+    query: 'how to install skills in codex',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Where are Codex skills stored?",
+        a: "User skills live in `~/.agents/skills/<skill-name>/SKILL.md` and load in every project. Repo skills live in `.agents/skills/` folders, from where you start Codex up to the repo root. Admin skills live in `/etc/codex/skills/`, and system skills come bundled with Codex.",
+      },
+      {
+        q: "Can I use Claude Code skills in Codex?",
+        a: "Yes, when the skill is a folder with a `SKILL.md` that has a `name` and a `description`, which is what Codex requires. Copy the folder into `~/.agents/skills/`. Parts that call Claude Code tools may need a fallback, which is why Pepper Me ships a `codex-tools.md` note.",
+      },
+      {
+        q: "Do I need to restart Codex after installing a skill?",
+        a: "Usually not. OpenAI's docs say Codex detects skill changes automatically. If a new skill doesn't appear, restart Codex. Changes to `~/.codex/config.toml` do need a restart.",
+      },
+    ],
+    body: () => import('@/content/articles/install-skills-codex-cli.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
