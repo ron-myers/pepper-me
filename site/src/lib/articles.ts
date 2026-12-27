@@ -1565,6 +1565,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/plan-a-project-in-claude-desktop.mdx'),
   },
+  {
+    slug: 'claude-code-hooks-better-questions',
+    title: "Claude Code hooks examples for better agent questions",
+    description:
+      "Claude Code hooks examples: a PreToolUse hook on AskUserQuestion and a Stop hook that catches plain-text questions, with the config and how to turn them off.",
+    topic: 'agent-skills',
+    kind: 'guide',
+    query: "claude code hooks examples",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Can a Claude Code hook block a tool call?",
+        a: "Yes. Per Anthropic's hooks reference, a PreToolUse hook that exits with code 2 blocks the tool call. Pepper Me's question hook holds a question only in block mode, and only the first one in a session.",
+      },
+      {
+        q: "Do pepper me hooks work outside Claude Code?",
+        a: "No. Hooks are Claude Code only for now. On other agents, pepper me prints one line saying questions are not auto-routed.",
+      },
+      {
+        q: "How do I remove the hooks?",
+        a: "Run pepper me hooks off to remove the rule and both hook entries, or pepper me hooks reset to also delete the script and clear consent.",
+      },
+    ],
+    body: () => import('@/content/articles/claude-code-hooks-better-questions.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
