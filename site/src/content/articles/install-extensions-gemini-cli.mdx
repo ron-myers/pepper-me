@@ -1,0 +1,133 @@
+For a Gemini CLI extensions install, run `gemini extensions install` with the extension's GitHub URL or a local path, for example `gemini extensions install https://github.com/ron-myers/pepper-me`. Gemini CLI copies it into `~/.gemini/extensions`. Restart the CLI, then run `gemini extensions list` to check it loaded. The extension's `GEMINI.md` and `skills/` folder load with it.
+
+The Gemini CLI steps below come from Google's docs: the [extensions overview](https://geminicli.com/docs/extensions/), the [extension reference](https://geminicli.com/docs/extensions/reference/) and the [agent skills page](https://geminicli.com/docs/cli/skills/), all checked December 2026. The Pepper Me details come from its repo. Pepper Me is the example throughout.
+
+One note before you start. Google's docs show a banner for unpaid tier and Google One users that reads "Gemini CLI was replaced by Antigravity CLI on June 18th, 2026." If you're on one of those plans, read that banner before you install.
+
+## How do you install a Gemini CLI extension?
+
+Run one command from your shell, then restart. The reference says to "Install an extension by providing its GitHub repository URL or a local file path." Installing from GitHub needs `git` on your machine.
+
+1. Open a terminal, outside a Gemini CLI session. The docs note that "commands like `gemini extensions install` are not supported within the CLI's interactive mode."
+2. Run the install command with the repo URL:
+
+   ```sh
+   gemini extensions install https://github.com/ron-myers/pepper-me
+   ```
+
+   That line is the Gemini CLI row in Pepper Me's README, word for word.
+3. Accept the security prompt if you trust the source. The `--consent` flag skips it.
+4. Start a new Gemini CLI session. The docs say management operations "take effect only after you restart the CLI session."
+
+To pin a version, add `--ref` with a branch, tag or commit. The full syntax is `gemini extensions install <source> [--ref <ref>] [--auto-update] [--pre-release] [--consent] [--skip-settings]`.
+
+## How to check it worked
+
+List what's installed, then try the skill.
+
+1. Run `gemini extensions list` in a terminal. Inside a session, `/extensions list` does the same.
+2. Check that `pepper-me` appears.
+3. In a session, type `pepper me` and a task. Pepper Me should start its kickoff questions.
+
+If it's missing, look in `~/.gemini/extensions`. The reference says "Gemini CLI loads extensions from `<home>/.gemini/extensions`," and that it "creates a copy of the extension during installation." Also check that you restarted after installing.
+
+## What does gemini-extension.json need?
+
+A name, a version and whatever the extension adds. The reference calls it the file that "defines the extension's behavior and configuration." Its fields include `name`, `version`, `description`, `mcpServers`, `contextFileName` and `excludeTools`. Here is Pepper Me's whole manifest:
+
+```json
+{
+  "name": "pepper-me",
+  "description": "Run a kickoff meeting with your agent before it starts work. It asks the questions a sharp colleague would, checks for conflicts, and writes a brief you approve.",
+  "version": "0.16.0",
+  "contextFileName": "GEMINI.md"
+}
+```
+
+`contextFileName` names "the file that contains the context for the extension." If you leave it out and a `GEMINI.md` sits in the extension folder, Gemini CLI loads that file anyway.
+
+## What does GEMINI.md do in an extension?
+
+It's the context the extension loads into every session. Pepper Me's `GEMINI.md` is five `@` imports, one per skill plus a Gemini note:
+
+```md
+@./skills/pepper-me/SKILL.md
+@./skills/pepper-me-init/SKILL.md
+@./skills/pepper-me-feedback/SKILL.md
+@./skills/pepper-me-chat/SKILL.md
+@./skills/pepper-me/references/gemini-tools.md
+```
+
+The last import is the Gemini tool mapping. It tells the skills which Gemini CLI tool replaces each Claude Code tool they mention.
+
+Extensions can also bundle agent skills. The reference says to "Place skill definitions in a `skills/` directory," so `skills/security-audit/SKILL.md` becomes a `security-audit` skill. Pepper Me keeps its skills in that folder.
+
+## Can Gemini CLI use Claude Code skills?
+
+Yes, when they follow the `SKILL.md` format. Gemini CLI finds skills in four tiers: built-in, extension, user and workspace. The skills page puts user skills in `~/.gemini/skills/` or `~/.agents/skills/`, and workspace skills in `.gemini/skills/` or `.agents/skills/`.
+
+A skill written for Claude Code may mention Claude Code tools by name. That's why Pepper Me ships a `gemini-tools.md` note. Here's what changes on Gemini CLI:
+
+| Part | On Gemini CLI |
+|---|---|
+| Questions | `ask_user`, with text, single-select or multi-select answers |
+| Agent file | `GEMINI.md`. `pepper-me-init` adds it to `init.agent_files` and links `PROJECT.md` from it |
+| Subagents | `invoke_agent` with `agent_name: "generalist"` |
+| Other sessions | Not available. Other-session lookup reads Claude Code transcripts only |
+
+For skills outside an extension, see [how to install agent skills in every major agent](/articles/install-agent-skills-every-agent).
+
+## How do questions work in Gemini CLI?
+
+Through `ask_user`. Pepper Me's tool note says it "poses structured questions with text, single-select or multi-select answers," so it takes the place of Claude Code's question tool. The options keep the same order and the same Recommended label.
+
+Pepper Me: skills that give your agent the context it needs. On Gemini CLI a kickoff looks like this:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add a CSV export to the reports page.' },
+    {
+      from: 'agent',
+      lines: ['Who can export?'],
+      chips: [{ label: 'Admins only (Recommended)' }, { label: 'Every signed-in user' }],
+    },
+    { from: 'you', text: 'Admins only (Recommended)' },
+    {
+      from: 'agent',
+      lines: ['Which columns?'],
+      chips: [{ label: 'What the table shows (Recommended)' }, { label: 'Every field on the record' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text. The [pepper-me skill page](/skills/pepper-me) shows the full kickoff, from questions to the brief you approve.
+
+## How do you update or remove a Gemini CLI extension?
+
+Each action has its own command in the reference. Restart the CLI after any of them.
+
+| Action | Command |
+|---|---|
+| Update one | `gemini extensions update <name>` |
+| Update all | `gemini extensions update --all` |
+| Disable | `gemini extensions disable <name> [--scope <scope>]` |
+| Enable | `gemini extensions enable <name> [--scope <scope>]` |
+| Uninstall | `gemini extensions uninstall <name...>` |
+
+The scope is `user` or `workspace`. The docs say "Extensions are enabled globally by default," so `--scope workspace` turns one off for a single project.
+
+For other agents, see [how to install skills in Cursor](/articles/install-skills-cursor) and [how to install Windsurf skills](/articles/install-skills-windsurf). More guides are in the [install topic hub](/topics/install), and every agent's one-line command is in the [install section](/#install).
+
+## FAQ
+
+### Where does Gemini CLI install extensions?
+
+In ~/.gemini/extensions. Gemini CLI copies the extension there when you install it, and loads extensions from that folder.
+
+### Why isn't my Gemini CLI extension loading?
+
+Restart the CLI first. Google's docs say management operations take effect only after a restart. Then run gemini extensions list, and check that the extension wasn't disabled for this workspace.
+
+### Does other-session lookup work in Gemini CLI?
+
+No. Pepper Me's other-session lookup reads Claude Code transcripts, so it works in Claude Code only. On Gemini CLI the skills use the repo and memory instead.
