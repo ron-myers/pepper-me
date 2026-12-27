@@ -1966,6 +1966,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-skill-md.mdx'),
   },
+  {
+    slug: 'what-is-project-md',
+    title: "What is a PROJECT.md file? Definition and format",
+    description:
+      "A PROJECT.md file tells an AI agent what a project is for, how to run it, which rules hold and what's still open. Its format, sections and the rules behind it.",
+    topic: 'context-files',
+    kind: 'glossary',
+    query: "project.md file",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "Is PROJECT.md a standard file name?",
+        a: "It's a convention. Agents load AGENTS.md, CLAUDE.md or GEMINI.md on their own and read PROJECT.md when one of those files points to it. Pepper Me's init skill adds that pointer for you.",
+      },
+      {
+        q: "How long should a PROJECT.md be?",
+        a: "The pepper-me-init skill aims for under about 150 lines. Link to longer docs instead of copying them, and drop any section with nothing in it.",
+      },
+      {
+        q: "Can I edit PROJECT.md by hand?",
+        a: "Yes. It's plain Markdown. If you run `pepper me init` again later, it reads your edits, keeps every Decisions row and appends new ones.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-project-md.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

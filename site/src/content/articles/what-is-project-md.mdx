@@ -1,0 +1,86 @@
+A PROJECT.md file is a Markdown file at the root of a repo that tells an AI agent starting cold what the project is for, how to run it, which rules hold and what is still undecided. The name is an informal convention. Pepper Me's `pepper me init` writes one after an interview and links it from AGENTS.md or CLAUDE.md.
+
+## What is a PROJECT.md file for?
+
+It gives every new session the context a new teammate would get on day one. Most agents start each session without what the last one learned, so whatever they need to know has to live in a file they read. PROJECT.md holds that context in one place, written for an agent reader. For the longer case, see [your agent is a new hire every session](/articles/agent-is-a-new-hire-every-session).
+
+Agents load files like AGENTS.md, CLAUDE.md or GEMINI.md on their own. They read PROJECT.md when one of those files points to it.
+
+## What does the PROJECT.md format look like?
+
+The `pepper-me-init` skill defines it. The file opens with versioned frontmatter:
+
+```md
+---
+pepper_context: v1
+version: 1
+created: <ISO date>
+updated: <ISO date>
+heat: <mild|medium|hot>
+status: draft
+---
+```
+
+`pepper_context` is the format version, and the skill says never to change it. `version` goes up each time the file is refreshed. `heat` records how deep the interview went. `status` turns to `approved` once you sign off.
+
+The body uses these sections, and the skill drops any that would be empty:
+
+| Section | What it holds |
+|---|---|
+| Purpose | What the project is for and what winning looks like, in 2 to 4 lines |
+| Users | Who uses it, and in what situation |
+| Stack and commands | A table of install, dev, build, test and lint commands |
+| Conventions | Rules a new teammate would otherwise break |
+| Constraints | Hard limits, each with its reason |
+| Never do | Things agents must not do, each with its reason |
+| Verification | What done means and which command proves it |
+| Working agreements | When to ask, scope of changes, commit and PR habits |
+| Unconfirmed | Facts the repo scan found that you never confirmed, with the source file |
+| Open items | Unknowns and conflicts, each dated, as checkboxes |
+| Decisions | A numbered, dated table of what was settled |
+
+## What rules keep a PROJECT.md useful?
+
+Four rules from the skill do most of the work. Keep the file under about 150 lines and link to docs instead of copying them. Write confirmed facts as fact and put guesses under Unconfirmed or Open items. Never delete or rewrite an earlier Decisions row, and add a new row that says "changed from #N" instead. When an open item gets answered, it becomes a Decisions row.
+
+This repo's own PROJECT.md is 101 lines. For a side-by-side with AGENTS.md, see [PROJECT.md vs AGENTS.md](/articles/project-md-vs-agents-md).
+
+## How do you create a PROJECT.md?
+
+Write it by hand from the format above, or run `pepper me init`. The skill reads the repo first, asks only what the repo can't answer and shows you the full file before it writes anything:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me init' },
+    {
+      from: 'agent',
+      lines: [
+        'PROJECT.md is ready to write.',
+        'Purpose: internal billing dashboard for the finance team',
+        'New: test and lint commands, two Never do rules',
+        'Open items left: 1, staging URL',
+      ],
+      chips: [{ label: 'Approve and write', recommended: true }, { label: 'Edit something' }, { label: 'Pepper me more' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format, using the approval options the skill defines. In other agents the options can arrive as a lettered list you answer in text.
+
+After approval, the skill offers to add a three-line pointer to AGENTS.md or CLAUDE.md, so agents find the file. It touches nothing else in those files.
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me-init skill page](/skills/pepper-me-init) or browse the [context files hub](/topics/context-files).
+
+## FAQ
+
+### Is PROJECT.md a standard file name?
+
+It's a convention. Agents load AGENTS.md, CLAUDE.md or GEMINI.md on their own and read PROJECT.md when one of those files points to it. Pepper Me's init skill adds that pointer for you.
+
+### How long should a PROJECT.md be?
+
+The pepper-me-init skill aims for under about 150 lines. Link to longer docs instead of copying them, and drop any section with nothing in it.
+
+### Can I edit PROJECT.md by hand?
+
+Yes. It's plain Markdown. If you run `pepper me init` again later, it reads your edits, keeps every Decisions row and appends new ones.
