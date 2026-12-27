@@ -2466,6 +2466,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-mcp.mdx'),
   },
+  {
+    slug: 'agents-md-monorepo',
+    title: "AGENTS.md in a monorepo: root and nested files",
+    description:
+      "How to set up AGENTS.md in a monorepo with one root file and one per package, which file each agent reads, and how to keep the levels from conflicting.",
+    topic: 'context-files',
+    kind: 'guide',
+    query: "agents.md monorepo",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "Does every package need its own AGENTS.md?",
+        a: "No. Add one only where a package has its own commands or rules. A package that follows the root rules can rely on the root file.",
+      },
+      {
+        q: "What happens if the root and a package disagree?",
+        a: "In most agents the closer file wins, but some combine both and leave the model to sort it out. Keep each rule in one place, and write any exception in the package file with the rule it replaces.",
+      },
+      {
+        q: "Do nested files work the same for CLAUDE.md?",
+        a: "Not quite. Claude Code loads CLAUDE.md files above your working folder at launch and loads subfolder files once it touches a file there. It joins them all instead of letting one override another.",
+      },
+    ],
+    body: () => import('@/content/articles/agents-md-monorepo.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
