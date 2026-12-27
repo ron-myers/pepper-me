@@ -2142,6 +2142,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-agentic-coding.mdx'),
   },
+  {
+    slug: 'askuserquestion-claude-code',
+    title: "What is AskUserQuestion in Claude Code?",
+    description:
+      "AskUserQuestion is the Claude Code tool that asks multiple-choice questions as cards. Its limits, how skills like Pepper Me use it and how to hook it.",
+    topic: 'agent-skills',
+    kind: 'glossary',
+    query: "claude code AskUserQuestion",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "How many questions can AskUserQuestion ask at once?",
+        a: "One to four per call, each with two to four options. A skill that needs more asks in several rounds.",
+      },
+      {
+        q: "Can I answer an AskUserQuestion card with my own text?",
+        a: "Yes. In Claude Code you can type your own answer in the Other row.",
+      },
+      {
+        q: "Does AskUserQuestion work in subagents?",
+        a: "Not currently. Anthropic's docs say it isn't available in subagents spawned with the Agent tool, so questions have to come from the main session.",
+      },
+    ],
+    body: () => import('@/content/articles/askuserquestion-claude-code.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

@@ -1,0 +1,64 @@
+AskUserQuestion is the Claude Code tool that asks you multiple-choice questions as clickable cards. Each call holds 1 to 4 questions with 2 to 4 options each, and you can type your own answer instead. Claude uses it when it needs a decision or a clarification. Skills can tell it when to ask, and hooks can run before it does.
+
+## What is AskUserQuestion in Claude Code?
+
+It's a built-in tool, the same kind of thing as Read or Bash. Anthropic's [tools reference](https://code.claude.com/docs/en/tools-reference) (checked December 27, 2026) describes it as a tool that "Asks multiple-choice questions to gather requirements or clarify ambiguity." You get a card, pick an answer and move on.
+
+## What are the limits of AskUserQuestion?
+
+From the [Agent SDK user input docs](https://code.claude.com/docs/en/agent-sdk/user-input) and the tools reference, both checked December 27, 2026:
+
+| Question | Answer |
+|---|---|
+| Questions per call | 1 to 4 |
+| Options per question | 2 to 4 |
+| Header label | Up to 12 characters |
+| Several answers at once | Yes, when the question sets `multiSelect` |
+| Your own answer | Type it in the Other row |
+| Timeout | None by default. The `askUserQuestionTimeout` setting can add one |
+| In subagents | Not available in subagents spawned with the Agent tool |
+
+In the Agent SDK it's on by default. If you pass your own `tools` list, include it, or Claude can't ask clarifying questions.
+
+## How do skills use AskUserQuestion?
+
+A skill can say when to ask, how many questions to group and how to word the options. Pepper Me's `pepper-me` skill is built around it. It asks in rounds of up to four questions, puts its best guess first marked as recommended and keeps headers to 12 characters. When a guess comes from a file or an earlier session, the option says so. If the tool isn't there, the skill asks the same questions in plain text.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add rate limiting to the public API.' },
+    {
+      from: 'agent',
+      lines: ['What should happen when a client hits the limit?'],
+      chips: [
+        { label: 'Return 429 with a retry time', recommended: true },
+        { label: 'Queue the request' },
+        { label: 'You decide' },
+      ],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text. For what each agent uses in place of this tool, see [porting one skill to 15 agents](/articles/porting-one-skill-to-15-agents). For how to word good questions, see [what a clarifying question is](/articles/what-is-a-clarifying-question).
+
+## Can you hook AskUserQuestion?
+
+Yes. Hook matchers use bare tool names, so a `PreToolUse` hook with the matcher `AskUserQuestion` runs before every card. Pepper Me's `pepper me hooks on` adds one. By default it reminds Claude to run `pepper-me` before asking, and it stays quiet once a Pepper Me skill has run in the session. A second hook on `Stop` catches questions asked in plain text, which never reach the tool.
+
+See [Claude Code hooks examples](/articles/claude-code-hooks-better-questions) for the full config.
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [agent skills hub](/topics/agent-skills).
+
+## FAQ
+
+### How many questions can AskUserQuestion ask at once?
+
+One to four per call, each with two to four options. A skill that needs more asks in several rounds.
+
+### Can I answer an AskUserQuestion card with my own text?
+
+Yes. In Claude Code you can type your own answer in the Other row.
+
+### Does AskUserQuestion work in subagents?
+
+Not currently. Anthropic's docs say it isn't available in subagents spawned with the Agent tool, so questions have to come from the main session.
