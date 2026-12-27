@@ -1,0 +1,105 @@
+An outdated CLAUDE.md is worse than none. With no file, the agent asks or reads the code. With a stale one, it acts with confidence on facts that stopped being true. Keep the file honest with three habits: mark unknowns as open, log each changed decision as a new dated row, and re-check the file when the project changes.
+
+Think of it as a map. With no map, you stop and ask for directions. With an old one, you drive straight to a road that's gone.
+
+## Why is an outdated CLAUDE.md worse than none?
+
+Because the agent trusts it. Whatever loads at the start of a session reads as current truth, so an old rule gets followed as firmly as a new one. Nothing in the file tells the agent which lines have expired.
+
+Contradictions make it worse. Anthropic's [memory docs](https://code.claude.com/docs/en/memory) warn that "if two instructions contradict each other, Claude may pick one arbitrarily." A stale line next to a fresh one turns the choice into a coin flip.
+
+With no file, the agent at least knows it doesn't know. It reads the code or asks. That's slower, and it's honest about what it doesn't know.
+
+## How do context files go stale?
+
+They're written once and the project keeps moving. Someone adds the commands and a few rules on day one. Then a script gets renamed, a rule changes in a PR review, or a new tool replaces an old one, and nobody goes back to the file.
+
+The usual gaps:
+
+- **Commands that moved.** The test script was renamed, but CLAUDE.md still names the old one.
+- **Rules that changed in conversation.** The team agreed on something new and never wrote it down.
+- **Two files that disagree.** The README says one thing, AGENTS.md says another.
+- **Rules written for older models.** Workarounds that made sense once and now just add noise.
+
+Nobody owns the update, so it doesn't happen.
+
+## What did stale context look like in our own repo?
+
+Two of our own files were out of date in November 2026. Both landed in `PROJECT.md` as open items, with a date and a source:
+
+```md
+## Open items
+- [x] CONTRIBUTING.md step 2 says edit `skills/pepper-me/SKILL.md` only. It predates `pepper-me-init` and the site. Update it. (open since 2026-11-27, source: CONTRIBUTING.md)
+- [x] PRODUCT.md says "Never edit a SKILL.md". PROJECT.md says ask first. Align the wording. (open since 2026-11-27, source: PRODUCT.md vs answer)
+```
+
+Both are fixed now, which is why they're checked. Before that, an agent reading CONTRIBUTING.md could have edited only one skill. One reading PRODUCT.md could have refused an edit the owner wanted to approve.
+
+Decisions change too. Here's how our decision log recorded a change instead of rewriting the old answer:
+
+```md
+| # | Date | Decision | Answer | Source |
+|---|------|----------|--------|--------|
+| 2 | 2026-11-27 | Target platforms | Claude Code | asked |
+| 19 | 2026-11-28 | Multi-agent support | Support all superpowers agents in stages. Stage 1: Codex, Cursor, Gemini CLI, Copilot. Supersedes #2 | asked |
+```
+
+Row 2 still says Claude Code. Row 19 says it was superseded, when and by what. An agent reading both knows which one is current, and why it changed.
+
+## How do you keep CLAUDE.md and AGENTS.md up to date?
+
+Use three habits, plus an audit. They keep the file honest without rewriting it every week.
+
+1. **Mark unknowns as open.** Write the question down instead of guessing an answer. Our `AGENTS.md` says it in one line: "Items under 'Open items' are unresolved: ask the user instead of guessing."
+2. **Log changes as new rows.** Add a dated row that says what it supersedes. Leave the old row in place, so the history stays readable.
+3. **Re-check it when the project changes.** A renamed script, a new tool or a changed rule is the cue. Anthropic's memory docs also say to review your CLAUDE.md files "periodically to remove outdated or conflicting instructions."
+
+In Claude Code, run `/doctor prompt-audit`. The memory docs say it looks for "instructions written for older models, references to files or commands that don't exist, and files that contradict each other." You get proposed edits, and nothing changes until you approve them.
+
+`pepper me init` does the re-check as a conversation. Pepper Me: skills that give your agent the context it needs. Per its README, a re-run "treats settled decisions as settled, and asks only about what changed or is still open." A changed answer is logged as a new row. If nothing changed, it says so and stops.
+
+The [pepper-me skill](/skills/pepper-me) catches stale files mid-task, too. When your answer clashes with a repo file, it asks a conflict card. This one is the example in its `SKILL.md`:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. The launch page is for investors.' },
+    {
+      from: 'agent',
+      lines: ['You said launch is for investors.', 'CLAUDE.md says the audience is customers. Which wins?'],
+      chips: [
+        { label: 'New answer wins' },
+        { label: 'Earlier wins (source)' },
+        { label: 'Both, I\'ll explain' },
+        { label: 'The repo is out of date' },
+      ],
+    },
+  ]}
+/>
+
+The agent's lines and the options are verbatim from section 5 of the skill's `SKILL.md`. Your opening line is constructed. Pick "The repo is out of date" and it adds a follow-up to the brief to fix that file. In other agents the options can arrive as a lettered list you answer in text.
+
+## What can't a re-run catch?
+
+Anything nobody mentions. A re-run asks about open items and what you say has changed. `/doctor prompt-audit` finds missing files and contradictions. Neither knows that your team quietly changed a convention last Tuesday.
+
+So the habit still matters. When you change a rule in a review or a meeting, change the file in the same PR. For more on how rules get skipped, see [why Claude ignores your instructions](/articles/why-ai-agent-ignores-instructions). For what a good file holds, see [CLAUDE.md best practices](/articles/claude-md-best-practices). For first-time setup on an existing repo, see [how to onboard an AI agent](/articles/onboard-ai-agent-to-existing-codebase). More on context files is in the [topic hub](/topics/context-files).
+
+To refresh your project file with a short interview, [install Pepper Me](/#install) and run:
+
+```text
+pepper me init refresh
+```
+
+## FAQ
+
+### How often should I update AGENTS.md?
+
+Whenever the project changes in a way a new teammate would need to know. A renamed command, a new rule or a changed decision is the trigger. Anthropic also suggests a periodic review for outdated or conflicting instructions.
+
+### Should I rewrite an old rule in CLAUDE.md or log the change?
+
+Log it. Add a new dated row that says what it supersedes, and leave the old one. The agent sees what the rule is now and when it changed, and you keep the reason.
+
+### How do I tell my agent something is still undecided?
+
+Put it under an Open items heading, with the date and the source. Add one line to your agent file telling it to ask about open items instead of guessing.
