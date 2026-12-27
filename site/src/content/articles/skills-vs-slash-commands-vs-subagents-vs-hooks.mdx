@@ -1,0 +1,88 @@
+In Claude Code, skills and slash commands are now the same thing. A skill loads when your request matches its description, or when you type `/skill-name`. A subagent is a separate agent with its own context, handed one job. A hook is a shell command Claude Code runs on an event, with no judgment. Pick by who should start it.
+
+| Type | What it is | Who starts it | Context cost |
+|---|---|---|---|
+| Skill | Instructions and files Claude loads for a kind of task | Claude, when the task matches, or you with `/name` | Low. Descriptions load each request, the body only when used |
+| Slash command | The older skill format, a Markdown file in `.claude/commands/` | You, by typing it | Same as a skill |
+| Subagent | A separate agent with its own context window | Claude, by delegating, or you by asking for it | Isolated from your main session. Only a summary comes back |
+| Hook | A shell command on a lifecycle event | Claude Code, every time the event fires | Zero, unless the hook returns context |
+
+Every behavior here is from Anthropic's Claude Code docs on [skills](https://code.claude.com/docs/en/skills), [subagents](https://code.claude.com/docs/en/sub-agents), [hooks](https://code.claude.com/docs/en/hooks-guide) and the [features overview](https://code.claude.com/docs/en/features-overview), checked December 2026. Pepper Me examples are from its README.
+
+## What is the difference between Claude Code skills and slash commands?
+
+There's barely one left. Claude Code's docs say custom commands have been merged into skills. A Markdown file in `.claude/commands/` is the older format and still works, and a skill can also be called with `/name`.
+
+The docs say to prefer a skill for new work, because a skill is a folder and can carry supporting files next to its `SKILL.md`. If a skill and a command share a name, the skill wins.
+
+Two frontmatter fields control who can start a skill:
+
+- `disable-model-invocation: true` makes it yours only. Claude won't load it on its own, and nothing loads until you call it. The docs suggest this for skills with side effects.
+- `user-invocable: false` hides it from the `/` menu, so only Claude loads it.
+
+For how to write one, see [how to write a SKILL.md agents follow](/articles/how-to-write-a-skill-md).
+
+## What is the difference between a skill and a subagent?
+
+A skill adds instructions to your current conversation. A subagent works in a separate context window with its own system prompt, and returns only a summary. The docs' rule of thumb is to use a subagent when you need context isolation, or when your context window is getting full.
+
+Subagents live in `.claude/agents/` for a project or `~/.claude/agents/` for you. Claude reads each subagent's description to decide when to delegate. You can also ask for one by name.
+
+Pepper Me uses a subagent for one job. When other-session lookup runs, its skill says to search past transcripts in a subagent where one is available, so raw transcripts stay out of your main context. That lookup reads Claude Code transcripts, so it works only in Claude Code.
+
+## When should you use a hook instead of a skill?
+
+Use a hook when something must happen the same way every time and doesn't need Claude to think. Claude Code's features overview puts it plainly: an instruction like "never edit `.env`" in CLAUDE.md or a skill is a request, not a guarantee.
+
+Hooks are shell commands set in a `hooks` block in `.claude/settings.json` or `~/.claude/settings.json`. Common events:
+
+| Event | When it fires |
+|---|---|
+| `SessionStart` | A session begins or resumes |
+| `UserPromptSubmit` | You submit a prompt, before Claude processes it |
+| `PreToolUse` | Before a tool call runs. It can block the call |
+| `PostToolUse` | After a tool call succeeds |
+| `Stop` | Claude finishes responding |
+
+Type `/hooks` to see the ones you have. Hooks run commands on your machine, so read one before you install it.
+
+Pepper Me's optional hooks show the split. `pepper me hooks on` writes a rule into CLAUDE.md asking Claude to route its questions through the skill. The rule is the request. It also adds a `PreToolUse` hook on `AskUserQuestion` and a `Stop` hook that catch questions asked outside the skill. The hooks are the guarantee. It asks before it writes anything.
+
+## Can skills, subagents and hooks work together?
+
+Yes, and plugins bundle them. A Claude Code plugin is a directory that can hold skills, subagent definitions, hooks and MCP servers, installed as one unit.
+
+Pepper Me uses each one for a different job:
+
+- **Skills.** `pepper me` runs a kickoff for one task and ends with a brief you approve. `pepper me init` writes `PROJECT.md`.
+- **A subagent.** The skill hands other-session lookup to one, when the lookup is on and a subagent tool is available.
+- **Hooks.** `pepper me hooks on` writes the `PreToolUse` and `Stop` hooks above into your settings.
+- **A plugin hooks module.** The prompt check asks one question when you press Enter on a vague prompt. It comes only with the Claude Code plugin, since skills.sh installs the skills alone. See [how the prompt check works](/articles/prompt-check-claude-code).
+
+A skill can also hand off to another skill or slash command. Pepper Me's `after_task.run` takes the name of one, such as `candid-review`, and runs it once the task passes its "Done looks like" check. If the task fails the check, the follow-up doesn't run.
+
+## Which should you pick?
+
+Start from who should decide that it runs.
+
+- **You want Claude to pick it up when the task fits.** Write a skill.
+- **You want to start it yourself, every time.** Write a skill with `disable-model-invocation: true`, then call it with `/name`.
+- **The work would flood your context.** Use a subagent and keep the summary.
+- **It must happen on every event, no judgment.** Use a hook.
+- **It's a fact Claude needs in every session.** Put it in CLAUDE.md. See [CLAUDE.md best practices](/articles/claude-md-best-practices).
+
+Pepper Me: skills that give your agent the context it needs. Install the plugin from the [install section](/#install), or see the [pepper-me skill page](/skills/pepper-me). For more on skills, see the [agent skills hub](/topics/agent-skills) and [how to install skills in Claude Code](/articles/install-skills-claude-code).
+
+## FAQ
+
+### Are slash commands and skills the same thing in Claude Code?
+
+Nearly. Claude Code's docs say custom commands were merged into skills. Files in `.claude/commands/` still work as the older format, and any skill can be called with `/name`. If a skill and a command share a name, the skill wins.
+
+### Do subagents share my main context?
+
+No. Each subagent runs in its own context window with its own system prompt, and only a summary comes back to your conversation. That's why the docs suggest one when your context is getting full.
+
+### Should I use a hook or a skill?
+
+Use a hook when the action must happen the same way every time and needs no judgment, such as a check before a tool call. Use a skill when Claude should decide how to do the work. An instruction in a skill is a request, while a hook runs every time.
