@@ -1590,6 +1590,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/claude-code-hooks-better-questions.mdx'),
   },
+  {
+    slug: 'install-skills-windsurf',
+    title: "Windsurf skills: install them in Devin Desktop",
+    description:
+      "Windsurf skills load from .devin/skills, .agents/skills or ~/.config/devin/skills. Copy the folder or install a plugin with the Devin CLI, then check Customize.",
+    topic: 'install',
+    kind: 'install',
+    query: "windsurf skills",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Where are Windsurf skills stored?",
+        a: "In .devin/skills/ or .agents/skills/ inside a workspace, or ~/.config/devin/skills/ or ~/.agents/skills/ for every project. Windsurf still reads the legacy .windsurf/skills/ folder in a workspace.",
+      },
+      {
+        q: "Do Windsurf skills still work after the Devin Desktop rename?",
+        a: "Devin's FAQ says only the name and branding changed. The legacy .windsurf/skills/ workspace folder is still read.",
+      },
+      {
+        q: "How do I invoke a skill in Windsurf?",
+        a: "Describe a task that matches the skill's description and the agent invokes it, or type /skill-name to make sure it's used. Plugin skills run as /plugin:skill.",
+      },
+    ],
+    body: () => import('@/content/articles/install-skills-windsurf.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
