@@ -2167,6 +2167,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/askuserquestion-claude-code.mdx'),
   },
+  {
+    slug: 'what-is-a-vague-prompt',
+    title: "What is a vague prompt? Definition and examples",
+    description:
+      "A vague prompt leaves the AI to guess something that changes the answer, like the goal or what done looks like. Examples, why it fails and how to fix it fast.",
+    topic: 'prompting',
+    kind: 'glossary',
+    query: "what is a vague prompt",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Is a short prompt always vague?",
+        a: "No. A short prompt is fine when it names a specific thing to do. \"Rename getUser to fetchUser everywhere\" is five words and clear. \"Fix the bug\" is three words and leaves the agent to guess which bug.",
+      },
+      {
+        q: "What's the difference between a vague prompt and an ambiguous one?",
+        a: "They overlap. An ambiguous prompt has two or more readings. A vague prompt is missing a detail the AI needs. The fix for both is to answer the open question in the prompt.",
+      },
+      {
+        q: "Does the prompt check rewrite my prompt?",
+        a: "No. It asks one question and adds your answer to the prompt as a single line. The rest of your prompt stays as you typed it.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-a-vague-prompt.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
