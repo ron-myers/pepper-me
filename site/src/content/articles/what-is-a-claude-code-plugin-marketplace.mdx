@@ -1,0 +1,90 @@
+A Claude Code plugin marketplace is a folder or repo with a `.claude-plugin/marketplace.json` file that lists plugins and where to get them. You add a marketplace once with `/plugin marketplace add`, then install any plugin it lists with `/plugin install name@marketplace`. Anthropic runs an official one, and anyone can publish their own.
+
+Everything here is from Anthropic's [create a marketplace](https://code.claude.com/docs/en/plugin-marketplaces) and [install and manage plugins](https://code.claude.com/docs/en/discover-plugins) docs, checked December 27, 2026.
+
+## What is a Claude Code plugin marketplace?
+
+A catalog. The docs define it as "a directory or repository with a `.claude-plugin/marketplace.json` file." The file names the marketplace, says who owns it and lists each plugin with a source. Claude Code reads the catalog and fetches plugins from those sources when you install them.
+
+Anthropic's official marketplace is `claude-plugins-official`. Claude Code adds it for you the first time you start an interactive terminal session.
+
+## What goes in marketplace.json?
+
+Three top-level fields are required: `name`, `owner` and `plugins`. Each plugin entry needs a `name` and a `source`. Here is Pepper Me's file, from its repo:
+
+```json
+{
+  "name": "pepper-me",
+  "owner": {
+    "name": "Ron Myers",
+    "url": "https://github.com/ron-myers"
+  },
+  "description": "Run a kickoff meeting with your agent before it starts work.",
+  "plugins": [
+    {
+      "name": "pepper-me",
+      "source": "./",
+      "description": "Run a kickoff meeting with your agent before it starts work. It asks the questions a sharp colleague would, checks for conflicts, and writes a brief you approve.",
+      "version": "0.16.0"
+    }
+  ]
+}
+```
+
+The `source` of `"./"` means the plugin lives in the same repo as the marketplace. Relative paths must start with `./`. A source can also be a GitHub repo, any git URL, a subfolder of a git repo, an npm package or an archive URL. When `plugin.json` also sets a version, the docs say `plugin.json` takes precedence.
+
+Marketplace names use letters, digits, dots, underscores and hyphens. Anthropic reserves a list of names, such as `claude-plugins-official` and `agent-skills`, for its own marketplaces.
+
+## How do you add a marketplace and install from it?
+
+Two commands. For Pepper Me:
+
+```text
+/plugin marketplace add ron-myers/pepper-me
+/plugin install pepper-me@pepper-me
+```
+
+The part after `@` is the marketplace name. `marketplace add` also takes a full git URL, a local path or an `https://` link to a `marketplace.json` file. `/plugin marketplace list` shows what you've added, and `update` and `remove` manage them. For the full walkthrough, see [how to install Claude Code plugins](/articles/install-claude-code-plugins).
+
+## Do marketplace plugins update on their own?
+
+Only when the marketplace has auto-update on. It's on by default for most of Anthropic's official marketplaces and off for most third-party ones. Turn it on in `/plugin` under the Marketplaces tab. Run `/reload-plugins` to load new versions in a running session.
+
+## How do you make your own marketplace?
+
+Add `.claude-plugin/marketplace.json` to a repo and list your plugins. If you'd like help scoping it first, Pepper Me asks before it writes:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Set up a plugin marketplace for our team.' },
+    {
+      from: 'agent',
+      lines: ['Where should the plugins live?'],
+      chips: [
+        { label: 'One repo, one folder per plugin', recommended: true },
+        { label: 'A separate repo for each plugin' },
+        { label: 'npm packages' },
+      ],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+Not sure whether you need a plugin at all? See [Claude Code plugin vs skill](/articles/claude-code-plugin-vs-skill).
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [agent skills hub](/topics/agent-skills).
+
+## FAQ
+
+### Is there an official Claude Code plugin marketplace?
+
+Yes. Anthropic's is called claude-plugins-official, and Claude Code adds it the first time you start an interactive terminal session.
+
+### Can I host a marketplace without GitHub?
+
+Yes. Marketplace add accepts any git URL, a local path or an https link to a marketplace.json file.
+
+### Do I need a marketplace to install a plugin?
+
+For a regular install, yes. The install command takes a plugin name and the marketplace it comes from. Adding a marketplace takes one command, and a repo can be its own marketplace, as Pepper Me's is.
