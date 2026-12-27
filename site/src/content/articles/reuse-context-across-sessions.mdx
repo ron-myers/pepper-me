@@ -1,0 +1,96 @@
+Claude Code memory across sessions comes from a few places, because each new session starts with a fresh context window. Files you write, like CLAUDE.md, load every time. Auto memory holds notes Claude writes itself. `--resume` reopens an old conversation. And Pepper Me can read your earlier answers from recent transcripts, which works only in Claude Code.
+
+| Way | Who writes it | What carries over | Where it works |
+|---|---|---|---|
+| CLAUDE.md, AGENTS.md, `PROJECT.md` | You | Rules, commands, decisions | Any agent that reads the file |
+| Auto memory | Claude | Corrections and preferences it noticed | Claude Code |
+| `--continue` or `--resume` | Nobody, it's the old chat | The whole earlier conversation | Claude Code |
+| A saved brief | You approve it | One task's goal, done and decisions | Agents Pepper Me supports |
+| Other-session lookup | Nobody, it reads transcripts | Answers you gave in recent sessions | Claude Code only, off by default |
+
+Claude Code behavior below is from Anthropic's docs, checked December 2026. Pepper Me behavior is from its README and `SKILL.md`.
+
+## Does Claude Code remember earlier sessions?
+
+Not by itself. Anthropic's [memory docs](https://code.claude.com/docs/en/memory) say: "Each Claude Code session begins with a fresh context window. CLAUDE.md files and auto memory carry knowledge across sessions." Anything you said only in chat stays in that chat.
+
+You can reopen a chat. The [how Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) page says `claude --continue` or `claude --resume` "reopens it under the same session ID and appends new messages to the existing conversation." That brings back one conversation, history and all. It doesn't carry an answer into a new one.
+
+For why each session starts blank, see [your agent is a new hire every session](/articles/agent-is-a-new-hire-every-session).
+
+## What's the difference between Claude Code memory and CLAUDE.md?
+
+You write CLAUDE.md. Claude writes auto memory. The memory docs compare them directly: CLAUDE.md holds "Instructions and rules" and loads in "Every session." Auto memory holds "Learnings and patterns."
+
+A few details matter:
+
+- **Where it lives.** "Each project gets its own memory directory at `~/.claude/projects/<project>/memory/`."
+- **How much loads.** "The first 200 lines or 25KB of `MEMORY.md`, whichever comes first, load at session start." Other topic files load only when Claude reads them.
+- **Who shares it.** It's per repository, so "all worktrees and subdirectories within the same repo share one auto memory directory."
+- **How to see it.** `/memory` lists your memory files, toggles auto memory and opens what Claude saved.
+
+Use CLAUDE.md for what must always be true. Auto memory is good for small corrections, but Claude picks what goes in it. For what belongs in the file you write, see [how to give Claude Code more context](/articles/give-claude-code-more-context).
+
+## How do you share context between Claude sessions?
+
+Write the answer where the next session will read it. Rules and project facts go in CLAUDE.md, AGENTS.md or `PROJECT.md`. Decisions about one task go in a saved brief, like `.pepper-me/brief.md`. Both are plain files, so they survive any restart and work in any agent that reads them.
+
+Pepper Me: skills that give your agent the context it needs. `pepper-me-init` writes `PROJECT.md`, and the [pepper-me skill](/skills/pepper-me) saves an approved brief that a later session can pick up. For how to restart without losing that brief, see [when to use /compact, and when to restart](/articles/restart-or-compact-a-session).
+
+## Can Claude Code read my other sessions?
+
+With Pepper Me, if you turn it on. Other-session lookup reads Claude Code transcripts, so it works only in Claude Code. When it's on, answers you gave in other sessions show up as one-tap recommendations, labeled with their source. You still confirm each one.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me sessions. Write the launch email for the Pro plan.' },
+    {
+      from: 'agent',
+      lines: ['Who is this email for?'],
+      chips: [{ label: 'Existing free users (from an earlier session) (Recommended)' }, { label: 'New signups' }],
+    },
+  ]}
+/>
+
+That exchange is constructed to show the README's "answers travel" behavior, not recorded. `sessions` turns the lookup on for one run.
+
+## What does other-session lookup read, and what stays private?
+
+Only your own messages, from recent sessions, on your machine. Per the README's privacy section:
+
+- **Off by default.** The `deep` research level turns it on for that run, unless you opted out with `other_sessions.enabled: false` or `no-sessions`.
+- **Recent only.** It reads transcripts in `~/.claude/projects/` changed within `lookback_hours`, which defaults to 24.
+- **Your messages only.** It reads what you typed, "never Claude's replies."
+- **Local.** "Everything stays on your machine."
+- **Skip lists.** `skip_projects` keeps client or private work out. Entries match anywhere in the project folder name, case-sensitive, and a folder on both lists is skipped.
+
+The config block from the README:
+
+```json
+"other_sessions": {
+  "enabled": false,
+  "lookback_hours": 24,
+  "max_sessions": 10,
+  "only_projects": [],
+  "skip_projects": [],
+  "include_past_chats": true
+}
+```
+
+On other agents, the README says to set `other_sessions.enabled` to `false`. More on context files is in the [topic hub](/topics/context-files).
+
+To make your answers travel, [install Pepper Me](/#install).
+
+## FAQ
+
+### Does other-session lookup read Claude's replies?
+
+No. It reads your messages only, so every answer it offers is one you gave yourself.
+
+### Does anything leave my machine?
+
+No. Per the README, everything stays on your machine. The lookup reads local transcript files under `~/.claude/projects/`.
+
+### How do I keep client work out?
+
+Add part of the client's project folder name to `skip_projects`. It matches anywhere in the folder name, case-sensitive, and skip wins over `only_projects`.

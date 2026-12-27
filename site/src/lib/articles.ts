@@ -1334,6 +1334,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/rebrief-when-work-drifts.mdx'),
   },
+  {
+    slug: 'reuse-context-across-sessions',
+    title: "Claude Code memory across sessions: where answers live",
+    description:
+      "Claude Code memory across sessions: CLAUDE.md, auto memory, resume, saved briefs and other-session lookup compared, with what each carries and what's private.",
+    topic: 'context-files',
+    kind: 'guide',
+    query: "claude code memory across sessions",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Does other-session lookup read Claude's replies?",
+        a: "No. It reads your messages only, so every answer it offers is one you gave yourself.",
+      },
+      {
+        q: "Does anything leave my machine?",
+        a: "No. Per the README, everything stays on your machine. The lookup reads local transcript files under `~/.claude/projects/`.",
+      },
+      {
+        q: "How do I keep client work out?",
+        a: "Add part of the client's project folder name to `skip_projects`. It matches anywhere in the folder name, case-sensitive, and skip wins over `only_projects`.",
+      },
+    ],
+    body: () => import('@/content/articles/reuse-context-across-sessions.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
