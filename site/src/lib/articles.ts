@@ -1282,6 +1282,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/get-ai-agent-to-push-back.mdx'),
   },
+  {
+    slug: 'request-contradicts-readme',
+    title: "AI agent got conflicting instructions? Make it ask",
+    description:
+      "When an AI agent gets conflicting instructions, it often picks one silently. How to make it quote both sides and ask, with hard and soft conflicts explained.",
+    topic: 'why-agents-go-wrong',
+    kind: 'guide',
+    query: "ai agent conflicting instructions",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "What should an AI agent do when my request conflicts with the README?",
+        a: "Stop and ask. Quote both sides, say where each came from, and let you pick: the new answer, the README, both with an explanation, or \"the README is out of date.\"",
+      },
+      {
+        q: "What's a hard conflict vs a soft conflict?",
+        a: "A hard conflict is two things that can't both be true, or a difference that changes the work. It gets asked right away. A soft conflict is tension that doesn't change the work. It gets logged in the brief.",
+      },
+      {
+        q: "How do I make the agent ask about every mismatch?",
+        a: "In Pepper Me, set `conflict_check.ask_on` to `\"all\"`. Soft conflicts then get a card too, instead of only a line in the brief.",
+      },
+    ],
+    body: () => import('@/content/articles/request-contradicts-readme.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
