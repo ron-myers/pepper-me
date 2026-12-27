@@ -972,6 +972,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/claude-md-template.mdx'),
   },
+  {
+    slug: 'prompt-make-ai-ask-clarifying-questions',
+    title: "Prompt to make ChatGPT ask questions first: 3 versions",
+    description:
+      "Copy a prompt that makes ChatGPT ask clarifying questions first, with lettered options. Plus a trigger-word custom instruction and a project version.",
+    topic: 'prompting',
+    kind: 'template',
+    query: "prompt to make chatgpt ask questions",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Does the prompt work in Claude and Gemini?",
+        a: "Yes. It's plain text with no ChatGPT-only features. In Claude, the account-wide spot for it is Settings, then Your Claude, then Instructions, which Anthropic says apply to all your conversations.",
+      },
+      {
+        q: "Why use lettered options instead of open questions?",
+        a: "They're faster to answer. With a best guess as option a, most replies are a few characters like \"1a 2c\". You can still write a full answer when none of the options fit.",
+      },
+      {
+        q: "Should ChatGPT ask questions one at a time?",
+        a: "Usually not. One per message is slow when the questions don't depend on each other. Up to 3 per message, with later rounds built on your answers, keeps it quick without turning into a form.",
+      },
+    ],
+    body: () => import('@/content/articles/prompt-make-ai-ask-clarifying-questions.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

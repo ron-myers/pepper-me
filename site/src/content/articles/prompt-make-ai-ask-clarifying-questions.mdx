@@ -1,0 +1,92 @@
+The prompt to make ChatGPT ask questions first is one paragraph. Ask for up to 3 numbered questions about what would change the answer, give each lettered options with a best guess first, and let it answer straight away when nothing's unclear. Paste it into one chat, or save a trigger-word version in custom instructions.
+
+ChatGPT settings paths and limits are from OpenAI's help pages on [custom instructions](https://help.openai.com/en/articles/8096356-custom-instructions-for-chatgpt) and [projects](https://help.openai.com/en/articles/10169521-projects-in-chatgpt), checked December 2026. Nothing in the prompts is ChatGPT-specific, so you can use them in Claude, Gemini and other chat apps too.
+
+## What prompt makes ChatGPT ask questions before it answers?
+
+Paste this at the end of your request:
+
+```text
+Before you answer, ask me up to 3 clarifying questions about anything
+that would change your answer, such as the goal, who it's for and what
+done looks like. Number the questions and give each one 2 to 4 lettered
+options, with your best guess as option a. I'll reply like "1a 2c".
+If my request is already clear, list your assumptions and answer.
+```
+
+What each part does:
+
+1. **"Up to 3"** keeps it short. With no cap, you can get a long list where a few questions would do.
+2. **"Anything that would change your answer"** points the questions at the gaps that matter, so it skips details it can pick sensibly.
+3. **Lettered options with a best guess first** make most answers one tap. You type "1a 2c" instead of a paragraph.
+4. **The last line** gives it a way out. A clear request gets an answer, with the assumptions stated so you can catch a bad one.
+
+## How do you make ChatGPT ask questions every time?
+
+Save it in custom instructions, with a trigger word so it doesn't fire on quick questions. In ChatGPT, open Settings, then **Personalization**, then **Custom instructions**, and add:
+
+```text
+When I start a message with "ask first", don't answer yet. Instead:
+1. Tell me in 3 lines what you think I want: the goal, who it's for and
+   what done looks like.
+2. Ask up to 3 numbered questions, each with lettered options and your
+   best guess as option a. I'll reply like "1a 2c".
+3. When I've answered, sum up the plan in a few lines and wait for my OK.
+Without "ask first", answer normally.
+```
+
+It's well under the 1,500 characters OpenAI allows on Free and Go plans. Paid plans get 5,000.
+
+The trigger word puts you in charge of when it asks. A standing "always ask clarifying questions" line leaves ChatGPT to decide what counts as unclear, and it may interview you about a quick question. It's still an instruction the model can miss, so check the first reply.
+
+## How do you set it up for one project?
+
+Put a version in the project's own instructions. OpenAI says project instructions apply only within that project and override your global custom instructions, so a project version replaces the trigger-word one there. Open the project, then the **•••** menu, then **Project settings**, then **Instructions**:
+
+```text
+Before starting any new piece of work in this project, tell me in 3
+lines what you think I want, then ask up to 3 numbered questions with
+lettered options and your best guess as option a. Wait for my OK on a
+short plan before you start. For quick questions, just answer.
+```
+
+## Where does a clarifying-questions prompt fall short?
+
+It does one thing well and nothing after. It doesn't save the answers anywhere, so the next chat starts from zero. It doesn't spot when you contradict an earlier answer unless you add that rule. And each person on a team ends up with their own wording.
+
+A skill holds the whole interview in a file that loads the same way each time. Pepper Me: skills that give your agent the context it needs. In a chat app, type `pepper chat` with your task. Per its `SKILL.md`, it reads back what it thinks you want, asks up to 3 questions per message with numbered questions and lettered options, then waits for you to approve a brief:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper chat. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+This is adapted from the pricing-page example in Pepper Me's README. In ChatGPT the options can arrive as a lettered list you answer in text.
+
+For when a prompt, custom instructions or a skill fits best, see [prompt vs skill for clarifying questions](/articles/clarifying-questions-prompt-vs-skill). For a longer prompt that ends in a written brief, see [the interview me first prompt](/articles/interview-me-first-prompt). To add the skill, see [how to add skills to ChatGPT](/articles/add-skills-to-chatgpt), the [install section](/#install), or the [pepper-me-chat page](/skills/pepper-me-chat). More is in the [prompting hub](/topics/prompting).
+
+## FAQ
+
+### Does the prompt work in Claude and Gemini?
+
+Yes. It's plain text with no ChatGPT-only features. In Claude, the account-wide spot for it is Settings, then Your Claude, then Instructions, which Anthropic says apply to all your conversations.
+
+### Why use lettered options instead of open questions?
+
+They're faster to answer. With a best guess as option a, most replies are a few characters like "1a 2c". You can still write a full answer when none of the options fit.
+
+### Should ChatGPT ask questions one at a time?
+
+Usually not. One per message is slow when the questions don't depend on each other. Up to 3 per message, with later rounds built on your answers, keeps it quick without turning into a form.
