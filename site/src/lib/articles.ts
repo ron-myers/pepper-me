@@ -397,7 +397,7 @@ const ARTICLES: Article[] = [
       },
       {
         q: "What is reverse prompting?",
-        a: "It's asking the AI to question you before it does the task, instead of writing a complete prompt yourself. The \"interview me first\" prompt is the common form of it.",
+        a: "It's asking the AI to question you before it does the task, instead of writing a complete prompt yourself. The \"interview me first\" prompt is one form of it.",
       },
     ],
     body: () => import('@/content/articles/interview-me-first-prompt.mdx'),
