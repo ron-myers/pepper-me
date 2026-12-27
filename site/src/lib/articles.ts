@@ -1074,6 +1074,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/context-rot.mdx'),
   },
+  {
+    slug: 'restart-or-compact-a-session',
+    title: "When to use /compact in Claude Code, and when to restart",
+    description:
+      "When to use /compact in Claude Code, when to /clear and start fresh, what survives compaction, and how to restart a session without losing your decisions.",
+    topic: 'context-engineering',
+    kind: 'guide',
+    query: "when to use /compact in claude code",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Does Claude Code compact on its own?",
+        a: "Yes. It compacts automatically as the conversation nears the auto-compact window. The point depends on your model and configuration, and `/autocompact` with a token count changes it.",
+      },
+      {
+        q: "Can I tell /compact what to keep?",
+        a: "Yes. Pass a focus, like `/compact keep the API changes and the test commands`, or add a \"Compact Instructions\" section to CLAUDE.md so every compaction follows it.",
+      },
+      {
+        q: "Is restarting slower than compacting?",
+        a: "Not in cost. Per Anthropic's costs page, `/clear` costs nothing, while `/compact` on a long session is itself a large request. A restart does mean the agent rereads files it needs, so carry a brief to keep that short.",
+      },
+    ],
+    body: () => import('@/content/articles/restart-or-compact-a-session.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
