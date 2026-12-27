@@ -1022,6 +1022,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/fix-a-vague-prompt.mdx'),
   },
+  {
+    slug: 'what-belongs-in-the-context-window',
+    title: "What to put in the context window, and what to leave out",
+    description:
+      "What to put in the context window: a short project file every session, a brief per task, and the rest for the agent to look up. Why it matters, and a checklist.",
+    topic: 'context-engineering',
+    kind: 'guide',
+    query: "what to put in the context window",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "Does a 1M-token context window make this unnecessary?",
+        a: "No. Anthropic says you'll rarely run out of context now, but extra context still adds noise and cost. The goal shifts from fitting everything to loading only what earns its place on every request.",
+      },
+      {
+        q: "Should I paste whole files into the chat?",
+        a: "Usually not. The agent can read files itself, so name the file and let it look. Paste or `@`-reference a file when the task depends on it right now.",
+      },
+      {
+        q: "How do I tell when my context file is too long?",
+        a: "Check it against the targets: under 200 lines for CLAUDE.md per Anthropic, under about 150 for `PROJECT.md`. Then cut any line the agent could learn by reading the code. In Claude Code, `/context` shows what's using space.",
+      },
+    ],
+    body: () => import('@/content/articles/what-belongs-in-the-context-window.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

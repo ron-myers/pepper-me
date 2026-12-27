@@ -1,0 +1,101 @@
+What to put in the context window comes down to three tiers. Load a short project file every session, with purpose, commands, conventions and open questions. Load a brief per task, with the goal and what done looks like. Leave code, history, logs and long docs for the agent to look up when the task needs them.
+
+| Tier | What goes in | Examples |
+|---|---|---|
+| Every session | What the agent can't learn from the code and needs on every task | Commands, never-do rules, open questions |
+| Per task | What this one task is for | Goal, audience, done looks like, constraints |
+| Look it up | Everything the agent can read itself when it needs it | Source files, long docs, logs, git history |
+
+The tiers are our advice. The Claude Code behavior below is from Anthropic's [best practices](https://code.claude.com/docs/en/best-practices), [features overview](https://code.claude.com/docs/en/features-overview) and [costs](https://code.claude.com/docs/en/costs) docs, checked December 2026.
+
+## Why curate the context window if it's so big?
+
+Running out of room is rare now. Anthropic's best-practices page says that with "a 1M-token window on most current models and auto-compaction before it fills, you'll rarely run out of context."
+
+The reasons to curate are noise and cost. The features overview warns that too much context "can also add noise that makes Claude less effective." The best-practices page says every line of CLAUDE.md "takes a little of Claude's attention on *every* task, whether it's relevant or not." And the costs page says token costs scale with context size.
+
+So for each thing you load, ask whether it earns its place on every request.
+
+## What should you put in the context window every session?
+
+Only what it can't find by reading the repo. Anthropic's tip says to "only write down what Claude can't find by reading the repo, or what it would otherwise spend time rediscovering every session."
+
+In practice that's a short project file:
+
+- **Purpose and users.** What the project is for, in a few lines.
+- **Exact commands.** Install, test, build, with folders and requirements.
+- **Conventions and never-do rules.** The few you'd correct in review.
+- **Open questions.** What's undecided, so the agent asks instead of guessing.
+
+Keep it short. `pepper-me-init` keeps `PROJECT.md` under about 150 lines and links to docs instead of copying them. Anthropic's [memory docs](https://code.claude.com/docs/en/memory) set the CLAUDE.md target at under 200. For the sections, see the [CLAUDE.md template](/articles/claude-md-template).
+
+## What belongs in a per-task brief?
+
+What this task is for, which the project file can't know. The goal, who it's for, what done looks like, and the constraints and assumptions that apply to this task only.
+
+Load it at the start of the task and drop it when the task ends. A brief saved to a file, such as `.pepper-me/brief.md`, outlasts the chat, so a later session can pick it up. For four sizes to copy, see the [task brief templates](/articles/task-brief-templates).
+
+## What should the agent look up instead of loading?
+
+Everything it can read itself. The best-practices page says "Claude starts every task by reading your code, and current models are *very* good at this." Pasting files in up front spends context on code the agent might not need.
+
+A few habits keep the lookups lean:
+
+- **Point, don't paste.** Name the file or folder. In Claude Code, `@` plus a path includes a file's contents when you do want it loaded.
+- **Send noisy work to a subagent.** Anthropic suggests a subagent for long output, like a full test run or a wide search. Only its summary comes back.
+- **Move occasional instructions into skills.** The costs page says skills load on demand, which keeps your base context smaller.
+- **Clear between unrelated tasks.** `/clear` starts fresh. `/compact` with a focus keeps what you name.
+
+Run `/context` in Claude Code to see what's using space.
+
+## How does Pepper Me decide what to read?
+
+It reads a short, fixed list before it asks you anything. Pepper Me: skills that give your agent the context it needs. Per its `SKILL.md`, `pepper me` reads `PROJECT.md` first, then at most the files in `conflict_check.repo_files`, plus the README and manifest files. The default list in `config.example.json` is `README.md`, `CLAUDE.md`, `AGENTS.md`, `docs/` and `.pepper-me/brief.md`.
+
+That's enough to catch a conflict between what you say and what the repo says:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: ['Conflict. Earlier you said "no discount messaging".', 'README.md says "20% off annual".'],
+      chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
+    },
+  ]}
+/>
+
+That's from the example in Pepper Me's README, trimmed to the conflict. The "no discount messaging" line came from an earlier answer. The agent didn't load the whole repo to find it. It read the files most likely to hold decisions, and left the code for later.
+
+For the order an agent should read its context in, see [what is context engineering](/articles/what-is-context-engineering). For the Claude Code specifics, see [how to give Claude Code more context](/articles/give-claude-code-more-context).
+
+## Is there a context window checklist?
+
+Copy this and check your setup against it:
+
+```text
+[ ] The project file holds only what the agent can't read in the code
+[ ] The project file is under about 150 to 200 lines
+[ ] Long docs are linked, not pasted or imported
+[ ] Each task starts with a brief: goal, audience, done, constraints
+[ ] Files are named, not pasted, unless the agent needs them now
+[ ] Noisy output goes to a subagent or gets filtered first
+[ ] Occasional instructions live in skills, not the project file
+[ ] Unrelated tasks start with /clear
+```
+
+Install Pepper Me from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me), or browse the [context engineering hub](/topics/context-engineering).
+
+## FAQ
+
+### Does a 1M-token context window make this unnecessary?
+
+No. Anthropic says you'll rarely run out of context now, but extra context still adds noise and cost. The goal shifts from fitting everything to loading only what earns its place on every request.
+
+### Should I paste whole files into the chat?
+
+Usually not. The agent can read files itself, so name the file and let it look. Paste or `@`-reference a file when the task depends on it right now.
+
+### How do I tell when my context file is too long?
+
+Check it against the targets: under 200 lines for CLAUDE.md per Anthropic, under about 150 for `PROJECT.md`. Then cut any line the agent could learn by reading the code. In Claude Code, `/context` shows what's using space.
