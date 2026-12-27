@@ -1,0 +1,125 @@
+Codex app skills come from the same folders the Codex CLI reads: `~/.agents/skills/` for every project and `.agents/skills/` inside a repo. The Codex app now lives in the ChatGPT desktop app. Add a skill folder with `npx skills add` or a copy, choose **Codex** in the sidebar, open your project, then type the skill's trigger.
+
+Every step below is from OpenAI's [ChatGPT desktop app](https://learn.chatgpt.com/docs/app), [Build skills](https://learn.chatgpt.com/docs/build-skills) and [Build plugins](https://developers.openai.com/plugins/build/plugins) docs, checked December 2026. Pepper Me is the example throughout.
+
+## Where did the Codex desktop app go?
+
+The Codex desktop app is now part of the ChatGPT desktop app. OpenAI's old Codex app docs page redirects to the ChatGPT desktop app page, which says to choose **Codex** in the sidebar for coding tasks.
+
+The app is for macOS, Windows and Linux. Sign in with your ChatGPT account. From there you can start a chat, create a project or open a folder.
+
+## Where does the Codex app look for skills?
+
+OpenAI's docs list one set of skill locations for Codex, and they say standalone skills are available in the ChatGPT desktop app, the Codex CLI and the IDE extension.
+
+| Scope | Path | Loads in |
+|---|---|---|
+| User | `~/.agents/skills/<skill-name>/SKILL.md` | Every project on this machine |
+| Repo | `.agents/skills/<skill-name>/SKILL.md` | This repo. Codex checks every folder from the working directory up to the repo root |
+| Admin | `/etc/codex/skills/` | Skills an admin sets up for the machine |
+| System | Bundled with Codex | Every session. Includes `skill-creator` and `skill-installer` |
+
+Each skill is a folder with a `SKILL.md` that has a `name` and a `description`. The full table, with troubleshooting, is in [how to install skills in Codex CLI](/articles/install-skills-codex-cli).
+
+## How do you add a skill to the Codex app?
+
+Put the skill's folder in one of the paths above, then open Codex in the app. Chat skills in ChatGPT are uploaded. Codex reads skill folders from disk instead.
+
+1. Install the skill from a terminal. Run the skills CLI from your project folder:
+
+   ```sh
+   npx skills add ron-myers/pepper-me
+   ```
+
+   Or copy the folder yourself, into `~/.agents/skills/` for every project or `.agents/skills/` in one repo:
+
+   ```sh
+   git clone https://github.com/ron-myers/pepper-me.git
+   mkdir -p ~/.agents/skills
+   cp -r pepper-me/skills/pepper-me ~/.agents/skills/
+   ```
+
+2. Open the ChatGPT desktop app and choose **Codex** in the sidebar.
+3. Open the project folder you want to work in.
+4. Type the skill's trigger. For Pepper Me, type `pepper me` with a task.
+
+OpenAI's docs say Codex detects newly installed skills automatically. If one doesn't appear, restart the app.
+
+The skills CLI needs Node.js 22.20 or later and installs to the current project unless you pass `-g`. For Codex, it uses `.agents/skills/` in the project and `~/.agents/skills/` with `-g`, per its [agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+
+## How to check it worked
+
+Open **Skills** in the app's sidebar. OpenAI's docs say it shows the skills created across your projects, so yours should be there.
+
+Then use it. OpenAI's docs say Codex supports `$` mentions for skills, while ChatGPT chat uses `@`. You can also describe a task that matches the skill and let Codex pick it. For Pepper Me:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+      note: 'In Codex the options can arrive as a lettered list you answer in text.',
+    },
+  ]}
+/>
+
+If the agent reads your request back like this before it asks anything, the skill is running. This exchange is the opening of the transcript in Pepper Me's README.
+
+## How do plugins work in the Codex app?
+
+Plugins bundle skills and connectors, and the ChatGPT desktop app installs them from its **Plugins** directory. OpenAI's plugin docs say each marketplace shows up there as a source you can pick.
+
+To add a marketplace, run this from a terminal, then restart the ChatGPT desktop app:
+
+```sh
+codex plugin marketplace add owner/repo
+```
+
+The docs don't describe adding a marketplace from inside the app. Workspace admins can restrict plugins.
+
+Pepper Me's README installs it in Codex with `npx skills add` or a folder copy, so that's what this guide uses. The repo also ships a Codex plugin manifest, `.codex-plugin/plugin.json`.
+
+## Is the Codex app different from the Codex CLI for skills?
+
+For skill folders, OpenAI's docs describe one set of paths for the app, the CLI and the IDE extension. The differences are in how you find and call a skill.
+
+| Task | Codex app | Codex CLI |
+|---|---|---|
+| See your skills | **Skills** in the sidebar | `/skills` |
+| Call a skill | `$` mention, or describe the task | `/skills`, `$` mention, or describe the task |
+| Open a project | **Codex** in the sidebar, then open a folder | Start Codex in the folder |
+
+OpenAI's Codex skills docs don't tie skill folders to a plan. If you want a skill to travel with the repo, commit it to `.agents/skills/`.
+
+## What works differently for Pepper Me in Codex?
+
+Pepper Me's skills are written for Claude Code. In Codex, the `pepper-me` skill also reads its `references/codex-tools.md` note.
+
+- Questions come as numbered items with lettered options, unless the session has a structured question tool.
+- `pepper me init` links `PROJECT.md` from `AGENTS.md`.
+- Other-session lookup reads Claude Code transcripts, so it doesn't work in Codex. Set `other_sessions.enabled` to `false`.
+- The prompt check comes only with the Claude Code plugin, so the Codex app doesn't have it.
+
+Pepper Me: skills that give your agent the context it needs. `pepper me` runs a kickoff for one task and ends with a brief you approve. See the [pepper-me skill page](/skills/pepper-me). For chat skills in the same app, see [how to add skills to ChatGPT](/articles/add-skills-to-chatgpt). Every desktop app is in the [desktop install guide](/install/desktop#chatgpt-desktop-app), every other agent's command is in the [install section](/#install), and more guides are in the [install hub](/topics/install).
+
+## FAQ
+
+### Does the Codex app share skills with the Codex CLI?
+
+OpenAI's docs list one set of skill folders for Codex, including `~/.agents/skills/`, and say standalone skills are available in the ChatGPT desktop app, the Codex CLI and the IDE extension. They don't list separate folders for the app.
+
+### Where is the Codex desktop app now?
+
+It's part of the ChatGPT desktop app. OpenAI's old Codex app docs page redirects to the ChatGPT desktop app page, which says to choose **Codex** in the sidebar for coding tasks.
+
+### How do I use a skill in the Codex app?
+
+Type the words that start it, such as `pepper me`, or mention it with `$`. OpenAI's docs say Codex supports `$` mentions for skills and ChatGPT chat uses `@`. Open **Skills** in the sidebar to see what's installed.
