@@ -552,6 +552,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-skills-codex-cli.mdx'),
   },
+  {
+    slug: 'skills-codex-desktop-app',
+    title: "Codex app skills: how to add and use them",
+    description:
+      "Codex app skills load from ~/.agents/skills/ or a repo's .agents/skills/. Add one, open Codex in the ChatGPT desktop app, and check the Skills sidebar.",
+    topic: 'install',
+    kind: 'install',
+    query: 'codex app skills',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Does the Codex app share skills with the Codex CLI?",
+        a: "OpenAI's docs list one set of skill folders for Codex, including `~/.agents/skills/`, and say standalone skills are available in the ChatGPT desktop app, the Codex CLI and the IDE extension. They don't list separate folders for the app.",
+      },
+      {
+        q: "Where is the Codex desktop app now?",
+        a: "It's part of the ChatGPT desktop app. OpenAI's old Codex app docs page redirects to the ChatGPT desktop app page, which says to choose **Codex** in the sidebar for coding tasks.",
+      },
+      {
+        q: "How do I use a skill in the Codex app?",
+        a: "Type the words that start it, such as `pepper me`, or mention it with `$`. OpenAI's docs say Codex supports `$` mentions for skills and ChatGPT chat uses `@`. Open **Skills** in the sidebar to see what's installed.",
+      },
+    ],
+    body: () => import('@/content/articles/skills-codex-desktop-app.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
