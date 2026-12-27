@@ -2441,6 +2441,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-a-slash-command.mdx'),
   },
+  {
+    slug: 'what-is-mcp',
+    title: "What is MCP? The Model Context Protocol explained",
+    description:
+      "MCP is an open standard that connects AI apps like Claude Code to outside tools and data. Here is what an MCP server does and how it differs from a skill.",
+    topic: 'agent-skills',
+    kind: 'glossary',
+    query: "what is mcp",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "What does MCP stand for?",
+        a: "Model Context Protocol. It's an open-source standard for connecting AI applications to outside tools and data.",
+      },
+      {
+        q: "Does Claude support MCP?",
+        a: "Yes. Claude Code connects to MCP servers you add with the claude mcp add command, and then it can use the tools those servers expose.",
+      },
+      {
+        q: "Do I need MCP to use agent skills?",
+        a: "No. A skill is a folder with a SKILL.md file that the agent reads. It works on its own, and it can also tell the agent how to use an MCP server you've connected.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-mcp.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
