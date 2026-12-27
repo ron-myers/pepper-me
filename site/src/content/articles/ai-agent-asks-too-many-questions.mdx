@@ -1,0 +1,97 @@
+To stop Claude asking so many questions, first check which kind it asks. Permission prompts, like "can I run this?", come from a setting you can change. Clarifying questions come from how deep the interview goes and how hard it presses on each answer. Those are two dials, and you turn them separately.
+
+| What you see | What it is | Where to fix it |
+|---|---|---|
+| "Allow this command?" | A permission prompt | Permission mode or allow rules |
+| "Which layout should I use?" | A clarifying question | Your request, CLAUDE.md, or the interview settings |
+| The same question again after you answered | Pressure on a vague answer | Lower the pressure |
+| Round after round of new questions | Depth | Lower the depth |
+
+The dials are our framing. Claude Code behavior below is from Anthropic's docs, checked December 2026.
+
+## Is Claude asking questions, or asking permission?
+
+Look at what it wants from you. A permission prompt asks to run a tool, like a shell command or a file edit. A clarifying question asks what you want. The fixes don't overlap.
+
+For permission prompts, Anthropic's [permission modes](https://code.claude.com/docs/en/permission-modes) page lists the modes, and `Shift+Tab` cycles them during a session. In `acceptEdits`, file edits and common filesystem commands run without asking. Auto mode "lets Claude execute without routine permission prompts," with background safety checks.
+
+For a narrower fix, add allow rules. The [permissions](https://code.claude.com/docs/en/permissions) page says allow rules "let Claude Code use the specified tool without manual approval," and you can manage them with `/permissions`. Pre-approve the commands you run every day, like your test command, and keep the prompt for the rest.
+
+## How do you stop Claude asking so many clarifying questions?
+
+Tell the agent when a question is worth asking. A blanket "don't ask questions" tends to backfire, because the agent then guesses on the things that matter too. A rule that names the threshold works better:
+
+```text
+Ask only when a wrong guess would be costly and you can't find the answer in the repo.
+Ask at most one question at a time. For everything else, state your assumption and proceed.
+```
+
+Put it in the request for one task, or in CLAUDE.md or AGENTS.md as a standing rule. For how to score which unknowns deserve a question, see [questions or assumptions](/articles/questions-or-assumptions).
+
+## What are depth and pressure?
+
+They're two different reasons an agent keeps asking. Depth is how many rounds and topics it covers. Pressure is how hard it pushes on each answer before it accepts it. An agent can be shallow and pushy, or deep and easygoing.
+
+Pepper Me names them. Pepper Me: skills that give your agent the context it needs. Per its README, **heat** "is how long the interview runs: rounds and layers," and **rigor** "is how hard it presses on each answer." Changing one leaves the other alone:
+
+- **Heat:** In `pepper me`, `mild` runs one round, `medium` up to three, and `hot` up to eight.
+- **Rigor:** `gentle` takes each answer as given and logs gaps as assumptions. `firm` rephrases a vague answer once. `relentless` re-asks a vague answer up to 3 times.
+
+If the interview runs long, lower heat. If it keeps re-asking, lower rigor.
+
+## How do you make Pepper Me ask less?
+
+Pick the dial, then the scope. For one run, type it after the trigger. To keep it, put it in a config file.
+
+| You want | For one run | To keep it |
+|---|---|---|
+| The shortest interview | `pepper me quick` | `"preset": "quick"` |
+| Fewer rounds | `pepper me mild` | `"default_heat": "mild"` |
+| No re-asking | `pepper me gentle` | `"default_rigor": "gentle"` |
+| Fewer questions per round | | `"questions_per_round": 2` |
+| A hard cap | | `"max_questions": 5` |
+| No closing card | | `"ask_what_i_missed": "off"` |
+
+The keys and values are from the README and `references/shared.md`. The `quick` preset sets mild heat and gentle rigor, turns off the reflection and skips the closing card. Config goes in `.pepper-me/config.json` for one project or `~/.pepper-me/config.json` for all of them. Saying "go," "enough" or "write it" ends the interview at any setting.
+
+You can also just say it. `pepper me feedback` routes "Stop asking so many questions" to a settings change. Per its `SKILL.md`, it sets `questions_per_round` to 2, or drops heat to `mild` if it's already 2 or less, and shows you the change first:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me feedback. Stop asking so many questions.' },
+    {
+      from: 'agent',
+      lines: ['Set questions_per_round to 2 in ~/.pepper-me/config.json.', 'Apply this change?'],
+      chips: [
+        { label: 'Apply it (Recommended)' },
+        { label: 'Use another route' },
+        { label: 'Edit the draft' },
+        { label: 'Cancel' },
+      ],
+    },
+  ]}
+/>
+
+The question and the last three options are from the skill's `SKILL.md`. The first option's label and the agent's first line are constructed. In other agents the options can arrive as a lettered list you answer in text. See the [pepper-me skill](/skills/pepper-me) for every setting.
+
+## When are fewer questions the wrong fix?
+
+When the questions were catching real gaps. If the agent asks less and guesses more, you trade a minute of answering for a rework. Lower depth for small, familiar tasks. Keep it for work where a wrong premise is expensive.
+
+One question is worth keeping even on the quickest run. For why, see [what didn't I ask?](/articles/what-didnt-i-ask). More on briefing is in the [topic hub](/topics/briefing-agents).
+
+To tune the interview to how you work, [install Pepper Me](/#install).
+
+## FAQ
+
+### How do I make Claude just do it without asking?
+
+Say what it may decide on its own: "For anything you can find in the repo, decide and state your assumption." For tool prompts, switch the permission mode with `Shift+Tab` or add allow rules with `/permissions`.
+
+### Why does my AI agent keep asking the same question?
+
+Often because your answer read as vague. In Pepper Me, an answer that picks no option and gives no checkable fact counts as vague, and firm or relentless rigor asks again. Pick an option or give one concrete fact, or lower the rigor so it logs an assumption instead.
+
+### What is the quick preset in Pepper Me?
+
+A preset for the shortest interview. It sets mild heat, gentle rigor and light research, turns off the reflection and skips the closing card. Run it with `pepper me quick`.
