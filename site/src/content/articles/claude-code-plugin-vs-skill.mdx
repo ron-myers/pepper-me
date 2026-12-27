@@ -1,0 +1,88 @@
+A Claude Code plugin vs a skill is a package vs one of its parts. A skill is a folder with a `SKILL.md` that Claude loads when a task needs it. A plugin bundles skills with agents, hooks and MCP servers, and installs them as one unit. Install the skill alone for instructions, and the plugin when you want the extras.
+
+| Question | Skill | Plugin |
+|---|---|---|
+| What it is | A folder with a `SKILL.md` | "A directory of skills, agents, hooks, MCP servers, or other components" |
+| Where it lives | `~/.claude/skills/` or `.claude/skills/` | Installed from a marketplace, at user, project or local scope |
+| How you run it | `/skill-name`, or Claude picks it | `/plugin-name:skill-name`, or Claude picks it |
+| Updates | You replace the folder | From the marketplace, automatically if auto-update is on |
+| Works in other agents | Yes, the same folder | Claude Code's format, though some agents read it |
+
+Everything below is from Anthropic's [plugins overview](https://code.claude.com/docs/en/plugins), [plugins reference](https://code.claude.com/docs/en/plugins-reference), [discover plugins](https://code.claude.com/docs/en/discover-plugins) and [skills](https://code.claude.com/docs/en/skills) docs, all checked December 2026. Pepper Me is the example, since it ships both ways.
+
+## What is a Claude Code skill?
+
+A set of instructions Claude adds to its toolkit. The docs say "Create a `SKILL.md` file with instructions, and Claude adds it to its toolkit," and "Claude uses skills when relevant, or you can invoke one directly with `/skill-name`."
+
+Skills are cheap to keep around. "Unlike CLAUDE.md content, a skill's body loads only when it's used, so long reference material costs almost nothing until you need it." Personal skills in `~/.claude/skills/` reach "All your projects on this machine, but not Cowork or cloud sessions." Project skills in `.claude/skills/` reach "Sessions in this repository."
+
+## What is a Claude Code plugin?
+
+A bundle. The docs define it as "a directory of skills, agents, hooks, MCP servers, or other components that Claude Code installs and loads as one unit." A plugin can also carry LSP servers, output styles, commands and executables. Its manifest sits at `.claude-plugin/plugin.json`, and "`name` is the only required key."
+
+A plugin can also hold "A hooks module: hooks written as JavaScript functions, which can also draw panes and add commands." The docs add: "A plugin that has one is called a mod."
+
+Plugins come from marketplaces. A marketplace is "a repository or directory with a `.claude-plugin/marketplace.json` file that lists plugins and where to fetch each one." Claude Code adds Anthropic's official marketplace the first time you start an interactive terminal session, unless a managed policy blocks it.
+
+## Do you need a plugin to use a skill?
+
+No. The docs say "Skills, subagents, hooks, and MCP servers all work on their own, without a plugin." They suggest a plugin "when you want several skills, subagents, hooks, or MCP servers packaged as one unit," or to "share your own setup, install it in many projects, or publish versioned releases."
+
+So the question is what the author built. If a repo has only skills, copying the folders or running `npx skills add` gets you everything. If it also has hooks or a mod, only the plugin brings those along. See [what skills.sh does](/articles/skills-sh-explained) for the one-command route.
+
+## How do plugin skills differ from standalone skills?
+
+Three ways:
+
+- **The name.** Plugins namespace everything. The docs' example: "an agent `reviewer` in plugin `deploy-tools` appears as `deploy-tools:reviewer`." A plugin skill runs as `/plugin-name:skill-name`.
+- **The scope.** Plugins install at user scope by default, for every project. "Project scope" puts the plugin in `.claude/settings.json`, which you commit, "for everyone who works in this repository." Local scope is just you, in one repo.
+- **Updates.** "Plugins update automatically when the marketplace they came from has auto-update turned on." Most third-party marketplaces have it off by default. To update by hand, run `claude plugin update <plugin>@<marketplace>`, then `/reload-plugins` in an open session.
+
+One cost to know about. "An enabled plugin is part of every session, not only the sessions where you use it." For each skill and agent Claude can call on its own, "the name and description are in Claude's context on every turn." The full text still loads only when used.
+
+## Which should you install for Pepper Me?
+
+The plugin, if you use Claude Code. Pepper Me: skills that give your agent the context it needs. Its repo has the skills in `skills/`, a Claude Code plugin manifest, and a `hooks/` folder with the hooks module that runs the prompt check. The README says the prompt check works "only with the Claude Code plugin install (skills.sh installs the skills alone)."
+
+| Install | What you get |
+|---|---|
+| `/plugin marketplace add ron-myers/pepper-me`, then `/plugin install pepper-me@pepper-me` | The skills, plus the prompt check |
+| `npx skills add ron-myers/pepper-me` | The skills only, in Claude Code and other agents |
+| Copy `skills/pepper-me` into `~/.claude/skills/` | The skills only |
+
+The prompt check asks one question when you press Enter on a vague prompt, before it's sent. This is the README's example:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'make a dashboard' },
+    {
+      from: 'agent',
+      lines: ['Pepper Me: What should the dashboard show?'],
+      chips: [
+        { label: 'Sales and revenue numbers' },
+        { label: 'Website or app usage stats' },
+        { label: 'Tasks or project progress' },
+        { label: 'Send anyway' },
+        { label: 'Pepper me' },
+      ],
+    },
+  ]}
+/>
+
+That exchange is adapted from the README. In other agents the options can arrive as a lettered list you answer in text, though the prompt check itself runs only in Claude Code.
+
+With the plugin, Pepper Me's skill runs as `/pepper-me:pepper-me`, or you type `pepper me`. Steps and checks are in [how to install skills in Claude Code](/articles/install-skills-claude-code), and the prompt check has its own page, [how the prompt check works](/articles/prompt-check-claude-code). For how skills compare with commands, subagents and hooks, see [skills vs slash commands vs subagents vs hooks](/articles/skills-vs-slash-commands-vs-subagents-vs-hooks). More is in the [agent skills topic hub](/topics/agent-skills), and every install command is in the [install section](/#install).
+
+## FAQ
+
+### Can a Claude Code plugin contain skills?
+
+Yes. A plugin is a directory of skills, agents, hooks, MCP servers and other parts. Its skills sit in skills/ and run as /plugin-name:skill-name.
+
+### Should I install a skill or a plugin?
+
+Install the skill alone if all you need is its instructions, or if you want it in other agents too. Install the plugin when it adds hooks, agents or MCP servers you want, or for automatic updates from its marketplace.
+
+### Why does my plugin skill have a colon in its name?
+
+Claude Code namespaces every plugin component under the plugin's name, so a skill called pepper-me in the pepper-me plugin runs as /pepper-me:pepper-me.
