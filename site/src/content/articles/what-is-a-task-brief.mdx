@@ -1,0 +1,94 @@
+A task brief is a short agreement about one piece of work. It covers the goal, who it's for, what done looks like and the limits. You and the person or AI agent settle it before work starts. Pepper Me writes briefs in four sizes, from one sentence to a full plan, and waits for your approval.
+
+## What is a task brief, and what goes in it?
+
+It's the smallest document that lets someone start without guessing. The core is three lines: the goal, the audience and what done looks like. Larger tasks add constraints, assumptions, what's out of scope and open questions.
+
+Each line answers a question the agent would otherwise guess at. Done looks like matters most, because it's how both of you can tell the work is finished.
+
+## What are the four brief sizes?
+
+Pepper Me's `pepper-me` skill scales the brief to the task:
+
+| Size | What it holds |
+|---|---|
+| line | One sentence with the goal and what done looks like |
+| card | Goal, audience, done looks like, constraints and assumptions |
+| page | A card plus out of scope, conflicts and open questions |
+| full | A page plus risks, a decision log, stakeholders, milestones and follow-ups |
+
+The skill drops any section with nothing in it. With the size on auto, it picks from the session's depth. A quick session gets a line or card, and a deep one gets a page or full brief. For copyable versions of each size, see [task brief templates](/articles/task-brief-templates).
+
+## What does a task brief look like in Pepper Me?
+
+A Markdown file with versioned frontmatter, then the sections:
+
+```md
+---
+pepper_brief: v1
+version: 1
+created: 2026-12-27
+heat: mild
+size: card
+task: Fix the flaky checkout test
+status: draft
+---
+
+# Brief: Fix the flaky checkout test
+
+**Goal:** Find why the checkout test fails on CI only and fix it
+**Audience:** The team waiting on green builds
+**Done looks like:** The test passes on CI three runs in a row
+
+## Constraints
+- No changes to the payment client
+
+## Assumptions
+- CI uses the same Node version as local (low-risk)
+```
+
+That brief is a made-up example in the skill's format. `pepper_brief` is the format version and never changes. Each assumption is tagged as skipped, delegated or low-risk, so you can see what nobody asked about. `status` turns to `approved` when you sign off.
+
+## How is a task brief different from a creative brief or a prompt?
+
+A creative brief sets direction for a campaign or design project and often covers brand, tone and audience research. A task brief covers one unit of work. A prompt is whatever you type in the moment. A brief is that prompt after the gaps are filled and you've agreed to it.
+
+## How do you get a brief approved?
+
+Pepper Me shows the full brief in chat, then asks:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. The checkout test keeps failing on CI.' },
+    {
+      from: 'agent',
+      lines: [
+        'Brief ready.',
+        'Goal: fix the checkout test that fails on CI only',
+        'Done: passes on CI three runs in a row',
+        'Top constraint: no changes to the payment client',
+      ],
+      chips: [{ label: 'Approve and start', recommended: true }, { label: 'Edit something' }, { label: 'Pepper me more' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format, using the approval options the skill defines. In other agents the options can arrive as a lettered list you answer in text.
+
+If the work drifts later, the skill runs a short round on the drift and bumps the version. See [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent) for the full process.
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [briefing agents hub](/topics/briefing-agents).
+
+## FAQ
+
+### How long should a task brief be?
+
+As short as the task allows. A small fix needs one sentence with the goal and what done looks like. A risky change may need a page with conflicts and open questions.
+
+### Does the agent start before the brief is approved?
+
+In Pepper Me, it waits for your approval by default. An auto start setting skips the approval step, and the brief is still shown in chat.
+
+### Where is the brief saved?
+
+Pepper Me saves it to `.pepper-me/brief.md` by default and also shows it in chat. You can change the path or turn saving off in the config.
