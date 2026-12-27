@@ -895,6 +895,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-are-agent-skills.mdx'),
   },
+  {
+    slug: 'agents-md-template',
+    title: "AGENTS.md template: 11 sections, plus a real filled-in file",
+    description:
+      "A free AGENTS.md template to copy, with notes on every section and a filled-in example from a real project. Or have pepper me init write it from your repo.",
+    topic: 'context-files',
+    kind: 'template',
+    query: "agents.md template",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "Should the template live in AGENTS.md or in a separate file?",
+        a: "Either works. Put it straight in AGENTS.md for one file every agent reads. `pepper me init` keeps it in `PROJECT.md` and adds a short pointer to AGENTS.md or CLAUDE.md, so one source serves every agent.",
+      },
+      {
+        q: "How long should the filled-in file be?",
+        a: "Short enough to read in a minute. `pepper-me-init` aims for under about 150 lines, and links to longer docs instead of copying them in.",
+      },
+      {
+        q: "Does the same template work for CLAUDE.md?",
+        a: "Yes. CLAUDE.md holds the same kind of content for Claude Code. Use the same sections, or keep one file and point the other at it.",
+      },
+    ],
+    body: () => import('@/content/articles/agents-md-template.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
