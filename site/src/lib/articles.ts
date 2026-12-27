@@ -148,7 +148,7 @@ const ARTICLES: Article[] = [
   },
   {
     slug: 'cost-of-a-vague-request',
-    title: 'Your AI agent did the wrong thing: what a vague request costs',
+    title: 'AI agent did the wrong thing? What a vague request costs',
     description:
       'Your AI agent did the wrong thing because a vague request got a confident answer to the wrong question. What each round trip costs, and the four-line fix.',
     topic: 'why-agents-go-wrong',
