@@ -1,0 +1,102 @@
+A prompt to make AI ask clarifying questions works for one chat, as long as you remember to paste it. Saved custom instructions carry it into later chats, but the AI still decides when your request is unclear. A skill holds the whole interview, from the first read-back to the approved brief, and loads the same written steps each time.
+
+| Method | Where it lives | When it applies | Where it breaks |
+|---|---|---|---|
+| A pasted prompt | One message | That chat only | You have to remember it, and the wording drifts |
+| Custom instructions | Your account settings | Every chat that uses them | The AI judges when a request counts as unclear |
+| Project instructions | One project | Chats inside that project | Other chats don't get them |
+| A skill | A `SKILL.md` folder you install once | When you name it, or when the task matches | It takes a few minutes before work starts |
+
+ChatGPT details are from OpenAI's help pages on [custom instructions](https://help.openai.com/en/articles/8096356-custom-instructions-for-chatgpt), [projects](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) and [skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt). Claude details are from Anthropic's pages on [personalization](https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features) and [skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude). All were checked December 2026.
+
+## What prompt makes AI ask clarifying questions?
+
+Ask for a small number of questions, only about things that would change the answer, with the AI's best guess first. Tell it what to do when the request is already clear. Here's a version you can paste:
+
+```text
+Before you start, ask me up to 3 clarifying questions about anything that
+would change your answer, such as the goal, who it's for and what done
+looks like. Put your best guess first in each question. If my request is
+already clear, list what you're assuming and go ahead.
+```
+
+The cap keeps it from turning into a form. The best guess lets you answer with "yes" most of the time. For a longer version that runs a full interview, see [the interview me first prompt](/articles/interview-me-first-prompt).
+
+## Why does a pasted prompt stop working?
+
+The prompt works when it's there. The trouble is getting it there every time.
+
+You paste it on the tasks you expect to be hard and skip it on the ones that turn out to be hard. Each time you retype it, the wording shifts a little, and so does what you get back. If a teammate wants the same habit, they need their own copy.
+
+## Do custom instructions fix it?
+
+They fix the remembering. Custom instructions are saved once and apply to your chats from then on, so you stop pasting.
+
+Where they live:
+
+- **ChatGPT.** Settings, then **Personalization**, then **Custom instructions**. OpenAI says Free and Go users can save up to 1,500 characters, and paid plans up to 5,000.
+- **ChatGPT projects.** Each project has its own **Instructions** in project settings. OpenAI says these apply only within that project and override your global custom instructions.
+- **Claude.** Settings, then **Your Claude**, then **Instructions**. Anthropic says these apply to all of your conversations. Projects can also carry their own instructions.
+
+What they don't fix is judgment. A standing line like "ask clarifying questions when my request is unclear" leaves the AI to decide what counts as unclear. It also sits on top of quick questions where you only wanted an answer. For when asking is worth it, see [when AI should ask questions vs make assumptions](/articles/questions-or-assumptions).
+
+## What does a skill add over a saved prompt?
+
+A skill is a folder with a `SKILL.md` file of instructions. It can hold the whole process, not just the request to ask. That covers how to open, how many questions per message, what format the options take, when to stop and what to hand back.
+
+Both Claude and ChatGPT can use an installed skill automatically when it helps. Anthropic's help page says a specific description tells Claude when to use the skill, and you can also ask for it by name. Pepper Me's chat skill is written to start only when you type `pepper chat`, so it stays out of quick questions.
+
+Pepper Me's chat skill shows the difference. Pepper Me: skills that give your agent the context it needs. Type `pepper chat` with your task. Per its `SKILL.md`, it opens with a 3 to 4 line read-back: "Here's what I think you want." It asks up to 3 questions per message and numbers them with lettered options, so you can reply "1a 2c". It ends with a brief and doesn't start until you approve.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper chat. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Annual pricing at launch?'],
+      chips: [{ label: 'Monthly only', recommended: true }, { label: 'Both' }, { label: 'You decide' }],
+    },
+  ]}
+/>
+
+This is adapted from the pricing-page example in Pepper Me's README. In ChatGPT the options can arrive as a lettered list you answer in text.
+
+The skill is the same file every time, so the steps don't drift. It isn't a guarantee. The AI still follows written instructions, but those instructions are much more specific than one line in your settings.
+
+## Which should you use?
+
+Pick by how often you need it and who else does.
+
+- **Once, for one hard task.** Paste the prompt.
+- **On most of your chats.** Put a short version in custom instructions, and accept that the AI will judge when to use it.
+- **For one body of work.** Put it in project instructions.
+- **Every time, the same way, for you and your team.** Install a skill.
+
+In a coding agent the same choice comes up between a prompt line, a CLAUDE.md rule and a skill. [How to make Claude ask clarifying questions before it codes](/articles/make-ai-agent-ask-questions-before-coding) covers that version.
+
+To try the skill, see [how to add skills to ChatGPT](/articles/add-skills-to-chatgpt) or [how to add skills to Claude Desktop](/articles/add-skills-to-claude-desktop). Install options are in the [install section](/#install), and the skill itself is on the [pepper-me-chat page](/skills/pepper-me-chat). More on prompting is in the [prompting hub](/topics/prompting).
+
+## FAQ
+
+### Can I put "ask clarifying questions" in ChatGPT custom instructions?
+
+Yes. Open Settings, then Personalization, then Custom instructions, and add the line. It applies to your chats from then on. Inside a project, the project's own instructions override your custom instructions.
+
+### Is a skill better than a prompt for clarifying questions?
+
+For a one-off task, a prompt is quicker. A skill wins when you want the same interview every time, with the same question cap, answer format and finish line, or when a team should share it.
+
+### Do skills work in both ChatGPT and Claude?
+
+Yes, on some plans. OpenAI lists skills for eligible Business, Enterprise, Healthcare and Edu users. Claude needs code execution and file creation turned on. In both, a skill is a folder with a `SKILL.md` file.

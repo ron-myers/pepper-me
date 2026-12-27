@@ -842,6 +842,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/agent-skills-vs-mcp.mdx'),
   },
+  {
+    slug: 'clarifying-questions-prompt-vs-skill',
+    title: "Prompt to make AI ask clarifying questions vs a skill",
+    description:
+      "A prompt to make AI ask clarifying questions, and where it should live: pasted, in custom instructions, in a project or in a skill that runs every time.",
+    topic: 'prompting',
+    kind: 'comparison',
+    query: "prompt to make ai ask clarifying questions",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Can I put \"ask clarifying questions\" in ChatGPT custom instructions?",
+        a: "Yes. Open Settings, then Personalization, then Custom instructions, and add the line. It applies to your chats from then on. Inside a project, the project's own instructions override your custom instructions.",
+      },
+      {
+        q: "Is a skill better than a prompt for clarifying questions?",
+        a: "For a one-off task, a prompt is quicker. A skill wins when you want the same interview every time, with the same question cap, answer format and finish line, or when a team should share it.",
+      },
+      {
+        q: "Do skills work in both ChatGPT and Claude?",
+        a: "Yes, on some plans. OpenAI lists skills for eligible Business, Enterprise, Healthcare and Edu users. Claude needs code execution and file creation turned on. In both, a skill is a folder with a `SKILL.md` file.",
+      },
+    ],
+    body: () => import('@/content/articles/clarifying-questions-prompt-vs-skill.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
