@@ -1,0 +1,87 @@
+A definition of done for AI agent tasks is one line the agent can check without asking you. Make it observable and specific: "Page live and linked from the banner," not "a good pricing page." If the agent can't test the line, it can't tell finished from almost finished, and it stops in the wrong place.
+
+| Vague | Checkable |
+|---|---|
+| A good pricing page | Page live and linked from the banner |
+| Fix the login bug | Login works with an expired session, and the auth tests pass |
+| Make it faster | The report page loads its data in one request instead of one per row |
+| Clean up the code | No lint errors, and the build passes with no new warnings |
+| Add tests | Every branch in `parseDate` has a test, and the suite passes |
+
+The pairs are ours, except the first good line, which is from the sample brief in Pepper Me's README. Claude Code behavior below is from Anthropic's docs, checked December 2026.
+
+## What is a definition of done for AI agent tasks?
+
+It's the condition that ends the task. The term comes from Scrum. The [2020 Scrum Guide](https://scrumguides.org/scrum-guide.html) calls the Definition of Done "a formal description of the state of the Increment" once it meets the product's quality measures.
+
+For an agent, the stakes are more immediate. Anthropic's [best practices](https://code.claude.com/docs/en/best-practices) put it bluntly: "Claude stops when the work looks done." Without a line to check against, "looks done" is the agent's guess.
+
+## What makes a definition of done checkable?
+
+It passes three questions:
+
+1. **Can you observe it?** A page loads, a test passes, a file exists. Feelings like "clean" or "good" fail here.
+2. **Is it specific?** It names the page, the test or the command. "The tests pass" beats "it works."
+3. **Is it one sentence?** If it needs a paragraph, the task is probably two tasks.
+
+The best lines come back pass or fail. Anthropic's docs say that "If you give it something that comes back pass or fail, Claude can close that loop itself." A test suite, a build or a type check all qualify.
+
+## How do you tell an AI agent when a task is done?
+
+Put the line in the request, and give it a way to check. In Claude Code you have a few options:
+
+- **In the prompt.** The best-practices page suggests asking it to "run the auth tests after, and keep going until they pass."
+- **With `/goal`.** The [commands reference](https://code.claude.com/docs/en/commands) says Claude "keeps working across turns until the condition is met." Per the best-practices page, a separate model checks the condition after every turn.
+- **With a `Stop` hook.** A script that "sends Claude back to work if the script exits with code 2," like `pnpm tsc --noEmit 1>&2 || exit 2`.
+
+Ask for proof, too. The docs say: "ask Claude for *evidence*: the command it ran and its output, or the screenshot." A passing run settles it.
+
+If your repo has a test command, the same page says it's "the single most useful line in your `CLAUDE.md`."
+
+## How does Pepper Me use the done line?
+
+Every Pepper Me brief has one. Pepper Me: skills that give your agent the context it needs. The [pepper-me skill](/skills/pepper-me) asks what done looks like as part of intent, before details. Even the smallest brief, a `line`, is the goal plus what done looks like in one sentence. Here's the card from the README:
+
+```md
+# Brief: Pricing page for the Pro plan
+
+**Goal:** Convert free users to Pro.
+**Audience:** Existing free users arriving from the upgrade banner.
+**Done looks like:** Page live and linked from the banner.
+```
+
+The line also gates what happens next. If you set `after_task.run` to a skill such as `candid-review`, the skill's `SKILL.md` says to check the result against "Done looks like" when the task is finished. If it passes, the follow-up runs. If the check fails, or you stopped the task, it skips the follow-up and says so in one line.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'Looks finished. Wrap it up.' },
+    {
+      from: 'agent',
+      lines: ['Done looks like: page live and linked from the banner.', 'The banner still links to the old page. Skipping the follow-up.'],
+    },
+  ]}
+/>
+
+That exchange is constructed to show the rule in section 11a of `SKILL.md`. A vague line like "a good pricing page" gives the check nothing to fail on.
+
+## What if you don't know what done looks like yet?
+
+Then the task isn't ready to hand off. Say so, and let the agent ask. Not knowing is normal at the start, and it's exactly the gap a short interview closes.
+
+For brief formats that keep the done line up front, see the [task brief templates](/articles/task-brief-templates). For bigger work where done needs a full spec, see [spec-driven development with AI](/articles/spec-driven-development-ai-agents). To compare with the agent's own plan, see [plan mode vs a brief](/articles/plan-mode-vs-brief). More is in the [briefing agents hub](/topics/briefing-agents).
+
+To get a done line in every brief, [install Pepper Me](/#install).
+
+## FAQ
+
+### Is a definition of done the same as acceptance criteria?
+
+Close. Acceptance criteria list the conditions for one piece of work. A done line is the shortest version of them, the one the agent checks before it stops. On a bigger task, the done line can point to the full list.
+
+### Can a definition of done have more than one condition?
+
+Yes, if each one is checkable. "Login works with an expired session, and the auth tests pass" has two. Past two or three, consider splitting the task.
+
+### How does an agent check its own work?
+
+By running something that passes or fails: tests, a build, a type check or a screenshot compared with a mockup. Ask it to show the command and the output, so you can see the check itself.
