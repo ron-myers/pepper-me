@@ -1,0 +1,51 @@
+Compaction is what Claude Code does when a conversation nears the end of its context window. It replaces the history with a summary so the session can keep going. Files on disk such as the project-root CLAUDE.md are reloaded afterward. Details you only gave in chat can be lost, so anything that has to last belongs in a file.
+
+## What is compaction in Claude Code?
+
+It's a summary that stands in for the conversation so far. The [context window docs](https://code.claude.com/docs/en/context-window) (checked December 27, 2026) put it this way: "When a long session compacts, Claude Code summarizes the conversation history to fit the context window."
+
+It happens two ways. Auto-compact runs on its own as the window fills. You can also run it yourself with `/compact`, which the [commands reference](https://code.claude.com/docs/en/commands) describes as "Free up context by summarizing the conversation so far." The docs say the automatic pass works the same way as the manual one.
+
+## What gets lost when Claude Code compacts?
+
+Anything that lived only in the conversation is at risk. The [how Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) page says "The summary keeps your requests and key code snippets, but detailed instructions from early in the conversation may be lost."
+
+Nested CLAUDE.md files and rules scoped to certain paths can go too. They load on demand, so compaction "can summarize them away with everything else." Long skills you invoked come back cut down, and the oldest ones are dropped once a total budget is passed.
+
+## What survives compaction?
+
+Mostly what Claude Code can reload from disk. The context window docs list the project-root CLAUDE.md, unscoped rules, auto memory and a plan written in plan mode as "Reloaded from disk." Your system prompt and output style still apply.
+
+## How do you control what compaction keeps?
+
+Give it a focus. Pass instructions with the command, like `/compact focus on the API changes`, or add a "Compact Instructions" section to CLAUDE.md. Both come from the how-it-works page.
+
+The more reliable fix is a file. Write the goal and your decisions down, and the next summary can't lose them. Pepper Me: skills that give your agent the context it needs. The [pepper-me skill](/skills/pepper-me) saves its approved brief to `.pepper-me/brief.md` by default, so the brief stays on disk through every compaction:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'Read .pepper-me/brief.md and keep going.' },
+    {
+      from: 'agent',
+      lines: ['Brief version 2, approved.', 'Goal: let admins download any report as CSV.', 'Picking up at the export button.'],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format.
+
+For when to compact and when to start over, see [restart or compact a session](/articles/restart-or-compact-a-session). For why a long session slips before it compacts, see [context rot](/articles/context-rot). Both sit in the [context engineering hub](/topics/context-engineering). Install Pepper Me from the [install section](/#install).
+
+## FAQ
+
+### What is the difference between /compact and /clear?
+
+/compact keeps the same conversation and swaps its history for a summary. /clear starts a new conversation with empty context. Use the first to keep going on one task and the second when you start a new one.
+
+### Can I change when auto-compact runs?
+
+Yes. Run /autocompact with a size such as 500k to set how full the window gets before Claude Code compacts. Pass auto to go back to the default for your model.
+
+### Why did Claude Code forget my instructions after compacting?
+
+The summary keeps your requests and key code but can drop detailed instructions from early in the chat. Put rules you need every time in the project-root CLAUDE.md, which is reloaded from disk after compaction.

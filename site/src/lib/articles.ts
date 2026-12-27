@@ -2370,6 +2370,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/open-items-for-agents.mdx'),
   },
+  {
+    slug: 'what-is-compaction',
+    title: "What is compaction in Claude Code?",
+    description:
+      "Compaction is how Claude Code summarizes a long conversation to fit its context window. See what it keeps, what it can lose and how to keep what matters.",
+    topic: 'context-engineering',
+    kind: 'glossary',
+    query: "what is compaction in claude code",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "What is the difference between /compact and /clear?",
+        a: "/compact keeps the same conversation and swaps its history for a summary. /clear starts a new conversation with empty context. Use the first to keep going on one task and the second when you start a new one.",
+      },
+      {
+        q: "Can I change when auto-compact runs?",
+        a: "Yes. Run /autocompact with a size such as 500k to set how full the window gets before Claude Code compacts. Pass auto to go back to the default for your model.",
+      },
+      {
+        q: "Why did Claude Code forget my instructions after compacting?",
+        a: "The summary keeps your requests and key code but can drop detailed instructions from early in the chat. Put rules you need every time in the project-root CLAUDE.md, which is reloaded from disk after compaction.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-compaction.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
