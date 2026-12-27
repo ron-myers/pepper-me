@@ -2067,6 +2067,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-a-clarifying-question.mdx'),
   },
+  {
+    slug: 'what-is-a-claude-code-plugin-marketplace',
+    title: "What is a Claude Code plugin marketplace?",
+    description:
+      "A Claude Code plugin marketplace is a repo or folder with a marketplace.json that lists plugins. What goes in the file, how to add one and how updates work.",
+    topic: 'agent-skills',
+    kind: 'glossary',
+    query: "claude code plugin marketplace",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Is there an official Claude Code plugin marketplace?",
+        a: "Yes. Anthropic's is called claude-plugins-official, and Claude Code adds it the first time you start an interactive terminal session.",
+      },
+      {
+        q: "Can I host a marketplace without GitHub?",
+        a: "Yes. Marketplace add accepts any git URL, a local path or an https link to a marketplace.json file.",
+      },
+      {
+        q: "Do I need a marketplace to install a plugin?",
+        a: "For a regular install, yes. The install command takes a plugin name and the marketplace it comes from. Adding a marketplace takes one command, and a repo can be its own marketplace, as Pepper Me's is.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-a-claude-code-plugin-marketplace.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
