@@ -1178,6 +1178,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/spec-driven-development-ai-agents.mdx'),
   },
+  {
+    slug: 'definition-of-done-ai-tasks',
+    title: "Definition of done for AI agent tasks: good and bad lines",
+    description:
+      "A definition of done for AI agent tasks is one line the agent can check. Good and bad examples, a three-question test, and how to make the agent verify it.",
+    topic: 'briefing-agents',
+    kind: 'guide',
+    query: "definition of done for ai agent tasks",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Is a definition of done the same as acceptance criteria?",
+        a: "Close. Acceptance criteria list the conditions for one piece of work. A done line is the shortest version of them, the one the agent checks before it stops. On a bigger task, the done line can point to the full list.",
+      },
+      {
+        q: "Can a definition of done have more than one condition?",
+        a: "Yes, if each one is checkable. \"Login works with an expired session, and the auth tests pass\" has two. Past two or three, consider splitting the task.",
+      },
+      {
+        q: "How does an agent check its own work?",
+        a: "By running something that passes or fails: tests, a build, a type check or a screenshot compared with a mockup. Ask it to show the command and the output, so you can see the check itself.",
+      },
+    ],
+    body: () => import('@/content/articles/definition-of-done-ai-tasks.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
