@@ -1,0 +1,96 @@
+When an AI agent gets conflicting instructions, like a request that contradicts your README, it shouldn't quietly pick one. It should quote both sides with their sources and ask which wins. A hard conflict, where both can't be true or the difference changes the work, gets asked right away. A soft one gets noted for you to review.
+
+| Conflict | What it means | What should happen |
+|---|---|---|
+| Hard | Both can't be true, or the difference changes the work | The agent stops and asks, quoting both sides |
+| Soft | Tension or ambiguity that doesn't change the work | The agent notes it in the brief and keeps going |
+
+The definitions are from Pepper Me's `SKILL.md`. Claude Code behavior below is from Anthropic's docs, checked December 2026.
+
+## What does an agent do with conflicting instructions?
+
+Often it picks one without saying so. Anthropic's [memory docs](https://code.claude.com/docs/en/memory) say that "if two instructions contradict each other, Claude may pick one arbitrarily." The same page says that if a user rule and a project rule conflict, "Claude may follow either one."
+
+That's a guess made on your behalf. It might be the right one. You won't know until the result comes back, and by then the work is built on it.
+
+For other reasons an agent skips what you wrote, see [why your AI agent ignores your instructions](/articles/why-ai-agent-ignores-instructions).
+
+## Why does a repo disagree with itself?
+
+Because its files were written at different times, by different people, for different readers. Nobody re-reads the old ones when something changes.
+
+Ours did. Pepper Me's `PRODUCT.md` said "No analytics, cookies or trackers," while Fathom analytics was planned for the site. It sat in `PROJECT.md` as an open item until a decision settled it:
+
+```md
+| 7 | 2026-11-27 | Site analytics | Fathom stays. PRODUCT.md is out of date | asked, conflict |
+```
+
+Neither file was wrong when it was written. One just stopped being true. An agent reading `PRODUCT.md` could have stripped the analytics out with full confidence. For how files drift, see [stale context](/articles/stale-context).
+
+## What should an agent do when two instructions conflict?
+
+Get both in the same room. Think of two managers who give you different instructions. A good employee doesn't pick one. They show each manager what the other said and ask.
+
+For an agent, that means quoting both sides, naming where each came from, and offering clear answers. Pepper Me: skills that give your agent the context it needs. The [pepper-me skill](/skills/pepper-me) checks each answer against your earlier answers, memory and the repo, including docs, CLAUDE.md, configs and existing briefs. A hard conflict gets a card with four answers, per its `SKILL.md`:
+
+- **New answer wins.**
+- **Earlier wins (source).**
+- **Both, I'll explain.**
+- **The repo is out of date.** This also adds a follow-up to the brief to fix that file.
+
+The skill's rule is short: "Never silently pick a winner."
+
+## What does a conflict card look like?
+
+Here's the one from Pepper Me's README, trimmed to the card:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: ['Conflict. Earlier you said "no discount messaging".', 'README.md says "20% off annual".'],
+      chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
+    },
+  ]}
+/>
+
+The README example shows two answers. The full card in `SKILL.md` has the four above. The "no discount messaging" line came from an earlier answer in the same interview. In other agents the options can arrive as a lettered list you answer in text.
+
+`pepper me init` does the same thing at setup, for the project file. The README's example: "README says Jest, package.json says Vitest. You see both and choose."
+
+## What can a conflict check miss?
+
+Anything it doesn't read. In the repo, `pepper me` reads `PROJECT.md` plus the files in `conflict_check.repo_files`, which by default are README.md, CLAUDE.md, AGENTS.md, `docs/` and `.pepper-me/brief.md`. A rule that lives only in a wiki or someone's head won't show up.
+
+Judging how the code actually behaves is the agent's call, and it can miss. And with the default `ask_on: "hard"`, soft conflicts never interrupt. You see them only if you read the Conflicts section of the brief.
+
+To ask about every mismatch, and to widen the files it reads, change the config:
+
+```json
+"conflict_check": {
+  "enabled": true,
+  "sources": ["this_session", "other_sessions", "memory", "repo"],
+  "repo_files": ["README.md", "CLAUDE.md", "AGENTS.md", "docs/", ".pepper-me/brief.md"],
+  "ask_on": "all",
+  "log_soft": true
+}
+```
+
+That's the block from `config.example.json` with `ask_on` set to `"all"`. In Claude Code, `/doctor prompt-audit` also checks your instruction files for files that contradict each other. More on why agents go wrong is in the [topic hub](/topics/why-agents-go-wrong).
+
+To get conflict cards in every brief, [install Pepper Me](/#install).
+
+## FAQ
+
+### What should an AI agent do when my request conflicts with the README?
+
+Stop and ask. Quote both sides, say where each came from, and let you pick: the new answer, the README, both with an explanation, or "the README is out of date."
+
+### What's a hard conflict vs a soft conflict?
+
+A hard conflict is two things that can't both be true, or a difference that changes the work. It gets asked right away. A soft conflict is tension that doesn't change the work. It gets logged in the brief.
+
+### How do I make the agent ask about every mismatch?
+
+In Pepper Me, set `conflict_check.ask_on` to `"all"`. Soft conflicts then get a card too, instead of only a line in the brief.
