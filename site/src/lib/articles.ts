@@ -1100,6 +1100,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/restart-or-compact-a-session.mdx'),
   },
+  {
+    slug: 'onboard-ai-agent-to-existing-codebase',
+    title: "How to onboard an AI agent to an existing codebase",
+    description:
+      "How to onboard an AI agent to an existing codebase: a first week of scan, tour, interview, write it down and a checked first task, with prompts to copy.",
+    topic: 'context-files',
+    kind: 'guide',
+    query: "how to onboard an ai agent to an existing codebase",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "Do I need to redo onboarding when the project changes?",
+        a: "Update it rather than redo it. Re-run the interview on what changed. `pepper me init` reads the existing `PROJECT.md`, treats settled answers as settled and asks first about open items and anything that changed.",
+      },
+      {
+        q: "Can the agent onboard itself without me?",
+        a: "Partly. It can read the code and draft the commands and conventions, which is what `/init` does. It can't know why the project exists, who it's for or which rules matter most until someone tells it.",
+      },
+      {
+        q: "Should I use /init or pepper me init?",
+        a: "Either, or both. `/init` drafts a CLAUDE.md from the code. `pepper me init` adds the interview, cites your files when it asks, and marks what's still unknown. You can start with `/init` and add the interview when the gaps show.",
+      },
+    ],
+    body: () => import('@/content/articles/onboard-ai-agent-to-existing-codebase.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

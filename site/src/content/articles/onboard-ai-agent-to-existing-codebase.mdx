@@ -1,0 +1,98 @@
+To onboard an AI agent to an existing codebase, run it through a new hire's first week. Have it scan the repo and give you a tour. Then answer what the code can't show, and settle any files that disagree. Write it all into one context file, and start with a small task you can check.
+
+1. **Scan.** The agent reads the README, manifests, CI, lint and test config, recent commits and any agent files you already have.
+2. **Tour.** You ask it questions until its picture of the code matches yours.
+3. **Interview.** It asks you about the gaps, starting with files that disagree.
+4. **Write it down.** The answers go into one file that every session reads.
+5. **Check.** A small first task proves it learned the commands and the rules.
+
+The steps are our advice. The Claude Code commands below are from Anthropic's docs, checked December 2026.
+
+## How do you onboard an AI agent to an existing codebase?
+
+Split what the agent can learn by reading from what only people know. The first kind it can find on its own. Anthropic's [best practices](https://code.claude.com/docs/en/best-practices) say agents will "find your file layout, your conventions, your test framework, and how existing components are built." The second kind is purpose, users, never-do rules and open questions, and someone has to say it out loud.
+
+So the order matters. Let the agent read first, so your time goes on the second kind. Then write both down, because the next session won't remember either. For why every session starts blank, see [your agent is a new hire every session](/articles/agent-is-a-new-hire-every-session).
+
+## What should the agent read first in an existing repo?
+
+The files that hold decisions, in roughly this order:
+
+- **README and docs.** What the project is for and who uses it.
+- **Manifests.** `package.json` scripts, `Makefile`, `pyproject.toml`, `go.mod` and lock files, for the exact install, build, test and lint commands.
+- **CI config and hooks.** What actually runs before code counts as done.
+- **Lint, format and type config.** The conventions a reviewer enforces.
+- **Recent commits.** The commit style, and what's changing now.
+- **Existing agent files.** CLAUDE.md, AGENTS.md, `.cursor/rules` or `.github/copilot-instructions.md`, if you have them.
+
+That list is close to the scan `pepper-me-init` runs. Per its `SKILL.md`, it reads only those sources unless you name others. It keeps the source file next to each fact and then tells you in one line what it read.
+
+## How do you get an agent to learn a large codebase?
+
+Give it a tour with questions, broad first and then narrow. Anthropic's [common workflows](https://code.claude.com/docs/en/common-workflows) page suggests prompts like these:
+
+```text
+give me an overview of this codebase
+explain the main architecture patterns used here
+what are the key data models?
+trace the login process from front-end to database
+```
+
+The same page says to "Request a glossary of project-specific terms" and to "Use domain language from the project." Its answers also show you what it got wrong, which is half the point of a tour.
+
+On a big repo, keep the reading out of your main session. The page notes that "Exploring a large codebase fills your context with file reads," and suggests delegating the exploration to subagents "so only the findings come back." For a monorepo, onboard one package at a time. `pepper-me-init` scans the root and each package manifest, then asks which scope the file covers.
+
+## What should you ask when the repo's files disagree?
+
+Ask the person, never let the agent pick. An existing codebase is full of small contradictions: a script that CI calls but `package.json` doesn't define, or a README command from two versions ago.
+
+`pepper-me-init` turns each one into a question that cites both files. Its `SKILL.md` gives this example: "Your CI runs `pnpm test` but package.json has no `test` script. Which is right?" When an answer clashes with an earlier one, it asks a conflict card with the options "New answer wins", "Earlier wins (source)", "Both, I'll explain" and "The repo is out of date". If you say the repo is out of date, it adds an open item to fix that file.
+
+The interview opens with the agent reading back what it found:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me init' },
+    {
+      from: 'agent',
+      lines: ['Read README, package.json, CI config, 40 recent commits.', "Here's what I read about this project. Is this read right?"],
+      chips: [
+        { label: 'Yes, keep going (Recommended)' },
+        { label: 'Mostly, fix it in the questions' },
+        { label: 'No, start over' },
+      ],
+    },
+  ]}
+/>
+
+The lines and options are the wording in `SKILL.md` for the scan summary and the read-back. The read-back itself, 4 to 6 lines on purpose, users, stack and the biggest unknown, is left out here. In other agents the options can arrive as a lettered list you answer in text.
+
+## How do you write it down so the next session knows?
+
+Put it in one file that loads every session. In Claude Code, `/init` gives you a start. The [memory docs](https://code.claude.com/docs/en/memory) say it "analyzes your codebase and creates a file with build commands, test instructions, and project conventions." If a CLAUDE.md already exists, it "suggests improvements rather than overwriting it." The best-practices page adds that "From there the work is mostly removing lines."
+
+`/init` covers what the code shows. The interview covers what it doesn't. Pepper Me: skills that give your agent the context it needs. The [pepper-me-init skill](/skills/pepper-me-init) writes `PROJECT.md` from your answers. It keeps the file under about 150 lines and files scan-only facts under "Unconfirmed." Anything nobody knows goes under Open items, so it's never guessed. With your OK, it links the file from CLAUDE.md or AGENTS.md.
+
+If you'd rather write it by hand, start from the [AGENTS.md template](/articles/agents-md-template). For how the pieces load in Claude Code, see [how to give Claude Code more context](/articles/give-claude-code-more-context). More on context files is in the [topic hub](/topics/context-files).
+
+## What should the agent's first task be?
+
+Something small, real and easy to check. A failing test to fix, a typo-level bug, a small refactor in one file. You're testing whether it runs the right commands and follows the never-do rules, more than whether it can write code.
+
+Have it plan before it edits. The common-workflows page says that in plan mode, "Claude reads files and proposes a plan before starting the work." Read the plan against your context file. If it misses a rule, fix the file too, so the next session gets it right.
+
+To run the scan and interview as a skill, [install Pepper Me](/#install).
+
+## FAQ
+
+### Do I need to redo onboarding when the project changes?
+
+Update it rather than redo it. Re-run the interview on what changed. `pepper me init` reads the existing `PROJECT.md`, treats settled answers as settled and asks first about open items and anything that changed.
+
+### Can the agent onboard itself without me?
+
+Partly. It can read the code and draft the commands and conventions, which is what `/init` does. It can't know why the project exists, who it's for or which rules matter most until someone tells it.
+
+### Should I use /init or pepper me init?
+
+Either, or both. `/init` drafts a CLAUDE.md from the code. `pepper me init` adds the interview, cites your files when it asks, and marks what's still unknown. You can start with `/init` and add the interview when the gaps show.
