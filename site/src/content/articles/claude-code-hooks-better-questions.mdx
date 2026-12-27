@@ -1,0 +1,103 @@
+Here are two Claude Code hooks examples that change how an agent asks. A `PreToolUse` hook on `AskUserQuestion` can nudge or hold the agent before it asks. A `Stop` hook can catch a question left in plain text at the end of a turn. Both run a shell command from your settings file, so you can read and remove them.
+
+| Hook | Fires | What Pepper Me's version does |
+|---|---|---|
+| `PreToolUse` with matcher `AskUserQuestion` | Before the question tool runs | Reminds the agent to run pepper me first, or holds the first question once |
+| `Stop` | When Claude finishes responding | Catches a trailing plain-text question and asks the agent to run pepper me |
+
+Claude Code behavior below is from Anthropic's [hooks reference](https://code.claude.com/docs/en/hooks) and [hooks guide](https://code.claude.com/docs/en/hooks-guide), checked December 2026. Pepper Me behavior is from its `references/hooks.md` and the [hooks page](/skills/pepper-me/hooks).
+
+## What are Claude Code hooks?
+
+Actions Claude Code runs automatically at set points in a session. The reference defines them as "user-defined shell commands, HTTP endpoints, MCP tool calls, LLM prompts, or subagents that execute automatically at specific points in Claude Code's lifecycle."
+
+Two events matter for questions. `PreToolUse` fires "Before a tool call executes," and it "Can block it." `Stop` fires "When Claude finishes responding." Hooks live in JSON settings files: `~/.claude/settings.json` for all your projects, `.claude/settings.json` for one project you share, and `.claude/settings.local.json` for one project you don't.
+
+For when a hook beats a skill or a CLAUDE.md line, see [skills vs slash commands vs subagents vs hooks](/articles/skills-vs-slash-commands-vs-subagents-vs-hooks).
+
+## How do you run a hook before every question?
+
+Use `PreToolUse` with a matcher. The reference says "The `matcher` field filters when hooks fire," and for tool events it matches the tool name. This is the entry `pepper me hooks on` adds under `hooks.PreToolUse`:
+
+```json
+{
+  "matcher": "AskUserQuestion",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "sh \"$HOME/.pepper-me/hooks/route.sh\" ask",
+      "timeout": 5,
+      "statusMessage": "pepper-me check"
+    }
+  ]
+}
+```
+
+By default the script nudges. It adds a reminder to run pepper me, and the question still goes through. Set `hooks.ask_mode` to `block` and it holds the first question of a session once, with the reminder as the reason. The next question goes through, so it can't loop.
+
+Inside a pepper me session it stays silent. The script reads the session transcript, and once any Pepper Me skill has run, it does nothing. That's the loop guard, and it doesn't rely on the agent remembering anything.
+
+## How do you catch questions asked in plain text?
+
+Use a `Stop` hook. A `PreToolUse` hook only sees the question tool, so an agent that types "Which approach do you want?" at the end of a message slips past it. Pepper Me adds a second entry under `hooks.Stop`, with no matcher, that runs the same script with `stop`.
+
+It's strict about what counts. The last non-empty line has to end in `?`, sit outside a code fence, not start with `>` and have at least 3 words. A question in the middle of a message never counts. It holds at most twice per session, and it stays quiet if a Pepper Me skill already ran.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'Add rate limiting to the API.' },
+    { from: 'agent', lines: ['I can add it at the gateway or on each route. Which do you want?'] },
+    { from: 'agent', lines: ['pepper-me check', "I'll run pepper me first so the open questions come together."] },
+    {
+      from: 'agent',
+      lines: ['Where should the limits apply?'],
+      chips: [{ label: 'At the gateway (Recommended)' }, { label: 'On each route' }, { label: 'You decide' }],
+    },
+  ]}
+/>
+
+That exchange is constructed to show the Stop hook from `hooks.md`, not recorded. `pepper-me check` is the hook's status message. In other agents the options can arrive as a lettered list you answer in text, but hooks run only in Claude Code.
+
+## How do you set up, check and remove these hooks?
+
+With six commands, all Claude Code only:
+
+```text
+pepper me hooks on
+pepper me hooks on project
+pepper me hooks status
+pepper me hooks off
+pepper me hooks reset
+pepper me doctor
+```
+
+- **`on`** asks first and shows exactly what it will write. It records your answer as `hooks.consent` in `~/.pepper-me/config.json`, backs up the settings file and leaves your other hooks alone. `on project` writes to `./.claude/settings.local.json`, so the hook isn't committed.
+- **`status`** shows consent, the rule and both hook entries for each scope. It changes nothing.
+- **`off`** removes the rule and the hook entries. **`reset`** does that for both scopes, deletes the script copy and clears consent.
+- **`doctor`** finds a missing, stale or duplicated rule, entry or script and offers to repair it.
+
+The Pepper Me hooks page says "Hooks run shell commands outside model approval." That's why `on` reads consent only from your home config, never a project config, so a repo can't grant it for you.
+
+To turn off one part, set `hooks.stop` to `false` for the Stop hook. To skip pepper me in the moment, say "no pepper" or "just ask" and the rule lets the agent ask normally. The script needs `sh` and `jq`. Without `jq` the hooks stay silent.
+
+## How do the hooks relate to the prompt check?
+
+Pepper Me's prompt check is a separate feature from these hooks. It asks one question when you press Enter on a vague prompt, and it ships only with the Claude Code plugin install. See [how the prompt check works](/articles/prompt-check-claude-code).
+
+Pepper Me: skills that give your agent the context it needs. The hooks send ad hoc questions through the [pepper-me skill](/skills/pepper-me), which batches them, puts a recommended answer first and ends with a brief. For the habit behind it, see [how to make an AI agent ask questions before coding](/articles/make-ai-agent-ask-questions-before-coding). More on skills is in the [topic hub](/topics/agent-skills).
+
+To try the hooks, [install Pepper Me](/#install) and run `pepper me hooks on`.
+
+## FAQ
+
+### Can a Claude Code hook block a tool call?
+
+Yes. Per Anthropic's hooks reference, a PreToolUse hook that exits with code 2 blocks the tool call. Pepper Me's question hook holds a question only in block mode, and only the first one in a session.
+
+### Do pepper me hooks work outside Claude Code?
+
+No. Hooks are Claude Code only for now. On other agents, pepper me prints one line saying questions are not auto-routed.
+
+### How do I remove the hooks?
+
+Run pepper me hooks off to remove the rule and both hook entries, or pepper me hooks reset to also delete the script and clear consent.
