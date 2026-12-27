@@ -1539,6 +1539,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/personal-ai-assistant-context.mdx'),
   },
+  {
+    slug: 'plan-a-project-in-claude-desktop',
+    title: "Use Claude to plan a project, then build it in Claude Code",
+    description:
+      "Use Claude to plan a project in Claude Desktop chat, approve a short brief, save it in your project folder and build from it in the Code tab or Claude Code.",
+    topic: 'beyond-code',
+    kind: 'guide',
+    query: "use claude to plan a project",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Can I plan in Claude Desktop and build in Claude Code?",
+        a: "Yes. Approve the brief in chat, save it as .pepper-me/brief.md in your project folder, then run pepper me in the Code tab or Claude Code. It reads the brief before asking anything.",
+      },
+      {
+        q: "Do I need a Claude Project to plan?",
+        a: "No. A Project helps when you have documents to keep with the plan, since it holds a knowledge base and its own chat history. A plain chat works for the kickoff itself.",
+      },
+      {
+        q: "Should I use plan mode instead?",
+        a: "Use both. The brief settles what to build and for whom. Plan mode then shows how the agent will build it.",
+      },
+    ],
+    body: () => import('@/content/articles/plan-a-project-in-claude-desktop.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
