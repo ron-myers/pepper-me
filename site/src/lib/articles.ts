@@ -1791,6 +1791,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/project-md-vs-agents-md.mdx'),
   },
+  {
+    slug: 'claude-projects-vs-claude-md',
+    title: "Claude Projects vs Claude Code: where your context lives",
+    description:
+      "A Claude Project holds files and instructions for chat. CLAUDE.md lives in your repo and loads in every Claude Code session. When to use each, and both.",
+    topic: 'context-files',
+    kind: 'comparison',
+    query: "claude projects vs claude code",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Does Claude Code read my Claude Project's knowledge?",
+        a: "Classic Projects are for chats inside the project. The newer Projects beta in claude.ai/code and the desktop Code tab gives cloud threads the project's files, instructions and memory, plus each repo's CLAUDE.md.",
+      },
+      {
+        q: "Should I put my coding rules in Project instructions or CLAUDE.md?",
+        a: "CLAUDE.md. Claude Code reads it at the start of every session, it lives in Git with the code, and anyone who clones the repo gets it. Project instructions suit chat work across a whole project.",
+      },
+      {
+        q: "Can I use a Claude Project and CLAUDE.md together?",
+        a: "Yes. Plan and keep documents in the Project, then save the decisions to the repo, in CLAUDE.md, PROJECT.md or a brief file, so Claude Code reads them when it builds.",
+      },
+    ],
+    body: () => import('@/content/articles/claude-projects-vs-claude-md.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

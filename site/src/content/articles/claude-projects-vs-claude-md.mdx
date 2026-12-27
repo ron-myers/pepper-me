@@ -1,0 +1,102 @@
+Claude Projects vs Claude Code comes down to where your context lives. A Claude Project keeps files, instructions and chat history for the chats inside it. CLAUDE.md is a file in your repo that Claude Code reads at the start of every session. Use a Project for documents and planning, and CLAUDE.md for how to work in the code.
+
+| Question | Claude Project | CLAUDE.md |
+|---|---|---|
+| Where it lives | Your Claude account | Your repo, or `~/.claude/` |
+| Who reads it | Chats inside the project | Every Claude Code session in that folder |
+| What goes in | Documents, notes, project instructions | Commands, conventions, rules for the code |
+| Shared with a team | Team and Enterprise plans can share | Anyone who clones the repo |
+| In Git | No | Yes, with the code |
+
+The details below come from Anthropic's [What are projects?](https://support.claude.com/en/articles/9517075-what-are-projects), [How can I create and manage projects?](https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects), [RAG for projects](https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects), [Claude Code memory](https://code.claude.com/docs/en/memory) and [Claude Code Projects](https://code.claude.com/docs/en/claude-projects), all checked December 2026.
+
+## What is a Claude Project?
+
+A workspace in your Claude account. Anthropic's help center says "Projects allow you to create self-contained workspaces with their own chat histories and knowledge bases." Free accounts get them too, up to five.
+
+You fill a Project two ways:
+
+- **Knowledge.** "You can upload relevant documents, text, code, or other files to a project's knowledge base." On paid plans, when knowledge "approaches the context window limit," Claude switches to RAG mode and uses "a project knowledge search tool to retrieve relevant information from your uploaded documents."
+- **Instructions.** "Claude will use these instructions for all the chats within the project."
+
+One catch for planning. The help center says "Context is not shared across chats within a project unless the information is added into the project knowledge base." A decision made in one chat stays in that chat until you save it to knowledge.
+
+## What is CLAUDE.md?
+
+A Markdown file Claude Code loads on its own. Anthropic's docs describe CLAUDE.md files as "markdown files that give Claude persistent instructions for a project, your personal workflow, or your entire organization," and say "Claude reads them at the start of every session."
+
+| Scope | Where it goes |
+|---|---|
+| Project | `./CLAUDE.md` or `./.claude/CLAUDE.md` |
+| Personal, every project | `~/.claude/CLAUDE.md` |
+| Personal, this project only | `./CLAUDE.local.md` |
+
+A CLAUDE.md can pull in other files: "CLAUDE.md files can import additional files using `@path/to/import` syntax." Run `/init` to generate a first draft. The docs suggest you "target under 200 lines per CLAUDE.md file." To check what loaded, "run `/context all` in a new session and check the list under **Memory files**." More in our [CLAUDE.md best practices](/articles/claude-md-best-practices).
+
+## Do Claude Projects work in Claude Code?
+
+The newer version does, in beta. Classic Projects, in the docs' words, "group conversations and reference files but have no threads." The Claude Code Projects page describes a new kind: "A project is one ongoing conversation where Claude coordinates a stream of related work for you." It's "in public beta on Pro, Max, Ultra, Team, and Enterprise plans," under **Projects** in the sidebar at claude.ai/code or in the desktop app's Code tab.
+
+Those projects bring both kinds of context together. Each cloud thread starts with "The project's repositories and files, plus its instructions and memory," and also reads "The `CLAUDE.md` in each of the project's repositories." So the split still holds inside them. Project instructions cover the whole stream of work, and each repo's CLAUDE.md covers how to work in that repo.
+
+Two limits from the same page. Cloud threads "don't pick up anything from the Claude Code setup on your own machine." And they skip a repo's `.claude/settings.json` hooks, permission rules and `env`.
+
+## When should you use a Claude Project, and when CLAUDE.md?
+
+Use a Project when the context is documents and the work is talk:
+
+- Planning a feature before any code exists
+- Research, specs, interview notes or a long PDF you want Claude to search
+- A team sharing the same background in chat
+
+Use CLAUDE.md when the context is about the code:
+
+- Build, test and lint commands
+- Conventions and files not to touch
+- Anything every coding session needs, and that should change with the code in Git
+
+Many people need both. Plan in a Project, then carry the result into the repo where Claude Code will read it. Our guide to [planning a project in Claude Desktop](/articles/plan-a-project-in-claude-desktop) walks through that handoff.
+
+## How does Pepper Me fit with Projects and CLAUDE.md?
+
+Pepper Me: skills that give your agent the context it needs. It runs on both sides.
+
+- **In chat.** Upload the skill as a ZIP under **Customize > Skills**, then type `pepper me` in a chat. The [desktop install page](/install/desktop#claude-desktop) has the steps. The kickoff ends in a short brief you approve, which you can copy into `.pepper-me/brief.md` in your project folder.
+- **In Claude Code.** `pepper me` reads `PROJECT.md` and the brief before it asks anything. `pepper me init` writes `PROJECT.md` once and, with your OK, adds a pointer to it in CLAUDE.md. The difference between those two files is in [PROJECT.md vs AGENTS.md](/articles/project-md-vs-agents-md).
+
+A kickoff in chat looks like this:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Plan a referral program for our app.' },
+    {
+      from: 'agent',
+      lines: ['Who should a referral reward?'],
+      chips: [{ label: 'Both people (Recommended)' }, { label: 'Only the person who refers' }, { label: 'Only the new user' }],
+    },
+    { from: 'you', text: 'Both people (Recommended)' },
+    {
+      from: 'agent',
+      lines: ['What counts as a successful referral?'],
+      chips: [{ label: 'A paid signup (Recommended)' }, { label: 'Any signup' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+Pepper Me's other-session lookup reads Claude Code transcripts, so it works in Claude Code only. Chat projects don't feed it. The [pepper-me skill page](/skills/pepper-me) shows the full kickoff. More on context files is in the [context files topic hub](/topics/context-files), and every install command is in the [install section](/#install).
+
+## FAQ
+
+### Does Claude Code read my Claude Project's knowledge?
+
+Classic Projects are for chats inside the project. The newer Projects beta in claude.ai/code and the desktop Code tab gives cloud threads the project's files, instructions and memory, plus each repo's CLAUDE.md.
+
+### Should I put my coding rules in Project instructions or CLAUDE.md?
+
+CLAUDE.md. Claude Code reads it at the start of every session, it lives in Git with the code, and anyone who clones the repo gets it. Project instructions suit chat work across a whole project.
+
+### Can I use a Claude Project and CLAUDE.md together?
+
+Yes. Plan and keep documents in the Project, then save the decisions to the repo, in CLAUDE.md, PROJECT.md or a brief file, so Claude Code reads them when it builds.
