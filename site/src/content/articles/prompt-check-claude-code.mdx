@@ -1,0 +1,139 @@
+To improve prompts before sending them in Claude Code, catch the vague ones at the moment you press Enter. The Pepper Me prompt check does this. It asks one question with 2 to 4 answers, adds your pick as one line at the end of the prompt, and sends it. Most prompts pass with no delay.
+
+Pepper Me: skills that give your agent the context it needs. The prompt check is the part that runs when you forget to use them.
+
+## Why improve prompts before sending them to Claude Code?
+
+It's the cheapest moment there is. Nothing has run yet, so a missing detail costs one answer instead of a wrong first pass.
+
+"Make a dashboard" is a whole project to the agent. It will pick what the dashboard shows, who it's for and where the data comes from. Some of those picks will be wrong, and you'll find out after it has written the code. One question before the send closes the biggest gap while it's still free.
+
+You could type `pepper me` and get the full kickoff, but you won't on every prompt. The quick one-liners are the ones you skip it on, and they're the ones most likely to be vague.
+
+## What does the prompt check look like?
+
+One question above your prompt, with a few answers to pick from. Here's what you see after you type "make a dashboard" and press Enter:
+
+```text
+❯ make a dashboard
+
+Pepper Me: What should the dashboard show?
+[ Sales and revenue numbers ] [ Website or app usage stats ]
+[ Tasks or project progress ] [ Send anyway ] [ Pepper me ]
+Your prompt is back in the box. Type your own answer and press Enter, or pick one.
+```
+
+You have four ways out:
+
+1. **Pick an answer.** It adds one line to the end, such as `What should the dashboard show? Sales and revenue numbers`, and sends. Your own words stay as you typed them.
+2. **Type your own answer.** Add it to the prompt in the box and press Enter. The next Enter after a question is never checked.
+3. **Send anyway.** The prompt goes as typed, in one press.
+4. **Pepper me.** The full kickoff starts, with your prompt as the task.
+
+You can click a button, or press ctrl+x tab and then a key: `1` to `4` for the answers, `s` for Send anyway, `p` for Pepper me.
+
+## How does the prompt check decide a prompt is vague?
+
+Local rules score the prompt first, with no model call. Only the prompts the rules can't settle go to a small model, and it has 2 seconds to answer.
+
+The rules live in `hooks/prompt-check/screen.mts`. They add points for signs of a vague prompt and take points away for signs of a specific one:
+
+| Adds points | Takes points away |
+|---|---|
+| Very short, such as 3 words or fewer | A number |
+| Starts with a broad verb like "build", "make" or "fix" | A quoted phrase |
+| A broad noun like "app", "dashboard" or "landing page" | A code identifier, such as `userId` or `--force` |
+| Filler like "stuff" or "something" | A proper noun, such as a product or person |
+| A quality word like "better", "cleaner" or "modern" | Constraint words like "without", "only" or "so that" |
+| "It" or "this" at the start of a session, with nothing to point to | Asking a question, or running past 15 words |
+
+A low score passes and sends right away. In normal mode, any other score goes to Haiku, which reads only the prompt and either says it's fine or writes one question with 2 to 4 answers. If Haiku is slow or fails, your prompt goes through. That call counts toward your session's usage.
+
+## What does the prompt check never interrupt?
+
+Anything that already carries its own context, or that you didn't type. These always go straight through:
+
+- Slash commands
+- Short replies in the middle of a task, 12 words or fewer, such as "yes" or "fix it"
+- Prompts with a file, a link, an error message or a code block
+- Prompts of 300 characters or more, or 4 lines or more, which already hold a brief
+- The same prompt twice
+- A session where pepper me already ran
+- Prompts a plugin, a schedule or another session sent
+
+A prompt with an image or file attached is sent as is, because attachments can't go back in the box. If it looked vague, a short note shows the question it would have asked.
+
+## How well does the prompt check work?
+
+On the repo's test prompts, normal mode interrupted none of the fine prompts. It caught 96 of 100 vague prompts on the set used to tune the rules, and 41 of 50 on a set written without seeing them.
+
+| Test set | Fine prompts interrupted | Vague prompts caught | Short replies interrupted |
+|---|---|---|---|
+| Tuning set (200 prompts) | 0 of 100 | 96 of 100 | 0 of 20 |
+| Held-out set (100 prompts) | 0 of 50 | 41 of 50 | 0 of 8 |
+
+These are the results from 2026-12-26, recorded in `tests/prompt-check/README.md`. Every prompt was written for the tests, so none are real user prompts. Run `node scripts/prompt-check-score.mts` to score them yourself. It needs Node 22.18 or later and the `claude` CLI.
+
+Quiet mode, which uses the local rules alone, also interrupted no fine prompts. It caught 83 of 100 on the tuning set but only 18 of 50 on the held-out set. Quiet mode misses most vague prompts that are worded in unusual ways.
+
+## How is it different from other prompt improvers for Claude Code?
+
+It asks one question and keeps your words. Other tools rewrite the prompt, or have a model check every prompt.
+
+| Tool | What it does to a vague prompt |
+|---|---|
+| Pepper Me prompt check | Asks one question, adds your answer as one line, and leaves the rest as typed. Local rules clear most prompts with no model call. |
+| [Claude Code Prompt Improver](https://github.com/severity1/claude-code-prompt-improver) | Sends a short evaluation prompt on every prompt. For a vague one, it researches the project and asks 1 to 6 grounded questions. |
+| [prompt-preflight](https://github.com/AnotherSamWithADream/prompt-preflight) | Runs a Haiku pass that rewrites your prompt into a clearer one before the main model sees it. |
+
+Both other tools were checked against their READMEs in December 2026. If you want the agent to research before it asks, the Prompt Improver goes further. If you want the whole prompt rewritten for you, prompt-preflight does that. If you want your own words sent with one fact added, use the prompt check.
+
+## How do you turn the prompt check down or off?
+
+Set `prompt_check.mode` in `~/.pepper-me/config.json`:
+
+```json
+{
+  "prompt_check": {
+    "mode": "quiet"
+  }
+}
+```
+
+- `normal` is the default: local rules, then the model step.
+- `quiet` asks only on clearly vague prompts, with ready-made questions and no model call.
+- `off` never asks.
+
+It's read from `~/.pepper-me/config.json` only, never from a project config. A change applies on your next prompt. No prompt text is logged or saved. The debug log gets only the model's verdict and how long it took.
+
+## How do you install the prompt check?
+
+Install the Claude Code plugin. The prompt check runs only in Claude Code, and only from the plugin. Installing with skills.sh gets you the skills without it.
+
+Run these one at a time in Claude Code:
+
+```text
+/plugin marketplace add ron-myers/pepper-me
+```
+
+```text
+/plugin install pepper-me@pepper-me
+```
+
+Other agents and desktop apps are under [Install](/#install). The full reference is on the [prompt check page](/skills/pepper-me/prompt-check).
+
+For the habit behind it, see [how to make Claude ask clarifying questions before it codes](/articles/make-ai-agent-ask-questions-before-coding) and [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent). More on this topic in [Better prompts](/topics/prompting).
+
+## FAQ
+
+### Does the prompt check rewrite my prompt?
+
+No. Your words are sent as you typed them. Picking an answer adds one line to the end, made of the question and your answer.
+
+### Does it slow down every prompt?
+
+No. Local rules clear most prompts with no delay and no model call. The rest wait up to 2 seconds for Haiku, and a slow or failed call lets the prompt through.
+
+### Does it work in Cursor, Codex or Claude Desktop?
+
+No. The prompt check is a Claude Code mod that comes with the Claude Code plugin. In other agents, type `pepper me` before a task to get the full kickoff.

@@ -96,6 +96,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/how-to-brief-an-ai-coding-agent.mdx'),
   },
+  {
+    slug: 'prompt-check-claude-code',
+    title: 'How to improve prompts before sending them in Claude Code',
+    description:
+      'Catch a vague prompt when you press Enter in Claude Code: one question, 2 to 4 answers, your pick added as one line. How the Pepper Me prompt check decides.',
+    topic: 'prompting',
+    kind: 'guide',
+    query: 'improve prompts before sending claude code',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: 'Does the prompt check rewrite my prompt?',
+        a: 'No. Your words are sent as you typed them. Picking an answer adds one line to the end, made of the question and your answer.',
+      },
+      {
+        q: 'Does it slow down every prompt?',
+        a: 'No. Local rules clear most prompts with no delay and no model call. The rest wait up to 2 seconds for Haiku, and a slow or failed call lets the prompt through.',
+      },
+      {
+        q: 'Does it work in Cursor, Codex or Claude Desktop?',
+        a: 'No. The prompt check is a Claude Code mod that comes with the Claude Code plugin. In other agents, type `pepper me` before a task to get the full kickoff.',
+      },
+    ],
+    body: () => import('@/content/articles/prompt-check-claude-code.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
