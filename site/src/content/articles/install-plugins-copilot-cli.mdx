@@ -1,0 +1,124 @@
+Copilot CLI plugins install from a marketplace in two commands. Add the marketplace with `copilot plugin marketplace add OWNER/REPO`, then install with `copilot plugin install PLUGIN@MARKETPLACE`. For Pepper Me that's `copilot plugin marketplace add ron-myers/pepper-me`, then `copilot plugin install pepper-me@pepper-me`. Check it with `copilot plugin list` and `/skills list`.
+
+The Copilot steps below come from GitHub's docs: [Finding and installing plugins](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing), [Plugins for GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-cli-plugins), the [CLI plugin reference](https://docs.github.com/en/copilot/reference/cli-plugin-reference) and [Adding agent skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills), all checked December 2026. The Pepper Me details come from its repo. Pepper Me is the example throughout.
+
+## How do you install Copilot CLI plugins?
+
+Register the marketplace once, then install plugins from it by name. Both commands run in your terminal. Inside a session, the same commands start with `/plugin`.
+
+1. Add the marketplace. It accepts `OWNER/REPO`, `OWNER/REPO#ref`, a Git URL or a local path:
+
+   ```sh
+   copilot plugin marketplace add ron-myers/pepper-me
+   ```
+
+2. Install the plugin as `PLUGIN-NAME@MARKETPLACE-NAME`:
+
+   ```sh
+   copilot plugin install pepper-me@pepper-me
+   ```
+
+   Those two lines are the GitHub Copilot CLI row in Pepper Me's README, word for word.
+3. Start a new Copilot CLI session, or enter `/skills reload` in the one you're in, so the plugin's skills load.
+
+GitHub's docs also list direct installs from a repo, a Git URL or a local path. They mark that route as deprecated, so use a marketplace.
+
+## Why is it pepper-me@pepper-me?
+
+The part after `@` is the marketplace's name, and it comes from the marketplace file. GitHub's docs say the name is taken "from the `name` field in its `marketplace.json` file, not from the repository name." Pepper Me's marketplace file names itself `pepper-me` and lists one plugin, also called `pepper-me`.
+
+Copilot CLI looks for `marketplace.json` in four places, in this order: the repo root, `.plugin/`, `.github/plugin/` and `.claude-plugin/`. Pepper Me keeps its file in `.claude-plugin/`, so the same file serves Claude Code and Copilot CLI. The changelog says "GitHub Copilot CLI installs from the existing Claude marketplace file."
+
+## Which marketplace comes with Copilot CLI?
+
+One. The docs say "Copilot CLI includes the `awesome-copilot` marketplace by default," and the reference adds that it "can't be removed." Browse it with `copilot plugin marketplace browse awesome-copilot`. Any other marketplace, including `github/copilot-plugins`, needs `marketplace add` first.
+
+## How to check it worked
+
+List the plugins, then list the skills.
+
+1. Run `copilot plugin list` and check that `pepper-me` appears.
+2. Start a session and enter `/skills list`. From the terminal, `copilot skill list` does the same.
+3. Look for `pepper-me` in the list. If you were already in a session, enter `/skills reload` first.
+4. Type `pepper me` and a task. Pepper Me should start its kickoff questions.
+
+Installed plugins live in `~/.copilot/installed-plugins/MARKETPLACE/PLUGIN-NAME`, so Pepper Me lands in `~/.copilot/installed-plugins/pepper-me/pepper-me`. If the folder is there but the skill isn't, start a fresh session.
+
+## What can a Copilot CLI plugin contain?
+
+Skills, agents, hooks and MCP servers, plus a manifest. The docs describe a plugin as "a directory with a specific structure and a `plugin.json` manifest file." Inside it:
+
+| Part | Where it goes |
+|---|---|
+| Skills | `skills/<name>/SKILL.md` |
+| Agents | `*.agent.md` files in `agents/` |
+| Hooks | `hooks.json` in the plugin root or in `hooks/` |
+| MCP servers | `.mcp.json`, or `mcp.json` in the Agent Plugins 1.0 layout |
+
+Pepper Me keeps its skills in `skills/`, the folder the docs name.
+
+## Can Copilot CLI use skills without a plugin?
+
+Yes. Copy a skill folder, the one with `SKILL.md`, into a skills directory. Per GitHub's docs, project skills go in `.github/skills`, `.claude/skills` or `.agents/skills` in the repo. Personal skills go in `~/.copilot/skills` or `~/.agents/skills`. Project skills load first, then personal ones, then plugin skills.
+
+For every agent's skills folder in one table, see [how to install agent skills in every major agent](/articles/install-agent-skills-every-agent).
+
+## How do Pepper Me's questions work in Copilot CLI?
+
+As numbered questions with lettered options. Pepper Me's Copilot note says to use "numbered questions, lettered options, recommended option marked," and to use a structured question tool instead if the session exposes one, with the same options.
+
+Pepper Me: skills that give your agent the context it needs. A kickoff in Copilot CLI looks like this:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add a CSV export to the reports page.' },
+    {
+      from: 'agent',
+      lines: [
+        '1. Who can export?',
+        '   a) Admins only (Recommended)',
+        '   b) Every signed-in user',
+        '2. Which columns?',
+        '   a) What the table shows (Recommended)',
+        '   b) Every field on the record',
+      ],
+    },
+    { from: 'you', text: '1a 2a' },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as cards you tap.
+
+A few other things differ from Claude Code. When `pepper-me-init` links `PROJECT.md`, it uses `AGENTS.md` or `.github/copilot-instructions.md`. Other-session lookup reads Claude Code transcripts, so it works in Claude Code only, and on Copilot CLI the skills use the repo and memory instead. The [pepper-me skill page](/skills/pepper-me) shows the full kickoff.
+
+## How do you update or remove Copilot CLI plugins?
+
+Each action has its own `copilot plugin` command.
+
+| Action | Command |
+|---|---|
+| Update one | `copilot plugin update PLUGIN-NAME` |
+| Update all | `copilot plugin update --all` |
+| Turn off | `copilot plugin disable PLUGIN-NAME` |
+| Turn on | `copilot plugin enable PLUGIN-NAME` |
+| Uninstall | `copilot plugin uninstall PLUGIN-NAME` |
+| Refresh marketplaces | `copilot plugin marketplace update` |
+| Remove a marketplace | `copilot plugin marketplace remove NAME` |
+
+The docs say "`disable` turns off a plugin without uninstalling it." Removing a marketplace is refused while its plugins are still installed, unless you pass `--force`.
+
+For other agents, see [how to install Gemini CLI extensions](/articles/install-extensions-gemini-cli) and [how to install skills in Cursor](/articles/install-skills-cursor). For Copilot in VS Code, Visual Studio or JetBrains, see the [desktop install page](/install/desktop#github-copilot-in-vs-code). More guides are in the [install topic hub](/topics/install), and every agent's one-line command is in the [install section](/#install).
+
+## FAQ
+
+### What is the default marketplace in Copilot CLI?
+
+awesome-copilot. It ships with Copilot CLI and can't be removed. Every other marketplace needs copilot plugin marketplace add before you can install from it.
+
+### Where does Copilot CLI install plugins?
+
+In ~/.copilot/installed-plugins/, in a folder per marketplace and plugin. Pepper Me installs to ~/.copilot/installed-plugins/pepper-me/pepper-me.
+
+### Does Copilot CLI read Claude Code plugin marketplaces?
+
+It reads the marketplace file. Copilot CLI looks for marketplace.json in .claude-plugin/ as well as its own locations. Pepper Me uses that one file for both agents.
