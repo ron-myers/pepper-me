@@ -95,7 +95,7 @@ function jsonLd(article: Article) {
   if (article.kind === 'glossary') {
     graph.push({
       '@type': 'DefinedTerm',
-      name: article.query,
+      name: article.term ?? article.query,
       description: article.description,
       url,
       inDefinedTermSet: `${SITE_URL}/topics/${article.topic}`,

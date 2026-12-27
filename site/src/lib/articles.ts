@@ -31,6 +31,8 @@ export type Article = {
   kind: ArticleKind
   // The search query the piece answers. Used in keywords and, for glossary entries, as the term.
   query: string
+  // Glossary entries: the term itself, such as 'agent skills'. Defaults to query.
+  term?: string
   // ISO dates, YYYY-MM-DD.
   date: string
   updated?: string
@@ -866,6 +868,32 @@ const ARTICLES: Article[] = [
       },
     ],
     body: () => import('@/content/articles/clarifying-questions-prompt-vs-skill.mdx'),
+  },
+  {
+    slug: 'what-are-agent-skills',
+    title: "What are agent skills? A definition with a real example",
+    description:
+      "What are agent skills? Folders with a SKILL.md file that teach an AI agent one kind of task. How they load, how they differ from MCP, and where they run.",
+    topic: 'agent-skills',
+    kind: 'glossary',
+    query: "what are agent skills",
+    term: 'agent skills',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Are agent skills only for Claude?",
+        a: "No. The format is an open standard, and agents such as Codex and Cursor read it too. Pepper Me's README gives install steps for its four skills on 15 agents, all from the same folder.",
+      },
+      {
+        q: "Is a skill the same as a plugin?",
+        a: "No. A skill is the folder of instructions. A plugin is how some agents package and install skills, often with other parts such as hooks. Pepper Me's Claude Code plugin installs every skill in the repo.",
+      },
+      {
+        q: "Can I install a skill without a plugin manager?",
+        a: "Yes. Copy the skill folder into the folder your agent reads, such as `~/.claude/skills/` for Claude Code or `~/.agents/skills/` for Codex.",
+      },
+    ],
+    body: () => import('@/content/articles/what-are-agent-skills.mdx'),
   },
 ]
 
