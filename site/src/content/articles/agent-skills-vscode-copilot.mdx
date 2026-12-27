@@ -1,0 +1,137 @@
+VS Code Copilot agent skills are folders with a `SKILL.md` that Copilot loads when your request matches them. For the Copilot agent, put the folder in `.github/skills/` in your project or `~/.copilot/skills/` for every project, or install a plugin that carries skills. Then type `/` in the chat input to find and run one.
+
+Every step below is from Microsoft's [Use Agent Skills in VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills), [Agent Skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference), [Agent plugins](https://code.visualstudio.com/docs/agent-customization/agent-plugins) and [Custom instructions](https://code.visualstudio.com/docs/agent-customization/custom-instructions) pages, and GitHub's [Copilot feature matrix](https://docs.github.com/en/copilot/reference/copilot-feature-matrix), all checked December 2026. Pepper Me is the example throughout.
+
+## Where does VS Code Copilot look for agent skills?
+
+It depends on which agent harness the chat runs. VS Code's reference gives one project folder and one personal folder per harness, and says the list isn't every folder a harness reads.
+
+| Harness | Project | Personal |
+|---|---|---|
+| Copilot | `.github/skills/` | `~/.copilot/skills/` |
+| Claude | `.claude/skills/` | `~/.claude/skills/` |
+| Codex | `.agents/skills/` | `~/.agents/skills/` |
+| Local (deprecated) | `.github/skills/` | `~/.copilot/skills/` |
+
+Local sessions also read `.claude/skills/` and `.agents/skills/` and their home-folder versions. The docs say the Local harness "will be removed in February 2027," so don't rely on those extra folders for Copilot. GitHub's feature matrix lists agent skills from VS Code 1.108.0.
+
+Older guides tell you to turn on a `chat.useAgentSkills` setting. VS Code's current skills pages don't mention it.
+
+## How do you add a skill in VS Code?
+
+You can install a plugin that carries skills, or copy a skill folder yourself. Pepper Me works both ways.
+
+### Install as a plugin
+
+1. Turn on the `chat.plugins.enabled` setting.
+2. Run **Chat: Install Plugin from Source** from the Command Palette.
+3. Enter the repo URL:
+
+   ```text
+   https://github.com/ron-myers/pepper-me
+   ```
+
+Or open the Agent Customizations editor with **Chat: Open Customizations**, select **Plugins**, then the **+** next to **User** or **Workspace**, and enter the same URL.
+
+The docs warn that plugins can include hooks and MCP servers that run code on your machine. Which plugins you can install also depends on the harness and your organization's policy.
+
+### Install by copying the folder
+
+Copy the skill's whole folder. A skill can read files that sit next to its `SKILL.md`. Pepper Me's interview skill reads `references/shared.md` from its own folder, for example.
+
+1. Clone the repo, or download it.
+2. Copy the folder into `~/.copilot/skills/` for every project, or `.github/skills/` in one:
+
+   ```sh
+   git clone https://github.com/ron-myers/pepper-me.git
+   mkdir -p ~/.copilot/skills
+   cp -r pepper-me/skills/pepper-me ~/.copilot/skills/
+   ```
+
+3. Start a fresh chat. The docs suggest a fresh chat with the right harness and workspace to check a skill.
+
+To write your own instead, open **Chat: Open Customizations**, go to the **Skills** tab, and select **New Skill** next to **Workspace** or **User**. VS Code creates the `SKILL.md` for you.
+
+## How to check it worked
+
+Open **Chat: Open Customizations** and go to the **Skills** tab. Your skill should be listed. Then type `/` in the chat input and pick it.
+
+Plugin skills take the plugin's name as a prefix, so Pepper Me installed as a plugin runs as `/pepper-me:pepper-me`. A copied folder runs as `/pepper-me`. You can also type `pepper me` with a task and let the agent load it:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+      note: 'In Copilot the options can arrive as a lettered list you answer in text.',
+    },
+  ]}
+/>
+
+If the agent reads your request back like this before it asks anything, the skill is running. This exchange is the opening of the transcript in Pepper Me's README.
+
+## Why isn't my skill showing in VS Code?
+
+Check these in order:
+
+1. **The name doesn't match the folder.** `name` must be lowercase letters, numbers and hyphens, up to 64 characters, and must match the parent folder's name. The docs say an invalid name makes the skill "silently fail to load."
+2. **It's in another harness's folder.** A skill in `.claude/skills/` loads for the Claude harness. For the Copilot harness, use `.github/skills/` or `~/.copilot/skills/`.
+3. **The chat started before you added it.** Start a fresh chat.
+4. **It's hidden from the menu.** `user-invocable: false` keeps a skill out of the `/` menu, though the agent can still load it.
+5. **It only runs when called.** `disable-model-invocation: true` means the agent never loads it on its own. Type `/` and pick it.
+
+The docs also say a skill being installed doesn't guarantee the agent picks it for every request that fits. Calling it with `/` always works. For writing descriptions agents act on, see [how to write a SKILL.md agents follow](/articles/how-to-write-a-skill-md).
+
+## What's the difference between custom instructions and skills in Copilot?
+
+Custom instructions set standards that apply to every request. Skills teach a workflow the agent loads when a task needs it. VS Code's docs put it this way:
+
+| Part | Custom instructions | Skills |
+|---|---|---|
+| Purpose | Coding standards and guidelines | Specialized capabilities and workflows |
+| Content | Text only | Instructions plus scripts, examples and resources |
+| When it applies | Always, or by file pattern | On demand, when the task matches |
+
+Use instructions for project conventions, review rules and commit-message style. Use a skill for a multi-step workflow such as testing, debugging or a kickoff before work. For the project files agents read every session, see the [AGENTS.md guide](/articles/agents-md-guide).
+
+## What works differently for Pepper Me in Copilot?
+
+Pepper Me's skills are written for Claude Code. The `pepper-me` skill tells any other agent to also read its own note, and for Copilot that's `references/copilot-tools.md`. The note is written for GitHub Copilot CLI.
+
+| Part | In Copilot |
+|---|---|
+| Questions | Numbered questions with lettered options and the recommended one marked, unless the session has a structured question tool |
+| Instructions file | `pepper me init` links `PROJECT.md` from `AGENTS.md`, or `.github/copilot-instructions.md` |
+| Other-session lookup | Unavailable. It reads Claude Code transcripts. Set `other_sessions.enabled` to `false` |
+| Prompt check | Not available. It comes only with the Claude Code plugin |
+
+## What can you do after Pepper Me is installed?
+
+Pepper Me: skills that give your agent the context it needs. Once it's installed, try it on your next task:
+
+- `pepper me` runs a kickoff for one task and ends with a brief you approve. See the [pepper-me skill page](/skills/pepper-me).
+- `pepper me init` interviews you once and writes `PROJECT.md`, so later sessions start with your project's context.
+
+For other editors, see [how to install skills in Cursor](/articles/install-skills-cursor) and [how to install skills in Claude Code](/articles/install-skills-claude-code). Copilot in Visual Studio and JetBrains IDEs has its own steps in the [desktop install guide](/install/desktop). Copilot CLI and every other agent's command is in the [install section](/#install), and more guides are in the [install hub](/topics/install).
+
+## FAQ
+
+### Where do I put agent skills for GitHub Copilot in VS Code?
+
+For the Copilot harness, put each skill folder in `.github/skills/` in your project or `~/.copilot/skills/` for every project. The Claude harness reads `.claude/skills/`, and the Codex harness reads `.agents/skills/`.
+
+### Do I need to turn on a setting for agent skills in VS Code?
+
+VS Code's current skills docs don't mention one. Plugins need the `chat.plugins.enabled` setting. Running a skill in a subagent with `context: fork` needs `github.copilot.chat.skillTool.enabled`.
+
+### How do I run a skill in Copilot chat?
+
+Type `/` in the chat input and pick the skill, and add any text after it. Plugin skills show as `/plugin-name:skill-name`. The agent can also load a skill on its own when your request matches its description.

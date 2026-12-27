@@ -602,6 +602,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-skills-cursor.mdx'),
   },
+  {
+    slug: 'agent-skills-vscode-copilot',
+    title: "Agent skills in VS Code with GitHub Copilot",
+    description:
+      "VS Code Copilot agent skills: where SKILL.md folders go for each harness, how to install a skill plugin, run it with /, and how skills differ from instructions.",
+    topic: 'install',
+    kind: 'install',
+    query: "vs code copilot agent skills",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Where do I put agent skills for GitHub Copilot in VS Code?",
+        a: "For the Copilot harness, put each skill folder in `.github/skills/` in your project or `~/.copilot/skills/` for every project. The Claude harness reads `.claude/skills/`, and the Codex harness reads `.agents/skills/`.",
+      },
+      {
+        q: "Do I need to turn on a setting for agent skills in VS Code?",
+        a: "VS Code's current skills docs don't mention one. Plugins need the `chat.plugins.enabled` setting. Running a skill in a subagent with `context: fork` needs `github.copilot.chat.skillTool.enabled`.",
+      },
+      {
+        q: "How do I run a skill in Copilot chat?",
+        a: "Type `/` in the chat input and pick the skill, and add any text after it. Plugin skills show as `/plugin-name:skill-name`. The agent can also load a skill on its own when your request matches its description.",
+      },
+    ],
+    body: () => import('@/content/articles/agent-skills-vscode-copilot.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
