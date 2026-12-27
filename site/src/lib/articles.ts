@@ -2243,6 +2243,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/task-brief-questions-checklist.mdx'),
   },
+  {
+    slug: 'decision-log-template',
+    title: "Decision log template for AI agents",
+    description:
+      "A copyable decision log template for AI agents, with a dated table of decisions, answers and sources, real rows from our repo and how to record a change.",
+    topic: 'context-files',
+    kind: 'template',
+    query: "decision log template",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "How is a decision log different from an ADR?",
+        a: "An architecture decision record is a short file per decision with context, the decision, status and consequences. A decision log puts one row per decision in a single table, which is easier for an agent to read in one pass.",
+      },
+      {
+        q: "Should I delete old decisions?",
+        a: "No. Keep them and add a new row when an answer changes. The old row plus the new one shows the agent what changed and when.",
+      },
+      {
+        q: "How many decisions is too many for a context file?",
+        a: "When the table gets long, keep each answer short and link to the issue or doc that holds the detail. Pepper Me's init skill aims to keep all of PROJECT.md under about 150 lines.",
+      },
+    ],
+    body: () => import('@/content/articles/decision-log-template.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
