@@ -2568,6 +2568,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-plugins-grok-build.mdx'),
   },
+  {
+    slug: 'agents-md-vs-readme',
+    title: "AGENTS.md vs README: who each file is for",
+    description:
+      "In AGENTS.md vs README, the README tells people what a project is and how to start, and AGENTS.md tells agents how to work in it. Here is what goes where.",
+    topic: 'context-files',
+    kind: 'comparison',
+    query: "agents.md vs readme",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Can AGENTS.md replace the README?",
+        a: "No. People still need a README to learn what the project is and how to start. AGENTS.md is written for agents doing the work, so it skips the parts a newcomer needs.",
+      },
+      {
+        q: "Does AGENTS.md need special fields?",
+        a: "No. The agents.md FAQ says it is standard Markdown with any headings you like. The agent reads the text as written.",
+      },
+      {
+        q: "Should my README link to AGENTS.md?",
+        a: "It can. A one-line mention under contributing tells human contributors where the agent rules live, so they can update both when something changes.",
+      },
+    ],
+    body: () => import('@/content/articles/agents-md-vs-readme.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
