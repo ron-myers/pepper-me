@@ -1,0 +1,106 @@
+Conductor runs Claude Code plugins and skills through the agents it hosts. Install a plugin or skill for Claude Code or Codex the usual way, and every Conductor workspace that runs that agent picks it up. Conductor's changelog says commands installed via plugins work, and its docs say Codex, Claude Code and OpenCode can use skills.
+
+The Conductor details below come from its docs and changelog: [Agent modes](https://www.conductor.build/docs/concepts/agent-modes), [Harnesses](https://www.conductor.build/docs/reference/harnesses), [Isolated workspaces](https://www.conductor.build/docs/concepts/workspaces-and-branches), [changelog 0.25.0](https://www.conductor.build/changelog/0.25.0-workspace-storage-improvements-ai-response-metadata-and-slash-commands) and [changelog 0.57.0](https://www.conductor.build/changelog/0.57.0-sync-agent-configs), all checked December 2026. Pepper Me is the example throughout.
+
+## What is Conductor?
+
+A Mac app for running coding agents side by side. Its docs say "Conductor lets you run Claude Code, Codex, Cursor, OpenCode, Muse Code, and Antigravity in parallel." Each run gets its own workspace, which the docs describe as "a separate, git-backed copy of a project for one stream of work." Conductor makes these with Git worktrees, one branch per workspace.
+
+Conductor is free. The docs say "We do not bill or resell model usage," so each agent bills through its own provider.
+
+## Do Claude Code plugins work in Conductor?
+
+Yes. Changelog 0.25.0 says "Claude Code's default slash commands now work in Conductor! Commands installed via Plugins work as well." Conductor runs Claude Code itself, so a plugin you install for Claude Code is there in Conductor's Claude Code chats.
+
+Skills work the same way. The Agent modes page says "Codex, Claude Code, and OpenCode can use skills in Conductor." Each agent reads skills from its usual folders. Conductor doesn't add a folder of its own.
+
+## How do you install Claude Code plugins for Conductor?
+
+Install them for the agent, then open a chat in a workspace.
+
+1. Install Pepper Me for the agent you run. For Claude Code, in a Claude Code chat:
+
+   ```text
+   /plugin marketplace add ron-myers/pepper-me
+   /plugin install pepper-me@pepper-me
+   ```
+
+   For any agent, `npx skills add ron-myers/pepper-me` works from a terminal. You can also copy `skills/pepper-me` into `~/.claude/skills/` for Claude Code or `~/.agents/skills/` for Codex.
+2. To share skills between Claude Code and Codex, open **Settings > General** and click **Sync Agent Configs**.
+3. In a workspace, start a new Claude Code or Codex chat.
+
+Changelog 0.57.0 says the sync button copies "skills, slash commands, and MCP servers between Claude Code and Codex." It doesn't mention instruction files like `CLAUDE.md` or `AGENTS.md`, so keep those in the repo.
+
+## How to check it worked
+
+Look for the skill in a chat.
+
+1. Open a Claude Code or Codex chat in any workspace.
+2. Type `/` in the composer. A Claude Code plugin skill shows as `/pepper-me:pepper-me`.
+3. Type `pepper me` and a task. Pepper Me should start its kickoff questions.
+
+If it's missing, check which binary Conductor runs. Its docs say "Claude Code, Codex, OpenCode, and Muse Code come bundled in Conductor." If your setup depends on the copy on your system, **Settings > Advanced** has options to use the system Claude Code or Codex from your `PATH`.
+
+## Which Conductor agents can use skills?
+
+Three of the six, per the docs. This table sums up what Conductor says about each:
+
+| Agent | Skills in Conductor |
+|---|---|
+| Claude Code | Yes, plus plugin commands |
+| Codex | Yes |
+| OpenCode | Yes |
+| Muse Code | Skills appear as slash commands. No Conductor skills list |
+| Antigravity | No Conductor skills list |
+| Cursor | Not stated. Cursor runs over the Cursor API |
+
+## Where should skills live for Conductor workspaces?
+
+In the repo when the whole team needs them. Each workspace is a Git checkout of your project, so skills committed under `.claude/skills/` or `.agents/skills/` come along in every workspace. Skills in your home folder reach every local workspace for that agent.
+
+Cloud workspaces are less clear. Conductor's docs don't say whether skills in your home folder reach them. Committing the skill to the repo avoids the question.
+
+The docs say the same about guidance: "For durable guidance, use Repository Settings or checked-in instruction files such as `AGENTS.md`, `CLAUDE.md`, or skills."
+
+## Why use Pepper Me with parallel agents?
+
+Parallel agents each start cold. Every workspace is a fresh chat, and each one guesses at the same open questions unless the answers live somewhere they all read. We wrote more on that in [running parallel Claude Code agents without drift](/articles/context-across-parallel-agents).
+
+Pepper Me: skills that give your agent the context it needs. `pepper me init` writes a `PROJECT.md` you commit, so the agent reads it in every workspace, and `pepper me` runs a short kickoff before a task. Claude Code asks with its built-in question tool, so the options come as choices you pick:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add a CSV export to the reports page.' },
+    {
+      from: 'agent',
+      lines: ['Who can export?'],
+      chips: [{ label: 'Admins only (Recommended)' }, { label: 'Every signed-in user' }],
+    },
+    { from: 'you', text: 'Admins only (Recommended)' },
+    {
+      from: 'agent',
+      lines: ['Which columns?'],
+      chips: [{ label: 'What the table shows (Recommended)' }, { label: 'Every field on the record' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+Pepper Me's other-session lookup reads Claude Code transcripts, so it works in Claude Code only. In a Conductor Claude Code chat it can look up other Claude Code sessions. In Codex chats the skills use the repo and memory instead. The [pepper-me skill page](/skills/pepper-me) shows the full kickoff, and the [desktop install page](/install/desktop#conductor) has the short version of these steps.
+
+For more agents, see [how to install agent skills in every major agent](/articles/install-agent-skills-every-agent). More guides are in the [install topic hub](/topics/install), and every agent's one-line command is in the [install section](/#install).
+
+## FAQ
+
+### Does Conductor have its own skills folder?
+
+No. Conductor runs Claude Code, Codex and other agents, and each one reads skills from its own folders. Install the skill for the agent and Conductor's workspaces pick it up.
+
+### Can Conductor share skills between Claude Code and Codex?
+
+Yes. Click Sync Agent Configs in Settings > General. It copies skills, slash commands and MCP servers between Claude Code and Codex.
+
+### Is Conductor free?
+
+Yes. Conductor doesn't bill or resell model usage, so each agent bills through its own provider account or API key.
