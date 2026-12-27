@@ -1841,6 +1841,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/custom-instructions-vs-skills.mdx'),
   },
+  {
+    slug: 'claude-code-vs-claude-desktop',
+    title: "Claude Code vs Claude Desktop for people who don't code",
+    description:
+      "Claude Desktop holds chat, Cowork and a Code tab, and the Code tab is Claude Code. What each is good at for people who don't code, and how to pick one.",
+    topic: 'beyond-code',
+    kind: 'comparison',
+    query: "claude code vs claude desktop",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Is Claude Code included in Claude Desktop?",
+        a: "Yes. Claude Code is the Code tab in Claude Desktop. Open the app, sign in and click Code. With a claude.ai account you need a paid plan to use it.",
+      },
+      {
+        q: "Do I need to use the terminal for Claude Code?",
+        a: "No. The Code tab in Claude Desktop runs Claude Code in a window, with a diff view, a browser preview and a sidebar of sessions. The terminal is one more way to run it.",
+      },
+      {
+        q: "What is Cowork in Claude Desktop?",
+        a: "Cowork brings Claude Code's way of working to tasks beyond coding, like organizing files, combining research and building spreadsheets or decks. It can read and write files on your computer and needs a paid plan.",
+      },
+    ],
+    body: () => import('@/content/articles/claude-code-vs-claude-desktop.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

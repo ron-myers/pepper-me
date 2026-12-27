@@ -1,0 +1,92 @@
+Claude Code vs Claude Desktop is mostly a choice of window. Claude Desktop is the app, with chat, Cowork and a Code tab. The Code tab is Claude Code. If you don't code, start with chat or Cowork for documents and research, and open the Code tab when you want Claude to build or change a project's files.
+
+| Question | Chat and Cowork in Claude Desktop | Claude Code (Code tab or terminal) |
+|---|---|---|
+| Best for | Writing, research, documents, spreadsheets | Building and changing software projects |
+| Works on | Files you share or a folder you give it | A project folder or a GitHub repo |
+| Shows you | Finished files and answers | Each change, file by file, before you keep it |
+| Terminal needed | No | No, in the Code tab |
+| Plans | Chat on every plan. Cowork on paid plans | A paid plan for the Code tab |
+| Skills | Uploaded to your Claude account | Plugins and skill folders on your computer |
+
+The details below come from Anthropic's [Claude Code desktop docs](https://code.claude.com/docs/en/desktop), [Claude Code overview](https://code.claude.com/docs/en/overview), [Install Claude Desktop](https://support.claude.com/en/articles/10065433-install-claude-desktop) and [Get started with Claude Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), all checked December 2026.
+
+## What is Claude Desktop?
+
+The Claude app for your computer. Anthropic says it's "available on macOS, Windows, and Linux (beta)." It holds three ways to work. The desktop docs put it this way: "In the Claude Desktop app, Claude Code is the **Code** tab. The app also has chat and Cowork, which handles longer agentic work."
+
+Cowork is the part most non-developers miss. Anthropic says it "brings Claude Code's agentic capabilities to knowledge work beyond coding," and that it "uses the same agentic architecture that powers Claude Code, with no terminal required." On desktop, "Claude can read from and write to your local files without manual uploads or downloads." Anthropic lists it as "available to paid Claude plans (Pro, Max, Ultra, Team, Enterprise) only."
+
+## What is Claude Code?
+
+Anthropic's coding agent. The overview calls it "an agentic coding tool that reads your codebase, edits files, runs commands, and integrates with your development tools." It "runs on several surfaces: the terminal, IDE extensions, a desktop app, and the web."
+
+So you don't have to pick between Claude Code and Claude Desktop. The desktop app includes Claude Code. To use it, "launch Claude, sign in, and click the **Code** tab." With a claude.ai account, "you need a paid subscription to use the Code tab."
+
+## Should a non-developer use Claude Code?
+
+Yes, when the job is to build something. A small internal tool, a landing page, a script that tidies a spreadsheet. Claude Code writes and runs the code. Your job is to say what you want, who it's for and what done looks like. We cover that in [coding agents for non-developers](/articles/coding-agents-for-non-developers).
+
+The Code tab makes it easier than the terminal:
+
+- **You see every change.** "After Claude makes changes to your code, the diff view lets you review modifications file by file before creating a pull request."
+- **You can see the result.** "Claude can start a dev server and open it in the Browser pane to verify its changes."
+- **You can run several jobs.** "The sidebar lists your sessions and lets you run several in parallel."
+
+If the job is a document, a summary or a spreadsheet, chat or Cowork fits better.
+
+## When should you use chat or Cowork instead?
+
+When the output is a file you'll read, send or present. Anthropic lists Cowork use cases like file organization, research synthesis, spreadsheets and presentations, and says it's "designed for complex, multi-step work that benefits from file access and extended execution time."
+
+Anthropic is also merging the two. Its help center says chat and Cowork are becoming one experience, so "you don't need to decide which option suits your task before getting started." Until it reaches your account, the page says to "keep using chat and Claude Cowork as you do today."
+
+A rough guide:
+
+| You want to | Use |
+|---|---|
+| Ask a question or draft text | Chat |
+| Sort a folder, build a deck, combine research | Cowork |
+| Plan a project before anyone builds it | Chat or Cowork |
+| Build or change an app, site or script | The Code tab |
+
+## Do skills work in both?
+
+Yes, but they install in different places. Chat and Cowork use skills on your Claude account, uploaded as a ZIP under **Customize > Skills**. The Code tab reads Claude Code's plugins and skill folders on your computer. Our guides cover both: [add skills to Claude Desktop](/articles/add-skills-to-claude-desktop) for chat, and [skills in the Claude Desktop Code tab](/articles/claude-desktop-code-tab-skills) for Claude Code.
+
+Pepper Me: skills that give your agent the context it needs. It runs in both places. In chat, it helps you plan, with a short kickoff that ends in a brief you approve. In the Code tab, it asks the same kind of questions before Claude builds anything:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Build a page where customers can book a call with us.' },
+    {
+      from: 'agent',
+      lines: ['How should bookings reach you?'],
+      chips: [{ label: 'Email me each booking (Recommended)' }, { label: 'Add them to a spreadsheet' }, { label: 'Both' }],
+    },
+    { from: 'you', text: 'Email me each booking (Recommended)' },
+    {
+      from: 'agent',
+      lines: ['What times can people book?'],
+      chips: [{ label: 'Weekdays, 9 to 5 (Recommended)' }, { label: 'I\u2019ll list the times' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+A good pattern for non-developers is to plan in chat and build in the Code tab. Our guide to [planning a project in Claude Desktop](/articles/plan-a-project-in-claude-desktop) walks through it. The [desktop install page](/install/desktop#claude-desktop) has Pepper Me's steps for both sides, and the [pepper-me skill page](/skills/pepper-me) shows the full kickoff. More for people who don't code is in the [beyond code topic hub](/topics/beyond-code), and every install command is in the [install section](/#install).
+
+## FAQ
+
+### Is Claude Code included in Claude Desktop?
+
+Yes. Claude Code is the Code tab in Claude Desktop. Open the app, sign in and click Code. With a claude.ai account you need a paid plan to use it.
+
+### Do I need to use the terminal for Claude Code?
+
+No. The Code tab in Claude Desktop runs Claude Code in a window, with a diff view, a browser preview and a sidebar of sessions. The terminal is one more way to run it.
+
+### What is Cowork in Claude Desktop?
+
+Cowork brings Claude Code's way of working to tasks beyond coding, like organizing files, combining research and building spreadsheets or decks. It can read and write files on your computer and needs a paid plan.
