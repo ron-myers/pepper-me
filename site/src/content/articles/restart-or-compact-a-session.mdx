@@ -1,0 +1,105 @@
+Use `/compact` in Claude Code when you're mid-task and the history still matters but is bloated with old debugging. Use `/clear` when you start a new task. Keep going when everything in the window is still relevant. Before you compact or clear, save the goal and your decisions to a file, because compaction is lossy.
+
+| Situation | What to do | Why |
+|---|---|---|
+| Same task, the history is all still relevant | Keep going | Nothing in the window is dead weight |
+| Same task, but long and full of old exploration | `/compact` with a focus | Keeps the thread and drops the clutter |
+| A new task, or a session that's gone wrong | `/clear`, then reload a brief | Starts clean, with only what you carry over |
+| One bad turn you want to undo | `/rewind` or `Esc` twice | Jumps back without adding a correction |
+
+The table follows Anthropic's April 2026 post, [Using Claude Code: session management and 1M context](https://claude.com/blog/using-claude-code-session-management-and-1m-context), by Thariq Shihipar. Its rule of thumb: "when you start a new task, you should also start a new session." Commands and behavior are from the Claude Code docs, checked December 2026.
+
+## When should you use /compact in Claude Code?
+
+Use it when you're partway through a task and the session is carrying a lot of stale exploration. The post's table describes the case as "Mid-task but the session is bloated with stale debugging/exploration," and calls `/compact <hint>` "Low effort; Claude decides what mattered."
+
+Give it a hint. The [best practices](https://code.claude.com/docs/en/best-practices) page suggests a focus like `/compact keep the API changes and the test commands`. Without one, the summary picks what to keep, and the post warns that "bad compacts can happen when the model can't predict the direction your work is going."
+
+Compact before you have to. The same post says that with a 1M-token window, "you have more time to /compact proactively," and that "due to context rot, the model is at its least intelligent point when compacting." For the signs a session has rotted, see [context rot](/articles/context-rot).
+
+## What's the difference between /clear and /compact?
+
+`/compact` keeps the conversation going with a summary in place of the history. `/clear` starts a new conversation with empty context. Use the first for the same task, the second for a new one.
+
+The [commands reference](https://code.claude.com/docs/en/commands) describes `/clear` as "Start a new conversation with empty context," with the aliases `/reset` and `/new`. The old conversation isn't deleted. You can return to it with `/resume`, and `/clear oauth-migration` names it so it's easy to find.
+
+Cost differs too. The [costs](https://code.claude.com/docs/en/costs) page says `/compact` "reads the conversation it summarizes, so compacting a large context is itself a large request," and that when you want a fresh start, "`/clear` costs nothing."
+
+## What survives compaction, and what gets lost?
+
+Your files on disk come back, and the conversation becomes a summary. The [context window](https://code.claude.com/docs/en/context-window) docs list what survives. The project-root CLAUDE.md, unscoped rules, auto memory and a plan written in plan mode are "Reloaded from disk." Invoked skill bodies are added back up to a token limit, oldest dropped first.
+
+What can get lost is anything you only said in chat. The [how Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) page says the summary keeps your requests and key code snippets, "but detailed instructions from early in the conversation may be lost. Put persistent rules in CLAUDE.md." Nested and path-scoped CLAUDE.md files load on demand, so compaction "can summarize them away with everything else."
+
+To steer it, add a "Compact Instructions" section to CLAUDE.md, or pass the focus to `/compact` each time.
+
+## What should you do when you hit the context limit?
+
+Usually nothing drastic. A context or auto-compact warning is "not a usage limit," per the costs page. It means the conversation is near the point where Claude Code summarizes older history on its own.
+
+Run `/context` to see what's filling the window. If one huge file or tool output refills the context after every summary, the how-it-works page says Claude Code "stops auto-compacting after a few attempts and shows an error instead of looping." That's the moment to `/clear` and reload only what you need. You can also move the automatic pass with `/autocompact` and a token count, like `/autocompact 500k`.
+
+## How do you restart without losing your decisions?
+
+Write them to a file before you clear, then point the new session at it. Anthropic's post describes `/clear` as "start a new session, usually with a brief you've distilled from what you just learned." A saved brief is that file, kept somewhere both sessions can read.
+
+Pepper Me: skills that give your agent the context it needs. The [pepper-me skill](/skills/pepper-me) saves its approved brief to `.pepper-me/brief.md` by default. Per its `SKILL.md`, a later run bumps the version, keeps the old decision log and appends new entries. A trimmed example:
+
+```md
+---
+pepper_brief: v1
+version: 2
+heat: medium
+size: full
+task: CSV export for the reports page
+status: approved
+---
+
+# Brief: CSV export for the reports page
+
+**Goal:** Let admins download any report as CSV.
+**Done looks like:** A download button on each report, with tests for empty and large reports.
+
+## Constraints
+- No new dependencies
+
+## Decision log
+| # | Decision | Answer | Source |
+|---|----------|--------|--------|
+| 1 | Who can export? | Admins only | User |
+| 2 | PDF export too? | No, cut from this task | User |
+```
+
+The frontmatter and sections follow the format in `SKILL.md`. The contents are made up for the example.
+
+After `/clear`, the first prompt can be as short as this:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'Read .pepper-me/brief.md and pick up where we left off.' },
+    {
+      from: 'agent',
+      lines: ['Brief v2: CSV export for admins, no PDF.', 'Next: tests for empty and large reports.'],
+    },
+  ]}
+/>
+
+That exchange is constructed, not recorded. The prompt itself has nothing specific to Claude Code in it.
+
+The brief file isn't on the docs' list of things reloaded after compaction, so after a `/compact`, ask the agent to reread it too. We'd also add a one-line pointer to the brief in the project-root CLAUDE.md, since that file is reloaded. For why every new session starts blank, see [your agent is a new hire every session](/articles/agent-is-a-new-hire-every-session). For what to load at the start, see [what to put in the context window](/articles/what-belongs-in-the-context-window), or browse the [context engineering hub](/topics/context-engineering).
+
+To save briefs that outlast the session, [install Pepper Me](/#install).
+
+## FAQ
+
+### Does Claude Code compact on its own?
+
+Yes. It compacts automatically as the conversation nears the auto-compact window. The point depends on your model and configuration, and `/autocompact` with a token count changes it.
+
+### Can I tell /compact what to keep?
+
+Yes. Pass a focus, like `/compact keep the API changes and the test commands`, or add a "Compact Instructions" section to CLAUDE.md so every compaction follows it.
+
+### Is restarting slower than compacting?
+
+Not in cost. Per Anthropic's costs page, `/clear` costs nothing, while `/compact` on a long session is itself a large request. A restart does mean the agent rereads files it needs, so carry a brief to keep that short.
