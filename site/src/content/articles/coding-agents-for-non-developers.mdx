@@ -1,0 +1,107 @@
+Coding agents for non-developers work when you bring the parts only you know. Say the goal, who it's for and what done looks like, answer the agent's questions about the riskiest unknowns, and approve a written brief before it starts. Then judge the result against that definition of done.
+
+## Can non-developers use coding agents?
+
+Yes. The agent writes and runs the code. What it can't work out on its own is what you want, who it's for and how you'll judge it. Those are business questions, and you're the one who can answer them.
+
+Here are a few words you'll run into:
+
+| Term | What it means |
+|---|---|
+| Repo | The folder that holds your project's files, usually tracked with git |
+| Session | One conversation with the agent, from start to finish |
+| Commit | A saved snapshot of the project you can go back to |
+| Brief | A short summary of the goal, audience and what done looks like, which you approve before work starts |
+| Terminal | The text window where command-line agents run. You can avoid it, as below. |
+
+If the terminal puts you off, use a desktop app. The Code tab in Claude Desktop runs Claude Code in a window. Our [desktop install page](/install/desktop) covers that and other apps, written from each app's docs.
+
+## What does the agent need from you?
+
+Three things, in plain words:
+
+1. **The goal.** What should exist when this is done, and why. "A pricing page that gets free users to upgrade."
+2. **Who it's for.** One main audience. "People already on the free plan, not new visitors."
+3. **What done looks like.** Something you can check by looking. "The page is live and linked from the upgrade banner."
+
+Leave the how to the agent. You don't need to name a framework or a database. If it needs one of those decisions from you, it can ask.
+
+## What does a kickoff look like for a non-technical task?
+
+A short interview where the agent asks and you mostly tap. Pepper Me: skills that give your agent the context it needs. You type `pepper me` and a task, and it runs this kind of kickoff before any work starts.
+
+Here's the pricing page example from Pepper Me's README, shortened:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+      ],
+      chips: [{ label: 'Yes, keep going (Recommended)' }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Annual pricing at launch?', 'From README.md: "annual in Q2"'],
+      chips: [{ label: 'Monthly only (Recommended)' }, { label: 'Both' }, { label: 'You decide' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Conflict. Earlier you said "no discount messaging".', 'README.md says "20% off annual".'],
+      chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
+    },
+  ]}
+/>
+
+That's adapted from the README's "What it looks like" example, not a recorded session. In other agents the options can arrive as a lettered list you answer in text.
+
+What each step is doing, in everyday terms:
+
+- **The first card** is the agent's guess at what you want. You correct a draft instead of starting from a blank page.
+- **The second card** puts its best answer first, and says where the hint came from. The README says most answers end up as one tap.
+- **The third card** catches a contradiction between what you said and what your project's files say. You pick which one is right.
+
+At the end you see the brief in chat and choose "Approve and start", "Edit something" or "Pepper me more". By default, nothing gets built until you approve.
+
+If you don't know an answer, pick "You decide" where it's offered. Per Pepper Me's `SKILL.md`, the agent makes the call and logs it as a delegated decision, so you can see it in the brief and change it.
+
+## How do you check the result if you can't read the code?
+
+Check it against the brief's "Done looks like" line. If that line said "a test order lands in my inbox," place a test order. If it said "the page is linked from the banner," click the banner.
+
+A few more checks that need no code:
+
+- **Ask the agent to show you.** "Run it and walk me through it step by step."
+- **Try the unhappy path.** Leave a form field empty, enter a wrong email, click back.
+- **Commit before each big change.** Ask the agent to commit its work. A commit is your undo if the next change goes wrong.
+
+For how to write a finish line you can actually check, see [definition of done for AI tasks](/articles/definition-of-done-ai-tasks).
+
+## When should you stop and get a developer?
+
+Get one before real users or real money touch it. Payments, personal data, sign-in and anything that sends email to customers deserve a review by someone who can read the code.
+
+Stop the session, too, when the agent keeps fixing the same problem and it keeps coming back, or when it starts changing things you didn't ask about. Restating the goal often helps. See [how to re-brief when work drifts](/articles/rebrief-when-work-drifts).
+
+For the habits that keep a fast session tidy, see [vibe coding best practices](/articles/vibe-coding-without-the-hangover). If you already run product kickoffs, [Claude Code for product managers](/articles/claude-code-for-product-managers) maps your usual brief to an agent brief. More guides for people outside engineering are in the [topic hub](/topics/beyond-code), and the [pepper-me skill page](/skills/pepper-me) shows the full kickoff.
+
+To run a kickoff before your first build, [install Pepper Me](/#install).
+
+## FAQ
+
+### What if I don't know the answer to a question?
+
+Pick "You decide" where it's offered. The agent makes the call and logs it as a delegated decision in the brief, where you can change it before work starts.
+
+### Isn't a kickoff more work for me?
+
+Pepper Me's README says a mild session is one card of taps. Type pepper me mild to keep it to one round.
+
+### Can I use Pepper Me in Claude Desktop?
+
+You can install it there. Upload it as a skill in Claude Desktop chat, or install it for Claude Code in the Code tab. The desktop install page has the steps for each, written from Anthropic's docs.

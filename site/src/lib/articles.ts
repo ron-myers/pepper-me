@@ -1462,6 +1462,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/claude-code-for-product-managers.mdx'),
   },
+  {
+    slug: 'coding-agents-for-non-developers',
+    title: "Coding agents for non-developers: what to say and check",
+    description:
+      "Coding agents for non-developers: say the goal, the audience and what done looks like, approve a brief, check the result without code and know when to stop.",
+    topic: 'beyond-code',
+    kind: 'guide',
+    query: "coding agents for non developers",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "What if I don't know the answer to a question?",
+        a: "Pick \"You decide\" where it's offered. The agent makes the call and logs it as a delegated decision in the brief, where you can change it before work starts.",
+      },
+      {
+        q: "Isn't a kickoff more work for me?",
+        a: "Pepper Me's README says a mild session is one card of taps. Type pepper me mild to keep it to one round.",
+      },
+      {
+        q: "Can I use Pepper Me in Claude Desktop?",
+        a: "You can install it there. Upload it as a skill in Claude Desktop chat, or install it for Claude Code in the Code tab. The desktop install page has the steps for each, written from Anthropic's docs.",
+      },
+    ],
+    body: () => import('@/content/articles/coding-agents-for-non-developers.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
