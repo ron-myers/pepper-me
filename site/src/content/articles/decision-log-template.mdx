@@ -1,0 +1,79 @@
+A decision log template is a dated table with five columns for the number, date, decision, answer and source. Add a row each time something is settled, and never edit old rows. When an answer changes, add a new row that points to the one it replaces. In your project file, it tells an AI agent why each rule exists.
+
+## What does a decision log template look like?
+
+Copy this into your context file, such as PROJECT.md, AGENTS.md or CLAUDE.md:
+
+```md
+## Decisions
+| # | Date | Decision | Answer | Source |
+|---|------|----------|--------|--------|
+| 1 | YYYY-MM-DD | <What was decided> | <The answer, with the reason if it isn't obvious> | <asked, a file, an issue> |
+```
+
+- **#** gives each row a number other rows can point to.
+- **Date** tells the agent how fresh the answer is.
+- **Decision** names the question in a few words.
+- **Answer** holds what was chosen. Add the reason when the choice could look arbitrary.
+- **Source** says where it came from, such as "asked" for an answer you gave or a file name.
+
+This is the Decisions table Pepper Me's `pepper-me-init` skill writes into PROJECT.md.
+
+## Why does an AI agent need the why behind decisions?
+
+Rules without reasons break at the edges. An agent that knows "always ask before editing SKILL.md" follows it. An agent that also knows why can handle a case the rule didn't name. Michael Nygard made the same point for people in his 2011 post on [architecture decision records](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) (checked December 27, 2026): "One of the hardest things to track during the life of a project is the motivation behind certain decisions."
+
+## What does a real decision log look like?
+
+Three rows from this repo's own PROJECT.md:
+
+| # | Date | Decision | Answer | Source |
+|---|---|---|---|---|
+| 2 | 2026-11-27 | Target platforms | Claude Code | asked |
+| 13 | 2026-11-27 | SKILL.md edits | Always ask first, whatever the task | asked |
+| 19 | 2026-11-28 | Multi-agent support | Support all superpowers agents in stages … Supersedes #2 | asked |
+
+Row 19's answer is shortened here. Row 2 still says Claude Code, and row 19 overrides it with a pointer back. An agent reading the table sees both the old answer and the change.
+
+## What do you do when a decision changes?
+
+Add a row. Never edit or delete the old one. Write "Supersedes #N" or "changed from #N" in the new answer. The `pepper-me-init` skill follows the same rule. It says to "Never delete or rewrite an earlier Decisions row," and it turns each answered open item into a new row. Nygard's ADRs work the same way, keeping a reversed decision and marking it superseded.
+
+## Can an agent keep the decision log for you?
+
+Yes. `pepper me init` adds rows as you answer its questions, and running it again later appends new ones. It shows the whole file before writing:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me init refresh' },
+    {
+      from: 'agent',
+      lines: [
+        'PROJECT.md update ready.',
+        'New: decision #26, staging deploys on every merge',
+        'Open items left: none',
+      ],
+      chips: [{ label: 'Approve and write', recommended: true }, { label: 'Edit something' }, { label: 'Pepper me more' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format, using the approval options from the skill. In other agents the options can arrive as a lettered list you answer in text.
+
+For the full file the table sits in, see the [PROJECT.md template](/articles/project-md-template). For what else belongs in a context file, see [CLAUDE.md best practices](/articles/claude-md-best-practices).
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me-init skill page](/skills/pepper-me-init) or browse the [context files hub](/topics/context-files).
+
+## FAQ
+
+### How is a decision log different from an ADR?
+
+An architecture decision record is a short file per decision with context, the decision, status and consequences. A decision log puts one row per decision in a single table, which is easier for an agent to read in one pass.
+
+### Should I delete old decisions?
+
+No. Keep them and add a new row when an answer changes. The old row plus the new one shows the agent what changed and when.
+
+### How many decisions is too many for a context file?
+
+When the table gets long, keep each answer short and link to the issue or doc that holds the detail. Pepper Me's init skill aims to keep all of PROJECT.md under about 150 lines.
