@@ -1,0 +1,127 @@
+To ask AI to interview you before starting, end your request with "Before you start, interview me." Then add three rules. Ask a few questions at a time with a best guess first. Stop when the goal and what done looks like are settled. Write a short brief you approve before any work starts.
+
+It works in ChatGPT, Claude and coding agents. The bare version is a popular trick. The rules are what make it hold up past the first try.
+
+## What is the "interview me first" prompt?
+
+It's a line that flips the usual order. Instead of you writing a long prompt, the AI asks you what it needs to know, and only then does the work. Some people call it reverse prompting.
+
+Anthropic suggests a version of it for Claude Code. Their best-practices guide says that when you don't know exactly what you want yet, you can ask Claude to interview you instead. Their example ends with "Interview me until you could write the spec, then write it to SPEC.md" ([Claude Code best practices](https://code.claude.com/docs/en/best-practices), checked December 2026).
+
+## Why does asking AI to interview you work?
+
+Answering is easier than writing. When the AI asks, you react to a specific question, often with a guess already on the table. You don't have to remember every detail up front.
+
+It also puts the questions where the AI is unsure. You can't see which parts of your request it would have guessed at. It can. An interview turns those silent guesses into questions you answer before any work exists.
+
+It's how a good contractor starts a job. They ask where you want the outlets before they pull any wire.
+
+## What prompt makes AI interview you before starting?
+
+Paste this at the end of any request. It's the trick plus the rules that keep it short and end it in a brief.
+
+```text
+Before you start, interview me about this task.
+- First, tell me in 3 or 4 lines what you think I want: the goal, who it's for, what done looks like and your biggest unknown.
+- Ask only what you can't find in what I've shared. Up to 3 questions at a time, each with your best guess first.
+- Ask about the gaps where a wrong guess would cost the most. List the small ones as assumptions instead.
+- If one of my answers clashes with something earlier, quote both and ask which wins.
+- Stop when the goal, the audience and what done looks like are settled, or when I say "go".
+- Then write a short brief: goal, audience, done looks like, constraints, assumptions. Wait for my OK before you start.
+```
+
+What each line does:
+
+1. **The read-back** shows you the AI's starting guess. Correcting a draft is faster than answering from scratch, and a wrong premise shows up before the questions.
+2. **"Ask only what you can't find"** stops it asking things you already said or attached.
+3. **The cost rule** keeps the list short. The [questions or assumptions guide](/articles/questions-or-assumptions) explains how to rank gaps by the cost of a wrong guess.
+4. **The clash rule** catches contradictions while they're cheap to fix.
+5. **The stop rule** gives the interview an end, and gives you an exit with "go".
+6. **The brief** puts every answer and assumption in one place you can check before work starts.
+
+## Should the AI ask questions one at a time?
+
+Ask in small rounds instead. One question per message is slow when the questions don't depend on each other. Ten at once turns into a form.
+
+A round of up to 3 related questions is a fair middle. Hold a question back when its answer depends on an earlier one. If you prefer a single thread, change the line to "one question at a time" and keep the rest.
+
+## Where does the interview prompt fall short?
+
+The bare line, "interview me first", leaves the AI to decide everything else. That's where it breaks.
+
+| Problem | What happens | The line that fixes it |
+|---|---|---|
+| No stopping rule | The questions keep coming | Stop when goal, audience and done are settled |
+| Every gap gets a question | Small details crowd out the big ones | Ask about costly gaps, assume the small ones |
+| It asks what you already said | You repeat yourself | Ask only what you can't find |
+| Answers never get compared | Two answers contradict and nobody notices | Quote both and ask which wins |
+| Nothing is written down | The answers live in chat and fade | End with a brief you approve |
+
+Two problems no prompt line fixes. You have to remember to type it, and the vague one-liners you'd skip it on are often the ones that need it most. And the AI only knows what's in the chat. In a coding agent it can also read your repo, and that's where the interview gets sharper.
+
+## How do you make the interview repeatable?
+
+Save the rules where your AI reads them every time. Each step up takes the typing off you.
+
+- **Standing instructions.** Put the rules in your agent's always-on instructions, such as CLAUDE.md or AGENTS.md for a coding agent. The agent still decides when a request is unclear enough to ask, so it can skip the interview on tasks it thinks are obvious. The [guide to making Claude ask before it codes](/articles/make-ai-agent-ask-questions-before-coding) shows that rule and where it breaks.
+- **A skill.** A skill runs the same interview every time you call it by name, with the rounds, clash checks and brief built in.
+- **A prompt check.** In Claude Code, the Pepper Me prompt check asks one question when you press Enter on a vague prompt. It ships with the Claude Code plugin only. See [how the prompt check works](/articles/prompt-check-claude-code).
+
+For the shape of the request itself, see [how to write a task prompt for a coding agent](/articles/how-to-write-a-task-prompt-for-a-coding-agent). The [prompting hub](/topics/prompting) has more.
+
+## How does Pepper Me turn this prompt into a skill?
+
+Pepper Me: skills that give your agent the context it needs. It's the interview prompt above as a skill, with the read-back, rounds, clash checks and approved brief built in.
+
+In a coding agent, type `pepper me` with your task. It reads your repo and docs first, so it asks only what they don't answer. Here's the transcript from the README, shortened:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Conflict. Earlier you said "no discount messaging".', 'README.md says "20% off annual".'],
+      chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Approve and start?', 'Goal: convert free users to Pro', 'Done: page live, linked from the banner', 'Top constraint: monthly pricing only'],
+      chips: [{ label: 'Approve and start', recommended: true }, { label: 'Edit something' }, { label: 'Pepper me more' }],
+    },
+  ]}
+/>
+
+In a chat with no project folder, type `pepper chat`. It asks up to 3 questions per message, best guess first, and waits for your approval of the brief before it starts. See the [pepper-me skill page](/skills/pepper-me) and the [pepper-me-chat skill page](/skills/pepper-me-chat). For Claude Desktop and the ChatGPT app, the [desktop install guide](/install/desktop) has each app's steps and plan limits.
+
+In a coding agent, install with one command:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+Other ways to install are in the [install section](/#install).
+
+## FAQ
+
+### What do I type to make ChatGPT or Claude interview me?
+
+End your request with "Before you start, interview me." Add rules for how many questions per round, when to stop and what to write at the end. The full prompt above works in both.
+
+### How many questions should the AI ask?
+
+As few as it takes to settle the goal, who it's for and what done looks like. Ask in rounds of up to 3, best guess first, and turn small gaps into stated assumptions instead of questions.
+
+### What is reverse prompting?
+
+It's asking the AI to question you before it does the task, instead of writing a complete prompt yourself. The "interview me first" prompt is one form of it.
