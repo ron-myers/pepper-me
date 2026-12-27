@@ -1,0 +1,102 @@
+CLAUDE.md vs AGENTS.md comes down to which agent reads which file. CLAUDE.md is Claude Code's file. AGENTS.md is the shared file that Codex, Cursor and most other agents read. Gemini CLI reads GEMINI.md, and Cursor adds rules in `.cursor/rules`. Claude Code reads AGENTS.md only when there's no CLAUDE.md, so keep one source and point the others at it.
+
+| File | Read by | Where it lives | When another file exists too |
+|---|---|---|---|
+| CLAUDE.md | Claude Code | `./CLAUDE.md` or `./.claude/CLAUDE.md`, plus `~/.claude/CLAUDE.md` for you | By default, Claude Code skips AGENTS.md |
+| AGENTS.md | Codex, Cursor, Copilot CLI, OpenCode, Pi and most others | Repo root, plus subfolders | The nearest AGENTS.md to the edited file wins |
+| GEMINI.md | Gemini CLI | `~/.gemini/GEMINI.md`, plus the workspace and its parent folders | Gemini reads AGENTS.md only if its settings list it |
+| Cursor rules | Cursor | `.mdc` files in `.cursor/rules` | Cursor reads AGENTS.md as well |
+
+The Claude Code rows are from the [Claude Code memory docs](https://code.claude.com/docs/en/memory). The AGENTS.md precedence is from [agents.md](https://agents.md). The GEMINI.md rows are from Gemini CLI's [GEMINI.md docs](https://geminicli.com/docs/cli/gemini-md/). The Cursor row is from Cursor's rules docs, which now redirect to [docs.grok.com](https://docs.grok.com/build/agents-window/rules). All were checked December 2026. The list of agents that read AGENTS.md comes from the agent notes in Pepper Me's repo.
+
+## What is the difference between CLAUDE.md and AGENTS.md?
+
+They hold the same kind of content: what the project is, the commands, the conventions and what never to do. The difference is who reads them. CLAUDE.md is for Claude Code. AGENTS.md is an open format that many agents share.
+
+Claude Code can read AGENTS.md on its own from v2.1.277. By default it does that only when there's no CLAUDE.md, `.claude/CLAUDE.md` or `CLAUDE.local.md` in your working folder or above it. So a repo with both files gives Claude Code only CLAUDE.md, unless you connect them.
+
+One catch from the docs: `CLAUDE.local.md` counts. Adding one for your own uncommitted notes, in a repo that relies on AGENTS.md, stops Claude Code from reading AGENTS.md for you.
+
+For the full AGENTS.md format, see the [AGENTS.md guide](/articles/agents-md-guide). For what goes in Claude's file, see [CLAUDE.md best practices](/articles/claude-md-best-practices).
+
+## Which file does each coding agent read?
+
+Most agents read AGENTS.md. A few read their own file first or instead. This is the short version. The [AGENTS.md guide](/articles/agents-md-guide) has the full table for 15 agents, with the catches.
+
+| Agent | Reads first | AGENTS.md? |
+|---|---|---|
+| Claude Code | CLAUDE.md | Only when there's no CLAUDE.md, unless you change the setting |
+| Codex | AGENTS.md | Yes |
+| Cursor | AGENTS.md and `.cursor/rules` | Yes, at the root and in subfolders |
+| GitHub Copilot CLI | AGENTS.md, or `.github/copilot-instructions.md` | Yes |
+| Gemini CLI | GEMINI.md | Only if `context.fileName` lists it |
+| Qwen Code | QWEN.md | Only if `context.fileName` lists it |
+
+The Gemini CLI docs also note that Gemini CLI was replaced by Antigravity CLI on June 18, 2026, for unpaid-tier and Google One users. Antigravity reads AGENTS.md in the workspace, per Pepper Me's agent notes.
+
+## How do you keep one source of truth across agent files?
+
+Write the real content once, then make every other file load it. There are four ways, depending on the agent.
+
+1. **Import it from CLAUDE.md.** Claude Code's docs suggest this. Put one line at the top of CLAUDE.md, then any Claude-only notes below it:
+
+   ```md
+   @AGENTS.md
+   ```
+
+2. **Symlink it.** If you don't need Claude-only content, the Claude Code docs say a symlink works too:
+
+   ```sh
+   ln -s AGENTS.md CLAUDE.md
+   ```
+
+   The docs add two catches. Claude's Edit and Write tools refuse to write through a symlink, and on Windows they recommend the import instead.
+
+3. **Load both in Claude Code.** Type `/config` and set **Project instructions** to `claude-md-and-agents-md`. Claude Code then reads each folder's CLAUDE.md first and its AGENTS.md after.
+
+4. **Point Gemini CLI at it.** Add AGENTS.md to `context.fileName` in Gemini's `settings.json`:
+
+   ```json
+   { "context": { "fileName": ["AGENTS.md", "GEMINI.md"] } }
+   ```
+
+Gemini CLI also supports `@file.md` imports inside GEMINI.md, so a one-line import works there too.
+
+## What happens when a repo has more than one?
+
+Each agent follows its own rule. A few fall back to another agent's file. OpenCode reads CLAUDE.md in a folder with no AGENTS.md, and Pi reads both, per Pepper Me's agent notes.
+
+- **Claude Code** loads CLAUDE.md from your working folder and every folder above it. It loads CLAUDE.md files in subfolders once it reads or edits a file there.
+- **AGENTS.md** readers use the nearest file to the edited file. The agents.md site says explicit chat prompts override everything.
+- **Cursor** combines nested AGENTS.md files with their parents, with the more specific one taking precedence.
+- **Gemini CLI** loads the global file, then the workspace files, then GEMINI.md files in folders a tool touches.
+
+In a monorepo, that means a short root file for rules that hold everywhere, and a file per package for that package's commands.
+
+## Do you need a separate file for every agent?
+
+No. You need one file with the content, and a pointer from each file an agent reads first. Two files with real content will drift, and an agent reading the stale one works from last month's rules. See [why Claude ignores your instructions](/articles/why-ai-agent-ignores-instructions).
+
+Pepper Me: skills that give your agent the context it needs. `pepper me init` writes the source of truth as `PROJECT.md`, then offers to add a three-line pointer to CLAUDE.md or AGENTS.md. Here's the one in this repo's AGENTS.md:
+
+```md
+<!-- pepper-me-init:start -->
+Read `PROJECT.md` before starting work. It holds this project's purpose, commands, conventions and open questions. Items under "Open items" are unresolved: ask the user instead of guessing.
+<!-- pepper-me-init:end -->
+```
+
+On Gemini CLI, its agent note adds GEMINI.md to the files it links. On Qwen Code, it tells you to add AGENTS.md to `context.fileName`. See the [pepper-me-init skill page](/skills/pepper-me-init), install it from the [install section](/#install), and find more in [Context files](/topics/context-files).
+
+## FAQ
+
+### Can I symlink CLAUDE.md to AGENTS.md?
+
+Yes. The Claude Code docs give `ln -s AGENTS.md CLAUDE.md` for when you don't need Claude-only content. Claude's Edit and Write tools won't write through the link, and on Windows the docs recommend an `@AGENTS.md` import in CLAUDE.md instead.
+
+### Which file should I create first?
+
+AGENTS.md, if you use more than one agent, because most agents read it. Then add a CLAUDE.md that imports it with `@AGENTS.md` if you also use Claude Code and want Claude-only notes.
+
+### Does CLAUDE.local.md stop Claude Code from reading AGENTS.md?
+
+Yes, by default. The Claude Code docs say `CLAUDE.local.md` counts as a CLAUDE.md for that check. Set **Project instructions** to `claude-md-and-agents-md` in `/config` to load both.

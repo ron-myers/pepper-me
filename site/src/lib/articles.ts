@@ -703,6 +703,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/context-engineering-vs-prompt-engineering.mdx'),
   },
+  {
+    slug: 'claude-md-vs-agents-md-vs-gemini-md',
+    title: "CLAUDE.md vs AGENTS.md vs GEMINI.md vs Cursor rules",
+    description:
+      "CLAUDE.md vs AGENTS.md: which agent reads which file, what wins when both exist, and four ways to keep one source of truth across Claude, Gemini and Cursor.",
+    topic: 'context-files',
+    kind: 'comparison',
+    query: "claude.md vs agents.md",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "Can I symlink CLAUDE.md to AGENTS.md?",
+        a: "Yes. The Claude Code docs give `ln -s AGENTS.md CLAUDE.md` for when you don't need Claude-only content. Claude's Edit and Write tools won't write through the link, and on Windows the docs recommend an `@AGENTS.md` import in CLAUDE.md instead.",
+      },
+      {
+        q: "Which file should I create first?",
+        a: "AGENTS.md, if you use more than one agent, because most agents read it. Then add a CLAUDE.md that imports it with `@AGENTS.md` if you also use Claude Code and want Claude-only notes.",
+      },
+      {
+        q: "Does CLAUDE.local.md stop Claude Code from reading AGENTS.md?",
+        a: "Yes, by default. The Claude Code docs say `CLAUDE.local.md` counts as a CLAUDE.md for that check. Set **Project instructions** to `claude-md-and-agents-md` in `/config` to load both.",
+      },
+    ],
+    body: () => import('@/content/articles/claude-md-vs-agents-md-vs-gemini-md.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
