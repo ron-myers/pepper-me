@@ -2017,6 +2017,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-a-context-window.mdx'),
   },
+  {
+    slug: 'what-is-a-task-brief',
+    title: "What is a task brief? Definition and the four sizes",
+    description:
+      "A task brief is a short agreement on one piece of work, with the goal, audience, what done looks like and limits. Its four sizes, format and approval step.",
+    topic: 'briefing-agents',
+    kind: 'glossary',
+    query: "what is a task brief",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "How long should a task brief be?",
+        a: "As short as the task allows. A small fix needs one sentence with the goal and what done looks like. A risky change may need a page with conflicts and open questions.",
+      },
+      {
+        q: "Does the agent start before the brief is approved?",
+        a: "In Pepper Me, it waits for your approval by default. An auto start setting skips the approval step, and the brief is still shown in chat.",
+      },
+      {
+        q: "Where is the brief saved?",
+        a: "Pepper Me saves it to `.pepper-me/brief.md` by default and also shows it in chat. You can change the path or turn saving off in the config.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-a-task-brief.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
