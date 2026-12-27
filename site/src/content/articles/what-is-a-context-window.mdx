@@ -1,0 +1,63 @@
+A context window is all the text an AI model can see while it writes a reply, including the reply itself. It's measured in tokens. Your messages, the system prompt, files the agent reads, tool output and the model's answer all count. When it fills, the session gets summarized, trimmed or restarted, and recall slips before that.
+
+## What is a context window, in plain terms?
+
+It's the model's working memory for one conversation. Anthropic's [context windows docs](https://platform.claude.com/docs/en/build-with-claude/context-windows) (checked December 27, 2026) call it "a 'working memory' for the model" and separate it from the data the model was trained on.
+
+OpenAI's [conversation state guide](https://developers.openai.com/api/docs/guides/conversation-state) (checked December 27, 2026) puts it as "the maximum number of tokens that can be used in a single request," counting input, output and reasoning tokens.
+
+## How big is a context window?
+
+It depends on the model. Anthropic's docs say "Most Claude models have a 1M-token context window," and give 200K for Claude Sonnet 4.5 and Haiku 4.5. A token is a chunk of text, often part of a word, so a window's size in pages varies with the text.
+
+## Why does the context window fill up?
+
+Everything in the session lands in it. Claude Code's [context window docs](https://code.claude.com/docs/en/context-window) (checked December 27, 2026) say it holds "the files it reads, its own responses, and content that never appears in your terminal." CLAUDE.md, MCP tool names and skill descriptions load at the start, and "each file read adds to context."
+
+Size isn't the only limit. The Anthropic docs say "As token count grows, accuracy and recall degrade, a phenomenon known as context rot." See [what context rot is and how to avoid it](/articles/context-rot).
+
+## What happens when the context window is full?
+
+Over the API, a prompt that's too long fails with an error. Claude Code compacts on its own as you near the limit, summarizing earlier history so the session can keep going. Run `/context` to see what's using space, `/compact` with a focus to choose what survives and `/clear` to start fresh on unrelated work. See [restart or compact a session](/articles/restart-or-compact-a-session).
+
+## Is a context window the same as memory?
+
+They're related but separate. In Claude Code, memory means files such as CLAUDE.md and auto memory, and the docs say they load into context. So memory is one more thing competing for the window.
+
+## How do you keep the context window lean?
+
+Put a short project file in every session, a brief per task, and let the agent look up the rest. [What to put in the context window](/articles/what-belongs-in-the-context-window) has the full checklist. A brief helps a lot, because it replaces a long back-and-forth with a few settled lines. Pepper Me starts one like this:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. The checkout test keeps failing on CI.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: find why the checkout test fails on CI only',
+        'Done: test passes on CI three runs in a row',
+        'Biggest unknown: whether it fails locally too',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [context engineering hub](/topics/context-engineering).
+
+## FAQ
+
+### Does the AI's reply count toward the context window?
+
+Yes. Anthropic and OpenAI both count output tokens, and reasoning or thinking tokens, toward the window along with your input.
+
+### Is a bigger context window always better?
+
+It means you run out later. Recall still drops as the window fills, so a lean session tends to beat a full one.
+
+### How do I see how much context Claude Code is using?
+
+Run `/context`. It shows a live breakdown by category with suggestions, and `/context all` lists usage per file.

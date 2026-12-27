@@ -1992,6 +1992,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-project-md.mdx'),
   },
+  {
+    slug: 'what-is-a-context-window',
+    title: "What is a context window? A plain definition",
+    description:
+      "A context window is everything an AI model can see while it replies, measured in tokens. Why it fills up, what happens when it does and how to keep it lean.",
+    topic: 'context-engineering',
+    kind: 'glossary',
+    query: "what is a context window",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Does the AI's reply count toward the context window?",
+        a: "Yes. Anthropic and OpenAI both count output tokens, and reasoning or thinking tokens, toward the window along with your input.",
+      },
+      {
+        q: "Is a bigger context window always better?",
+        a: "It means you run out later. Recall still drops as the window fills, so a lean session tends to beat a full one.",
+      },
+      {
+        q: "How do I see how much context Claude Code is using?",
+        a: "Run `/context`. It shows a live breakdown by category with suggestions, and `/context all` lists usage per file.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-a-context-window.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
