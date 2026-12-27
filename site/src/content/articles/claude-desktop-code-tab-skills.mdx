@@ -1,0 +1,135 @@
+The Code tab in Claude Desktop runs Claude Code, so it uses Claude Code plugins and skills. To add a plugin, start a local session, click **+** next to the prompt box and open the plugin browser. To add a skill, copy its folder into `~/.claude/skills/`. Local sessions share settings with the terminal.
+
+Every step here is from Anthropic's [Claude Code desktop docs](https://code.claude.com/docs/en/desktop) and [mods docs](https://code.claude.com/docs/en/plugins/mods/overview), checked December 2026. Pepper Me is the example.
+
+## What is the Claude Desktop Code tab?
+
+It's Claude Code with a window around it. The **Code** tab runs the same agent as `claude` in a terminal, with a prompt box, a diff view, a file pane and sessions in a sidebar. The chat side of Claude Desktop is a separate thing with its own skills.
+
+That split matters for installs. Chat uses the skills on your Claude account, uploaded as ZIP files, as [how to add skills to Claude Desktop](/articles/add-skills-to-claude-desktop) explains. The Code tab reads Claude Code's own folders and settings on your computer, plus the skills enabled for your account.
+
+## What carries over from the terminal?
+
+In local sessions, Desktop and the terminal read the same configuration files. Anthropic's docs list what that covers:
+
+- `CLAUDE.md` and `CLAUDE.local.md` in your project
+- MCP servers in `~/.claude.json` or `.mcp.json`
+- Hooks and skills defined in settings
+- Settings in `~/.claude.json` and `~/.claude/settings.json`
+
+Plugins follow the same rule. A plugin you install at user scope in the terminal, the desktop app's local sessions or the VS Code extension is there in the other two. If you already installed plugins at user scope and skills in `~/.claude/skills/` from a terminal, a local session in the Code tab has them too.
+
+## How do you install Claude Code plugins in the desktop app?
+
+Use the plugin browser in the **+** menu. Desktop has a plugin manager in place of the terminal's `/plugin` command.
+
+1. Open the **Code** tab and start a local session.
+2. Click **+** next to the prompt box.
+3. Open the plugin browser. If the menu shows **Add plugins**, select it. If it shows **Plugins**, select it, then **Browse plugins**. If that's missing, select **Manage plugins**.
+4. Pick the plugin and choose a scope: your user account, this project, or local only.
+
+The desktop docs don't describe adding a new marketplace, so add Pepper Me's from a terminal first:
+
+```sh
+claude plugin marketplace add ron-myers/pepper-me
+claude plugin install pepper-me@pepper-me
+```
+
+That installs at user scope, so you can skip step 4 for it. Start a new local session in the Code tab and it's there. For every marketplace and scope option, see [how to install Claude Code plugins](/articles/install-claude-code-plugins).
+
+To turn a plugin off or remove it, select **Plugins > Manage plugins** in the **+** menu, or click **Customize** or **Plugins** in the sidebar.
+
+## How do you add a skill folder to the Code tab?
+
+Copy the skill's folder into a Claude Code skills directory, then start a new local session. Local sessions load your personal skills from `~/.claude/skills/`, and project skills from `.claude/skills/` in your repo.
+
+```sh
+git clone https://github.com/ron-myers/pepper-me.git
+mkdir -p ~/.claude/skills
+cp -r pepper-me/skills/pepper-me ~/.claude/skills/
+```
+
+Copy the whole folder, since a skill can read files next to its `SKILL.md`. The same paths work for the terminal. See [how to install skills in Claude Code](/articles/install-skills-claude-code) for `npx skills add` and the other ways in.
+
+## How do you run a skill in the Code tab?
+
+Type `/` in the prompt box, or click **+** and select **Slash commands**. The list includes built-in commands, your own skills, project skills and skills from installed plugins. Pick one, type your task after it and send.
+
+Claude also loads a skill on its own when your request matches its description. For Pepper Me, any of these work:
+
+- `/pepper-me` for a folder install
+- `/pepper-me:pepper-me` for the plugin
+- `pepper me` typed with your task
+
+## How to check it worked
+
+Type `/` and the first letters of the skill's name. It should be in the list. Anthropic's docs use the same check for skills an admin deploys.
+
+Then run it. Type `pepper me` with a task. If the agent reads your request back before it asks anything, the skill is running. This is the opening of the transcript in Pepper Me's README:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+## Does the Pepper Me prompt check run in the Code tab?
+
+Anthropic's docs say mods run there. The prompt check is a Claude Code mod that ships with the Pepper Me plugin. It asks one question when you press Enter on a vague prompt, in a row above the prompt box.
+
+The mods docs list the Code tab as a place mods run, from Claude Code v2.1.286, except in WSL and SSH sessions. Their reference lists the row above the prompt as drawn in the terminal, Desktop and VS Code. To see your version, enter `/status` in a local session and read the **Claude Code** row.
+
+The prompt check comes only with the plugin. A skill folder or `npx skills add` brings the skills alone. See [how the prompt check works](/articles/prompt-check-claude-code).
+
+## Where don't plugins and skills load?
+
+Four cases, from the desktop and mods docs:
+
+1. **Cloud sessions.** Plugins you install at user or local scope on your computer aren't available there, and cloud sessions load your account's skills instead of `~/.claude/skills/`. Add plugins for the cloud at claude.ai/customize/plugins.
+2. **WSL sessions.** Plugins aren't available in WSL sessions.
+3. **SSH sessions.** These read `~/.claude/skills/` from the remote machine, not yours. Mods installed only on your computer don't run there.
+4. **Your organization's policy.** On Team and Enterprise, an admin can turn off Claude Code in Desktop, or withhold plugins and skills you add yourself.
+
+## How is the Code tab different from the terminal?
+
+The agent is the same. The controls differ. Here are the rows that touch plugins and skills, from Anthropic's comparison table:
+
+| Feature | Terminal | Code tab |
+|---|---|---|
+| Plugins | `/plugin` command | Plugin manager in the **+** menu |
+| MCP servers | `claude mcp add` or `.mcp.json` | Connectors UI or the shared config files |
+| Scripting | `claude -p` and the Agent SDK | Not available |
+| Settings dialogs | Open in the terminal | Edit settings files, or run the command in a terminal |
+
+The Code tab also loads MCP servers from Claude Desktop's own `claude_desktop_config.json`, which the terminal doesn't.
+
+## What can you do after Pepper Me is installed?
+
+Pepper Me: skills that give your agent the context it needs. In the Code tab, type `pepper me` with your next task, or `pepper me init` once to write a `PROJECT.md` every later session reads. See the [pepper-me skill page](/skills/pepper-me).
+
+Other apps and IDEs are in the [desktop install guide](/install/desktop), every agent's command is in the [install section](/#install), and more guides are in the [install hub](/topics/install).
+
+## FAQ
+
+### Do Claude Code plugins work in the desktop app?
+
+Yes, in the Code tab. Click **+** next to the prompt box and open the plugin browser. Plugins installed at user scope in the terminal also show up there, because local sessions share the same settings files. They don't load in WSL sessions.
+
+### Where does the Claude Desktop Code tab look for skills?
+
+Local sessions load personal skills from `~/.claude/skills/` and project skills from `.claude/skills/` in your repo, plus the skills enabled for your Claude account. SSH sessions read `~/.claude/skills/` on the remote machine.
+
+### Is the Code tab the same as Claude Code in the terminal?
+
+It runs the same agent and reads the same settings in local sessions. The controls differ: plugins use a manager in the **+** menu instead of `/plugin`, and scripting with `claude -p` isn't available.

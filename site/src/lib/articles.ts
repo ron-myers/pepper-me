@@ -477,6 +477,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/add-skills-to-claude-desktop.mdx'),
   },
+  {
+    slug: 'claude-desktop-code-tab-skills',
+    title: "Claude Code desktop app: plugins and skills in the Code tab",
+    description:
+      "Use Claude Code plugins and skills in the Claude Desktop Code tab: install from the + menu, add skill folders, run them, and see what differs from the terminal.",
+    topic: 'install',
+    kind: 'install',
+    query: 'claude code desktop app plugins',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Do Claude Code plugins work in the desktop app?",
+        a: "Yes, in the Code tab. Click **+** next to the prompt box and open the plugin browser. Plugins installed at user scope in the terminal also show up there, because local sessions share the same settings files. They don't load in WSL sessions.",
+      },
+      {
+        q: "Where does the Claude Desktop Code tab look for skills?",
+        a: "Local sessions load personal skills from `~/.claude/skills/` and project skills from `.claude/skills/` in your repo, plus the skills enabled for your Claude account. SSH sessions read `~/.claude/skills/` on the remote machine.",
+      },
+      {
+        q: "Is the Code tab the same as Claude Code in the terminal?",
+        a: "It runs the same agent and reads the same settings in local sessions. The controls differ: plugins use a manager in the **+** menu instead of `/plugin`, and scripting with `claude -p` isn't available.",
+      },
+    ],
+    body: () => import('@/content/articles/claude-desktop-code-tab-skills.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
