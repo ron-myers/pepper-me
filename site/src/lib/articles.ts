@@ -1615,6 +1615,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-skills-windsurf.mdx'),
   },
+  {
+    slug: 'install-extensions-gemini-cli',
+    title: "How to install Gemini CLI extensions",
+    description:
+      "Install Gemini CLI extensions with one command, check they loaded and see what gemini-extension.json and GEMINI.md do, with Pepper Me as the example.",
+    topic: 'install',
+    kind: 'install',
+    query: "gemini cli extensions install",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Where does Gemini CLI install extensions?",
+        a: "In ~/.gemini/extensions. Gemini CLI copies the extension there when you install it, and loads extensions from that folder.",
+      },
+      {
+        q: "Why isn't my Gemini CLI extension loading?",
+        a: "Restart the CLI first. Google's docs say management operations take effect only after a restart. Then run gemini extensions list, and check that the extension wasn't disabled for this workspace.",
+      },
+      {
+        q: "Does other-session lookup work in Gemini CLI?",
+        a: "No. Pepper Me's other-session lookup reads Claude Code transcripts, so it works in Claude Code only. On Gemini CLI the skills use the repo and memory instead.",
+      },
+    ],
+    body: () => import('@/content/articles/install-extensions-gemini-cli.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
