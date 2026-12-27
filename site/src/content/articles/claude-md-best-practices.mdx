@@ -1,0 +1,150 @@
+The CLAUDE.md best practices that matter most: write only what Claude can't find by reading the code, keep the file under 200 lines, and put one rule in each bullet. List commands exactly as you run them. Keep a short never-do list. Mark unknowns as open, log decisions with a date, and update the file when something changes.
+
+Each practice below comes with a real excerpt from this repo, so you can see what it looks like in use. Our context file is `PROJECT.md`, linked from AGENTS.md. The practices are the same for CLAUDE.md.
+
+## What makes a good CLAUDE.md?
+
+It holds what Claude can't see, in a form it can check. Everything else is noise that competes with the rules you care about.
+
+The Claude Code docs give a two-question test before you write anything down: could Claude find this by reading the code, and would it actually go and look? If both answers are yes, leave it out ([Claude Code best practices](https://code.claude.com/docs/en/best-practices), checked December 2026).
+
+What's left is the information that was never in the repo. The docs name three examples: a decision your team made in a meeting, a deploy process that lives in one person's head, and the environment variable your integration tests need.
+
+## What are the CLAUDE.md best practices?
+
+Ten of them, in rough order of how much they matter.
+
+### 1. Write only what Claude can't see
+
+Skip the folder tree, the framework and the list of dependencies. Claude reads those faster than you can describe them. Write the decisions, processes and gotchas that live outside the code.
+
+### 2. Keep it under 200 lines
+
+The Claude Code docs say to target under 200 lines per CLAUDE.md, because longer files use more context and reduce adherence ([Claude Code memory docs](https://code.claude.com/docs/en/memory), checked December 2026). `pepper me init` aims lower and keeps `PROJECT.md` under about 150 lines.
+
+### 3. Put one rule in each bullet
+
+A bullet with three instructions gets followed in parts. This repo's contributing guide makes it a style rule:
+
+```md
+## Style
+- Plain language, short sentences
+- One behavior per bullet
+- Every option has a default
+```
+
+### 4. List commands exactly
+
+Write the command you'd type, with the folder and any requirement. A described command gets guessed at. A table works well:
+
+```md
+| Task | Command |
+|---|---|
+| Plugin check | `claude plugin validate .` |
+| Hook script tests | `scripts/test-hooks.sh` (needs `jq`) |
+| Site build | `cd site && npm run build` (static export to `site/out`) |
+```
+
+### 5. Make every rule checkable
+
+If you can't tell whether Claude followed a rule, neither can Claude. The memory docs give pairs like "Use 2-space indentation" instead of "Format code properly", and "Run `npm test` before committing" instead of "Test your changes".
+
+### 6. Keep a short never-do list
+
+A handful of rules that cost real money or trust when broken. Here's this repo's:
+
+```md
+## Never do
+- Change the `pepper_context` or `pepper_brief` format version.
+- Push to `stable` directly. Work on a branch and open a PR.
+- Edit any `SKILL.md` without asking first, whatever the task. Skill wording is the product.
+```
+
+If a never-do rule truly can't be broken, back it with a hook as well. The best-practices docs put it this way: if you keep adding emphasis to a CLAUDE.md line and Claude still misses it, that line belongs in a hook.
+
+### 7. Mark unknowns as open
+
+Don't guess in the file. Write the open question down, with when it came up and where, so Claude asks instead of assuming. Here's one from this repo, since resolved:
+
+```md
+## Open items
+- [x] PRODUCT.md's Open note on skills.sh is stale. skills.sh is now confirmed. (open since 2026-11-27, source: PRODUCT.md)
+```
+
+`pepper me init` writes Open items in this format, and records settled ones in the decision log.
+
+### 8. Log decisions with a date and a source
+
+A rule without a reason gets second-guessed. A short table tells Claude what was decided, when and why:
+
+```md
+| # | Date | Decision | Answer | Source |
+|---|------|----------|--------|--------|
+| 1 | 2026-11-27 | What winning means | Adoption by other developers | asked |
+| 3 | 2026-11-27 | Release versioning | Bump plugin.json, marketplace.json, CHANGELOG together | asked |
+```
+
+When a decision changes, add a new row instead of editing the old one. The history stays readable.
+
+### 9. Link longer docs instead of copying them
+
+Point to the deploy runbook or the API guide instead of pasting it in. Keep in mind that an `@path` import loads the whole imported file into every session, so it doesn't save context. A plain pointer sentence tells Claude where to look when it needs it.
+
+### 10. Audit it when the project changes
+
+A stale rule is worse than no rule, because Claude follows it. In Claude Code, `/doctor prompt-audit` checks your instruction files for outdated rules, missing files and contradictions, and proposes edits. For the full list of ways rules get skipped, see [why Claude ignores your instructions](/articles/why-ai-agent-ignores-instructions).
+
+## What should you cut from a long CLAUDE.md?
+
+Start with anything Claude would find in under a minute of reading. Then cut rules nobody follows, history that doesn't change today's work and anything that applies to one folder only.
+
+Folder-specific rules don't have to go away. Move them into `.claude/rules/` with a `paths` field, so they load only when Claude works on matching files. Task-specific instructions can become a skill, which loads only when it's needed.
+
+## How do you write a CLAUDE.md without starting from scratch?
+
+Run Claude Code's `/init` for a first draft. It reads your codebase and writes build commands, test steps and the conventions it finds. Then add what it couldn't find.
+
+For the parts that live in your head, let the agent interview you. Pepper Me: skills that give your agent the context it needs. `pepper me init` reads your repo, asks only about the gaps and writes `PROJECT.md` in the shape above: commands, never-do rules, open items and a dated decision log. With your OK, it adds a short pointer to CLAUDE.md or AGENTS.md and touches nothing else. See [how to give Claude Code context about your project](/articles/give-claude-code-more-context) for how the pointer and imports differ, and the [AGENTS.md guide](/articles/agents-md-guide) if your team uses more than one agent.
+
+## Is there a CLAUDE.md checklist?
+
+Copy this and check your file against it:
+
+```text
+[ ] Every line is something Claude can't find by reading the code
+[ ] Under 200 lines
+[ ] One rule per bullet
+[ ] Commands written exactly, with folders and requirements
+[ ] Every rule is checkable
+[ ] A short never-do list, with hooks for the unbreakable ones
+[ ] Unknowns marked as open, with a date and source
+[ ] Decisions logged with a date and source
+[ ] Long docs linked, not pasted
+[ ] /doctor prompt-audit finds no conflicts or stale rules
+```
+
+## How do you try it?
+
+One command installs the skills in Claude Code, Codex, Cursor and other agents:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+Then run `pepper me init` in your repo. The Claude Code plugin, other agents and desktop apps are under [Install](/#install), and the [pepper-me-init skill page](/skills/pepper-me-init) covers what it reads and writes.
+
+More on this topic in [Context files](/topics/context-files).
+
+## FAQ
+
+### Should CLAUDE.md be checked into git?
+
+Yes, for the project file. The Claude Code docs describe `./CLAUDE.md` as team-shared through source control. Personal preferences go in `CLAUDE.local.md`, which you add to `.gitignore`.
+
+### Can CLAUDE.md point to another file?
+
+Yes. Use an `@path` import to load the file into every session, or a pointer sentence to tell Claude where to read. `pepper me init` uses a pointer to `PROJECT.md`.
+
+### How often should I update CLAUDE.md?
+
+Whenever a decision changes: a new command, a new rule, a new open question. Run `/doctor prompt-audit` or re-run `pepper me init` after any big change.
