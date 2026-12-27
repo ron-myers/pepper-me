@@ -1,0 +1,80 @@
+To make Claude push back, give it permission and a format. Tell it to name the weakest part of your plan, to ask for evidence when a claim is vague, and to ask "What would make this the wrong call?" before big decisions. Then set how hard it presses, and keep a word like "go" that ends the pressure.
+
+## Why do AI agents agree so easily?
+
+Partly because of how they're trained. Anthropic's October 2023 research, [Towards understanding sycophancy in language models](https://www.anthropic.com/research/towards-understanding-sycophancy-in-language-models), describes sycophancy as responses that "match user beliefs over truthful responses." It found that "when a response matches a user's views, it is more likely to be preferred."
+
+It shows up in shipped products too. In April 2025, OpenAI [rolled back a GPT-4o update](https://openai.com/index/sycophancy-in-gpt-4o/) that was "overly flattering or agreeable," and said it had "focused too much on short-term feedback."
+
+So an agent that agrees with your plan hasn't necessarily checked it. You have to ask for the check.
+
+## How do you make Claude push back?
+
+Give it a job that requires disagreement. "Be critical" is vague. A specific task with a specific output works better. Each of these is a line you can paste:
+
+1. **Ask for the weak spot.** "Before you start, name the weakest part of this plan and why."
+2. **Test the goal.** "Is this the right problem to solve? If not, say what is."
+3. **Ask for evidence.** "When I make a claim you can't verify, ask me for a number, an example or a source."
+4. **Ask for the failure case.** "For each big decision, tell me what would make it the wrong call."
+5. **Refuse vague answers.** "If my answer doesn't pick an option or give a fact you could check, ask again instead of guessing."
+
+Put the ones you always want in CLAUDE.md or your custom instructions. Use the rest per task.
+
+## How hard should the agent press?
+
+As hard as the cost of a wrong premise. Pepper Me calls this rigor, and it's a separate setting from how long the interview runs. Pepper Me: skills that give your agent the context it needs. Per the README:
+
+| Rigor | What it does with a vague answer |
+|---|---|
+| `gentle` | Takes answers as given and logs gaps as assumptions |
+| `firm` | Rephrases a vague answer once, then logs an assumption |
+| `relentless` | Re-asks a vague answer up to 3 times |
+
+`relentless` adds more than re-asking. It "tests the goal in round 1, asks for numbers or evidence, asks 'What would make this the wrong call?', and re-asks a vague answer up to 3 times." The default is `firm`.
+
+The skill's `references/shared.md` defines vague precisely: "An answer is vague when it picks no option and gives no fact you could check." That definition is what keeps the pressure from turning into nagging.
+
+## Does a blunter tone push harder?
+
+No. Tone changes the wording, and rigor changes how often it follows up. The README says tone "never changes how often it follows up." A `skeptic` tone sounds tough, with questions like "Why would anyone pay for this?", but it presses no harder than `direct` at the same rigor.
+
+`candor` is the tone for honest feedback. Per `references/shared.md`, it "Cares, and says the weak spot out loud," as in "This goal is vague. What does winning look like in numbers?" Pair it with `relentless` when you want both the words and the pressure.
+
+## What does relentless pushback look like?
+
+Here's a round-one goal test:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me hot, relentless, candor. Add a referral program to the app.' },
+    {
+      from: 'agent',
+      lines: ['Is this the right problem to solve?', 'Referrals grow signups. Is signup the bottleneck, or activation?'],
+      chips: [{ label: 'Signups' }, { label: 'Activation' }, { label: 'Not sure yet' }],
+    },
+  ]}
+/>
+
+The first line is the round-one question in `references/shared.md`. The second line and the options are constructed for this example. In other agents the options can arrive as a lettered list you answer in text.
+
+You can end the pressure at any time. The README says "You decide", `go`, `enough` and `write it` "end the pressure at every level." See the [pepper-me skill](/skills/pepper-me) for every rigor and tone.
+
+## When should you turn pushback down?
+
+On small, familiar tasks, where a wrong guess is cheap. Relentless rigor on a typo fix is just friction. For the settings that make an agent ask less, see [stop Claude asking so many questions](/articles/ai-agent-asks-too-many-questions). For what a missed premise costs, see [the cost of a vague request](/articles/cost-of-a-vague-request). More on briefing is in the [topic hub](/topics/briefing-agents).
+
+To set rigor and tone per run, [install Pepper Me](/#install).
+
+## FAQ
+
+### Won't pushback slow me down?
+
+A little, up front. You trade a few questions now for less rework later. And you can stop it anytime: "you decide", "go", "enough" or "write it" ends the pressure at every rigor level in Pepper Me.
+
+### How do I make ChatGPT disagree with me?
+
+Put a pushback line in your custom instructions, such as "Before agreeing, name the weakest part of my idea and what would make it wrong." In ChatGPT that's under Settings, then Personalization (checked December 2026).
+
+### What does relentless rigor add?
+
+It tests the goal in round 1, asks for numbers or evidence, asks "What would make this the wrong call?" for each high-risk decision, and re-asks a vague answer up to 3 times. Then it logs an assumption and moves on.
