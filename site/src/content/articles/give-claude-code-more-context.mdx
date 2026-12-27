@@ -1,0 +1,118 @@
+To give Claude Code context about your project, put it in a file Claude reads at the start of every session. That's CLAUDE.md, or AGENTS.md if you have no CLAUDE.md. Keep that file short. Put the project's purpose, commands, conventions and open questions in one project file, link it from CLAUDE.md, and update it when a decision changes.
+
+That's the whole method. The rest of this guide covers what Claude Code reads on its own, where each kind of context belongs, and how to keep it from going stale.
+
+## What does Claude Code read on its own?
+
+Each session starts with a fresh context window. Claude Code then loads your instruction files, your auto memory and whatever you say, and it opens other files as it works ([Claude Code memory docs](https://code.claude.com/docs/en/memory), checked December 2026).
+
+| Source | When it loads | What belongs there |
+|---|---|---|
+| `CLAUDE.md` or `.claude/CLAUDE.md` | Every session | Team rules: architecture, standards, commands |
+| `CLAUDE.local.md` | Every session, for you only | Your sandbox URLs and test data. Keep it out of git |
+| `~/.claude/CLAUDE.md` | Every session, every project | Your personal preferences |
+| `AGENTS.md` | Every session, if there's no CLAUDE.md | The same rules, shared with other agents |
+| `.claude/rules/` | Every session, or only for matching files | Rules for part of the codebase |
+| Auto memory | Every session, when it's on | Notes Claude writes from your corrections |
+| Subfolder CLAUDE.md files | When Claude works in that folder | Rules for that folder |
+
+Two details trip people up. First, if your repo has both AGENTS.md and CLAUDE.md, Claude reads the CLAUDE.md files only, so a rule in AGENTS.md is skipped. Second, auto memory loads only the first 200 lines or 25KB of its index, so it can't hold a whole project's rules.
+
+## How do you add project context Claude Code will read every session?
+
+Write one project file, link it from the file Claude already reads, and check that it loads.
+
+1. **Write the project file.** One page covering purpose, users, commands, conventions, what never to do and open questions. Call it `PROJECT.md` or anything you like.
+2. **Link it.** Add a short pointer to CLAUDE.md, or to AGENTS.md if that's the file Claude reads in your repo.
+3. **Start a new session and ask.** "What's the test command, and what should you never do here?" If Claude answers from the file, it loaded.
+
+Here's the pointer from this repo's own AGENTS.md. `pepper me init` adds it at the end of the file, between markers, and touches nothing else:
+
+```md
+<!-- pepper-me-init:start -->
+Read `PROJECT.md` before starting work. It holds this project's purpose, commands, conventions and open questions. Items under "Open items" are unresolved: ask the user instead of guessing.
+<!-- pepper-me-init:end -->
+```
+
+This repo has no CLAUDE.md, so Claude Code reads AGENTS.md directly. The docs say that needs Claude Code v2.1.277 or later. On older versions, or where it can't read AGENTS.md, import it from a CLAUDE.md with a line like `@AGENTS.md`.
+
+## Should the context live in CLAUDE.md or in a separate file?
+
+In a separate file, linked from CLAUDE.md, once it's longer than a screen. CLAUDE.md stays a short list of rules. The project file holds the detail, and you can share it with other agents.
+
+There are two ways to link it, and they behave differently:
+
+- **An import**, written as `@PROJECT.md` in CLAUDE.md, loads the whole file into every session. The docs note that imports organize a long file but don't cut its cost, since the imported file loads with the one that imports it.
+- **A pointer sentence**, like the block above, tells Claude to read the file. Claude opens it with its own tools when it follows the instruction.
+
+Use an import when every line matters to every task. Use a pointer when the file is long, or when other agents need to read the same file. The Claude Code docs suggest keeping each CLAUDE.md under 200 lines, so an import that pushes you past that is a sign to switch to a pointer.
+
+Here's the top of this repo's `PROJECT.md`, trimmed, so you can see the shape:
+
+```md
+---
+pepper_context: v1
+version: 2
+status: approved
+---
+
+# Pepper Me
+
+## Purpose
+Pepper Me is a set of agent skills that give an agent context before it works. `pepper-me` runs a kickoff for one task and writes a brief. `pepper-me-init` interviews the user once and writes `PROJECT.md`.
+
+## Users
+- Developers starting a task with vague intent (`pepper-me`)
+- Teams onboarding an agent to an existing repo (`pepper-me-init`)
+- Non-developers using agents, such as PMs and founders
+```
+
+The full file also has stack and commands, conventions, what never to do, how work is verified, working agreements, open items and a decision log.
+
+## What about context for one task?
+
+That goes in a brief, not in the project file. The project file holds what's true every day. A brief holds what's true for this task: the goal, the audience, what done looks like and the riskiest unknown.
+
+`pepper me` reads `PROJECT.md` first and never asks what it already answers. Then it asks about the task and saves a brief to `.pepper-me/brief.md`. For how that conversation runs, see [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent).
+
+## How do you keep Claude Code's context current?
+
+Re-read it whenever the project changes, and fix contradictions as soon as you find them. A stale rule is worse than no rule, because Claude follows it.
+
+- Run `/doctor prompt-audit` in Claude Code. It checks your instruction files for outdated rules, references to files that don't exist and files that contradict each other, then proposes edits.
+- Run `pepper me init` again. It reads the existing `PROJECT.md`, treats settled decisions as settled and asks only about what changed or is still open. A changed answer is logged as a new row, and earlier decisions are never rewritten.
+- Watch for the signs. If Claude keeps running a command that no longer exists, or picks between two of your files, see [why Claude ignores your instructions](/articles/why-ai-agent-ignores-instructions).
+
+## How do you write the project file without starting from a blank page?
+
+Let the agent interview you. Claude Code's `/init` writes a starting CLAUDE.md from your codebase, with build commands, test steps and the conventions it finds. That's a good first draft of the rules.
+
+`pepper me init` goes a step further for the project file. Pepper Me: skills that give your agent the context it needs. It reads your README, manifests, CI and existing agent files, reflects back what it found, and asks only about the gaps. When two sources disagree, like a README that says Jest and a package.json that runs Vitest, it shows both and asks which is right. Then it writes `PROJECT.md` with a source for every fact and, with your OK, adds the pointer above.
+
+See the [pepper-me-init skill page](/skills/pepper-me-init) for what it reads and writes.
+
+## How do you try it?
+
+One command installs the skills in Claude Code, Codex, Cursor and other agents:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+The Claude Code plugin, other agents and desktop apps are under [Install](/#install). Then run `pepper me init` in your repo.
+
+For the bigger picture, see [what is context engineering](/articles/what-is-context-engineering). More on this topic in [Context engineering](/topics/context-engineering).
+
+## FAQ
+
+### Does Claude Code read AGENTS.md?
+
+Yes, when your repo has no CLAUDE.md. If you have both, Claude reads CLAUDE.md only, so import AGENTS.md from it with `@AGENTS.md`. Reading AGENTS.md directly needs Claude Code v2.1.277 or later.
+
+### How long should CLAUDE.md be?
+
+Under 200 lines, per the Claude Code docs. Longer files use more context and reduce adherence. Move detail into a linked project file or into `.claude/rules/`.
+
+### Will Claude Code remember what I told it in a past session?
+
+Only what made it into a file. Each session starts with a fresh context window. Auto memory saves some notes from your corrections, and CLAUDE.md holds what you write there. Write the decisions that matter into your project file.

@@ -223,6 +223,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-context-engineering.mdx'),
   },
+  {
+    slug: 'give-claude-code-more-context',
+    title: 'How to give Claude Code context about your project',
+    description:
+      'How to give Claude Code context about your project: what it reads each session, where CLAUDE.md, AGENTS.md and a project file fit, and how to keep them current.',
+    topic: 'context-engineering',
+    kind: 'guide',
+    query: 'how to give claude code context about my project',
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: 'Does Claude Code read AGENTS.md?',
+        a: 'Yes, when your repo has no CLAUDE.md. If you have both, Claude reads CLAUDE.md only, so import AGENTS.md from it with `@AGENTS.md`. Reading AGENTS.md directly needs Claude Code v2.1.277 or later.',
+      },
+      {
+        q: 'How long should CLAUDE.md be?',
+        a: 'Under 200 lines, per the Claude Code docs. Longer files use more context and reduce adherence. Move detail into a linked project file or into `.claude/rules/`.',
+      },
+      {
+        q: 'Will Claude Code remember what I told it in a past session?',
+        a: 'Only what made it into a file. Each session starts with a fresh context window. Auto memory saves some notes from your corrections, and CLAUDE.md holds what you write there. Write the decisions that matter into your project file.',
+      },
+    ],
+    body: () => import('@/content/articles/give-claude-code-more-context.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
