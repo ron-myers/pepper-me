@@ -1,0 +1,97 @@
+To tell an AI agent what is undecided, add an Open items list to your context file. Write one line per unknown, with the date it opened and where it came from. Then add one rule telling the agent to ask you about those items instead of guessing. It then knows exactly where to stop and ask.
+
+## Why does an AI agent guess when something is undecided?
+
+An agent fills every gap it finds. Most context files list only what's settled, so the agent can't tell a gap you never thought about from a question you know is still open. It treats both the same way and picks the answer that looks most likely.
+
+That guess often looks reasonable, which is the problem. It lands in the code, and you find it later in review or in production. A missing fact and an undecided one need different handling, and the agent only knows which is which if you tell it.
+
+## How do you tell an AI agent what is undecided?
+
+Give the unknowns their own section and one rule that says what to do with them. Here's the rule from this repo's AGENTS.md:
+
+> Items under "Open items" are unresolved: ask the user instead of guessing.
+
+That one line turns the list into a set of stop signs. Put the section in whichever file your agent reads at the start of a session, such as AGENTS.md, CLAUDE.md or PROJECT.md. The rule works best in the file the agent loads first, with the list either beside it or in a file it points to.
+
+## What should an open item look like?
+
+One line, written as a question or a conflict, with a date and a source. This is the format Pepper Me's `pepper-me-init` skill writes:
+
+```md
+## Open items
+- [ ] <Unknown or conflict> (open since <date>, source: <file or "asked, skipped">)
+```
+
+- **The checkbox** makes it plain the item isn't done.
+- **The text** names the unknown or the two sources that disagree.
+- **Open since** shows how long it has been waiting. An item open for months might need a decision more than a question.
+- **Source** says where it came from. "asked, skipped" means you were asked and chose not to answer yet.
+
+## What does a real open items list look like?
+
+Two items from the Open items section in this repo's own PROJECT.md:
+
+```md
+- [x] PRODUCT.md says "No analytics, cookies or trackers", but Fathom is intended (#7). Update PRODUCT.md. (open since 2026-11-27, source: PRODUCT.md vs site/src/app/layout.tsx)
+- [x] PRODUCT.md says "Never edit a SKILL.md". PROJECT.md says ask first. Align the wording. (open since 2026-11-27, source: PRODUCT.md vs answer)
+```
+
+Both are conflicts between two files. Both are checked off now, and their answers sit in Decisions rows 7 and 13 of the same file. Until they were settled, an agent reading PROJECT.md knew not to pick a side on its own.
+
+## What happens when an open item gets resolved?
+
+It moves to your decision log. In `pepper-me-init`, a resolved item becomes a new Decisions row and its checkbox line comes out of Open items. Items you want to keep unresolved stay on the list.
+
+That keeps the list short and honest. The [decision log template](/articles/decision-log-template) covers the table the answer lands in, and the [PROJECT.md template](/articles/project-md-template) shows both sections in one file.
+
+## How does Pepper Me use open items?
+
+Two of its skills read them. `pepper-me-init` scores each unknown by the cost of a wrong guess, asks about the high scorers and logs the rest as Open items or stated assumptions. Answers you skip go on the list too. On a refresh, it asks about Open items first.
+
+When you run `pepper me` on a task, it reads PROJECT.md and treats Open items as candidate questions when they bear on that task. Items that have nothing to do with the task stay quiet:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me add page view analytics to the docs site' },
+    {
+      from: 'agent',
+      lines: [
+        'PROJECT.md lists a conflict that bears on this task.',
+        'PRODUCT.md says no trackers, but Fathom is intended.',
+        'Which should this task follow?',
+      ],
+      chips: [{ label: 'Use Fathom', recommended: true }, { label: 'No analytics for now' }, { label: 'Leave it open' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+If your agent asks about too much, see [when an AI agent asks too many questions](/articles/ai-agent-asks-too-many-questions). For the broader habit of asking before coding, see [how to make an AI agent ask questions before it codes](/articles/make-ai-agent-ask-questions-before-coding).
+
+## How do you write your own open items list?
+
+Copy these three lines into your context file and replace the example:
+
+```md
+## Open items
+Items here are unresolved. Ask the user instead of guessing.
+- [ ] Which payment provider do we use? (open since YYYY-MM-DD, source: asked, skipped)
+```
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me-init skill page](/skills/pepper-me-init) or browse the [context files hub](/topics/context-files).
+
+## FAQ
+
+### Won't the agent ask about every open item?
+
+It shouldn't. Only items that bear on the current task are worth raising. Pepper Me treats Open items as candidate questions and asks only when one matters to what you asked for.
+
+### Where does an open item go once it's answered?
+
+Into your decision log as a dated row, and the line comes off the Open items list. The row keeps the answer and when it was settled, so the agent can see why.
+
+### Does this work in CLAUDE.md too?
+
+Yes. The list and the rule are plain Markdown, so any context file the agent reads will do. Put the rule where the agent reads it at the start of every session.

@@ -2344,6 +2344,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/skill-md-template.mdx'),
   },
+  {
+    slug: 'open-items-for-agents',
+    title: "How to tell an AI agent what is undecided",
+    description:
+      "Tell an AI agent what is undecided with an Open items list in your context file. Give each line a date and source, plus one rule that says ask instead of guess.",
+    topic: 'context-files',
+    kind: 'guide',
+    query: "tell ai agent what is undecided",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "Won't the agent ask about every open item?",
+        a: "It shouldn't. Only items that bear on the current task are worth raising. Pepper Me treats Open items as candidate questions and asks only when one matters to what you asked for.",
+      },
+      {
+        q: "Where does an open item go once it's answered?",
+        a: "Into your decision log as a dated row, and the line comes off the Open items list. The row keeps the answer and when it was settled, so the agent can see why.",
+      },
+      {
+        q: "Does this work in CLAUDE.md too?",
+        a: "Yes. The list and the rule are plain Markdown, so any context file the agent reads will do. Put the rule where the agent reads it at the start of every session.",
+      },
+    ],
+    body: () => import('@/content/articles/open-items-for-agents.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
