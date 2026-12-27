@@ -1891,6 +1891,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/cursor-rules-vs-skills.mdx'),
   },
+  {
+    slug: 'claude-code-plugin-vs-skill',
+    title: "Claude Code plugin vs skill: which should you install?",
+    description:
+      "A Claude Code skill is a SKILL.md folder. A plugin bundles skills with hooks, agents and MCP servers. When each fits, and why Pepper Me ships both.",
+    topic: 'agent-skills',
+    kind: 'comparison',
+    query: "claude code plugin vs skill",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Can a Claude Code plugin contain skills?",
+        a: "Yes. A plugin is a directory of skills, agents, hooks, MCP servers and other parts. Its skills sit in skills/ and run as /plugin-name:skill-name.",
+      },
+      {
+        q: "Should I install a skill or a plugin?",
+        a: "Install the skill alone if all you need is its instructions, or if you want it in other agents too. Install the plugin when it adds hooks, agents or MCP servers you want, or for automatic updates from its marketplace.",
+      },
+      {
+        q: "Why does my plugin skill have a colon in its name?",
+        a: "Claude Code namespaces every plugin component under the plugin's name, so a skill called pepper-me in the pepper-me plugin runs as /pepper-me:pepper-me.",
+      },
+    ],
+    body: () => import('@/content/articles/claude-code-plugin-vs-skill.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
