@@ -1,0 +1,49 @@
+A subagent is a separate AI agent that your main agent hands one job to. It works in its own context window with its own instructions and tools, then sends back a short result. Your main conversation gets the answer without the search results, logs and files it took to find it.
+
+## What is a subagent in Claude Code?
+
+It's a helper with a clean slate. Anthropic's [subagents docs](https://code.claude.com/docs/en/sub-agents) (checked December 27, 2026) define them as "specialized AI assistants that handle specific types of tasks," and add that "Each subagent runs in its own context window with a custom system prompt, specific tool access, and your permission rules."
+
+Claude Code ships a few built in. Explore is "A fast agent optimized for searching and analyzing codebases." Plan is the one Claude can use in plan mode to design an implementation. General-purpose handles "complex, multi-step tasks that require both exploration and action."
+
+## When should you use a subagent?
+
+Use one when a side task would bury your conversation in material you'll never look at again. The docs put it plainly: "Use one when a side task would flood your main conversation with search results, logs, or file contents you won't reference again."
+
+The same page lists other reasons. A subagent can be limited to certain tools, reused across projects, given a focused system prompt or routed to a cheaper model like Haiku. If you keep spawning the same kind of helper with the same instructions, the docs suggest defining a custom one.
+
+## What is the difference between a subagent and an agent?
+
+A subagent is an agent, just one that works for another agent. Your main session talks to you and keeps the full thread. A subagent never sees that thread. It gets a task, does it in its own window and reports back.
+
+## How do you create a subagent?
+
+Write a Markdown file with a name, a description and a system prompt. Put it in `.claude/agents/` for one project or `~/.claude/agents/` for all of them. The description matters most, because "Claude uses each subagent's description to decide when to delegate tasks." You can also ask for a subagent by name.
+
+## How does Pepper Me use a subagent?
+
+Pepper Me: skills that give your agent the context it needs. The [pepper-me skill](/skills/pepper-me) can look up what you said in other recent sessions when that lookup is on. It folds what it finds into its questions from round 2 on. Its rules say to run that transcript search in a subagent when one is available, "so raw transcripts stay out of the main context." It reads your messages only, never the assistant's replies.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me deep add rate limiting to the public API' },
+    {
+      from: 'agent',
+      lines: ['Reading other sessions (research: deep).', 'A subagent searched 3 recent sessions in this project.', 'You said yesterday the limit should be per API key.', 'Skipping that question in round 2.'],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. The lookup reads Claude Code transcripts, so it works only in Claude Code.
+
+For how subagents compare with skills, slash commands and hooks, see [skills vs slash commands vs subagents vs hooks](/articles/skills-vs-slash-commands-vs-subagents-vs-hooks). For the basics of skills, see [what are agent skills](/articles/what-are-agent-skills). More in the [agent skills hub](/topics/agent-skills), or install Pepper Me from the [install section](/#install).
+
+## FAQ
+
+### Does a subagent share my conversation?
+
+No. Each subagent runs in its own context window with its own system prompt. It starts from the task it was given and returns a result to your main conversation.
+
+### Where do Claude Code subagents live?
+
+In .claude/agents/ for the current project, or ~/.claude/agents/ for all your projects. Each one is a Markdown file with a description that tells Claude when to use it.

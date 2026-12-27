@@ -2395,6 +2395,27 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-compaction.mdx'),
   },
+  {
+    slug: 'what-is-a-subagent',
+    title: "What is a subagent? Claude Code subagents explained",
+    description:
+      "A subagent is a separate AI agent that takes one job in its own context window and returns a short result. Here is when to use one and how to set it up.",
+    topic: 'agent-skills',
+    kind: 'glossary',
+    query: "what is a subagent",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Does a subagent share my conversation?",
+        a: "No. Each subagent runs in its own context window with its own system prompt. It starts from the task it was given and returns a result to your main conversation.",
+      },
+      {
+        q: "Where do Claude Code subagents live?",
+        a: "In .claude/agents/ for the current project, or ~/.claude/agents/ for all your projects. Each one is a Markdown file with a description that tells Claude when to use it.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-a-subagent.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
