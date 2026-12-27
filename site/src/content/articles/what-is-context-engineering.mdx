@@ -23,7 +23,7 @@ Four layers, from closest to furthest. Each one answers a different question abo
 
 The session tells the agent what you want now. The repo tells it how this project works. Memory tells it how you like to work. Other sessions fill in decisions you made somewhere else.
 
-Coding agents also pull files as they go instead of loading everything up front. Anthropic's post calls this a "just in time" approach. The agent keeps lightweight pointers, like file paths, and reads a file when it needs it.
+Agents also pull files as they go instead of loading everything up front. Anthropic's post calls this a "just in time" approach. The agent keeps lightweight pointers, like file paths, and reads a file when it needs it.
 
 ## In what order should an agent read its context?
 
@@ -56,7 +56,7 @@ You need both. A sharp prompt on top of a stale CLAUDE.md still gets you work ai
 
 RAG is one technique inside it. Retrieval-augmented generation fetches documents and adds them to the model's view. Context engineering also decides which instructions load every session, what gets saved to memory, what to drop from a long conversation and when to start fresh.
 
-Coding agents lean on a lighter kind of retrieval. Instead of a vector search over everything, they read files by path when a task needs them.
+Claude Code shows a lighter kind of retrieval. Anthropic's post describes it as a hybrid: CLAUDE.md files load up front, and tools like glob and grep find and read files just in time.
 
 ## How do you start doing context engineering on your own repo?
 
