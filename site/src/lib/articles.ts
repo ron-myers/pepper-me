@@ -627,6 +627,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/agent-skills-vscode-copilot.mdx'),
   },
+  {
+    slug: 'skills-sh-explained',
+    title: "npx skills add: what skills.sh installs and where",
+    description:
+      "npx skills add installs agent skills from a repo into each agent's skills folder. What it changes, where files go, which agents it covers, how to remove one.",
+    topic: 'install',
+    kind: 'install',
+    query: "npx skills add",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Do I need Node.js for npx skills add?",
+        a: "Yes. The CLI runs through `npx`, which comes with npm, and its README asks for Node.js 22.20 or later. If you can't run Node, copy a skill folder into your agent's skills folder by hand.",
+      },
+      {
+        q: "Does npx skills add install globally?",
+        a: "No, it installs to the current project by default. Pass `-g` to install for every project on your machine. The global folder is `~/.claude/skills/` for Claude Code and `~/.agents/skills/` for most other agents.",
+      },
+      {
+        q: "How do I uninstall a skill installed with npx skills?",
+        a: "Run `npx skills remove` with the skill's name, such as `npx skills remove pepper-me`. Add `-g` if you installed it globally. Run it with no name to pick from a list.",
+      },
+    ],
+    body: () => import('@/content/articles/skills-sh-explained.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
