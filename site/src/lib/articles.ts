@@ -2117,6 +2117,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-are-claude-code-hooks.mdx'),
   },
+  {
+    slug: 'what-is-agentic-coding',
+    title: "What is agentic coding? Definition and where context matters",
+    description:
+      "Agentic coding is when an AI agent reads, edits, runs and checks code in a loop toward a goal you set. How it differs from AI-assisted coding and what it needs.",
+    topic: 'context-engineering',
+    kind: 'glossary',
+    query: "what is agentic coding",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Is agentic coding the same as vibe coding?",
+        a: "They overlap. Vibe coding usually means accepting AI output without reading it closely. Agentic coding describes how the tool works, and you can review every step or none.",
+      },
+      {
+        q: "Do I need to know how to code to use agentic coding tools?",
+        a: "It helps for reviewing the work. People who don't code use these tools too, with clear goals and a careful look at the result.",
+      },
+      {
+        q: "What should I give an AI coding agent before it starts?",
+        a: "The goal, who it's for, what done looks like and any constraints. A short project file covers the standing facts, and a brief covers the task.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-agentic-coding.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

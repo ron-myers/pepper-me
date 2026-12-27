@@ -1,0 +1,64 @@
+Agentic coding is software work done by an AI agent that acts on your project. It reads files, edits code, runs commands and checks the results in a loop. You describe the goal and steer. The agent can read your whole repo, but it can't read why the work matters, so that context has to come from you.
+
+## What is agentic coding?
+
+It's handing an AI a task and letting it work through the steps itself. Anthropic describes Claude Code as "an agentic coding tool that reads your codebase, edits files, runs commands" ([overview](https://code.claude.com/docs/en/overview), checked December 27, 2026).
+
+Its [how Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) page (checked the same day) names three phases: "gather context, take action, and verify results." It also says "Tools are what make Claude Code agentic." Without tools, a model can only reply with text.
+
+## How is agentic coding different from AI-assisted coding?
+
+| Question | AI-assisted coding | Agentic coding |
+|---|---|---|
+| What the AI sees | Often the current file | The whole project |
+| What it does | Suggests code you accept | Edits files and runs commands |
+| How many steps | One suggestion at a time | Many actions chained together |
+| Your role | Write and accept | Set the goal, review and steer |
+
+The how-it-works page draws the same line, saying the agent sees your whole project, unlike "inline code assistants that only see the current file." You can still step in at any point. In Claude Code, `Esc` stops the agent, and a message typed mid-turn is read before its next step.
+
+## Which tools do agentic coding?
+
+Many. Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot CLI, Antigravity, Factory Droid, OpenCode and more all work this way, in a terminal, an editor or a desktop app. Pepper Me's README lists install steps for Claude Code and 14 other agents, all from one `skills/` folder.
+
+## Where does context matter most in agentic coding?
+
+At the start. The gather-context phase reads code, files and command output. Unless a file says so, it can't tell who the work is for, what done looks like or which constraint matters most. An agent that guesses those can still chain dozens of correct-looking steps toward the wrong result.
+
+Two things fill that gap. A project file gives every session the standing facts, and a brief settles the task before work starts. See [what context engineering is](/articles/what-is-context-engineering) and [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent). Pepper Me opens a brief by reading back what it thinks you want:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add CSV export to the reports page.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: let finance download any report as CSV',
+        'Done: export button on every report, matching on-screen totals',
+        'Biggest unknown: whether large reports need a background job',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+New to this and not a developer? See [coding agents for non-developers](/articles/coding-agents-for-non-developers).
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [context engineering hub](/topics/context-engineering).
+
+## FAQ
+
+### Is agentic coding the same as vibe coding?
+
+They overlap. Vibe coding usually means accepting AI output without reading it closely. Agentic coding describes how the tool works, and you can review every step or none.
+
+### Do I need to know how to code to use agentic coding tools?
+
+It helps for reviewing the work. People who don't code use these tools too, with clear goals and a careful look at the result.
+
+### What should I give an AI coding agent before it starts?
+
+The goal, who it's for, what done looks like and any constraints. A short project file covers the standing facts, and a brief covers the task.
