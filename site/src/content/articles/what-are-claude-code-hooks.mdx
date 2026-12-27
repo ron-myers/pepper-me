@@ -1,0 +1,72 @@
+Claude Code hooks are commands you configure to run automatically at set points in a session, such as before a tool call or when Claude finishes a reply. They run every time their event fires. You define them in a settings file, and a hook can add context, log what happened or block an action.
+
+Everything here is from Anthropic's [hooks reference](https://code.claude.com/docs/en/hooks) and [hooks guide](https://code.claude.com/docs/en/hooks-guide), checked December 27, 2026.
+
+## What are Claude Code hooks, exactly?
+
+The guide calls them "user-defined shell commands" that Claude Code runs "at specific points in its lifecycle, which gives you deterministic control." The reference lists five handler types. A hook can be a shell `command`, an `http` endpoint, an `mcp_tool` call, a `prompt` sent to a model or an `agent`, which the docs mark experimental.
+
+The point is reliability. An instruction in CLAUDE.md is something the model may follow. A hook runs whenever its event fires.
+
+## What are the main Claude Code hook events?
+
+The reference lists more than 30 events. These are the ones most setups use:
+
+| Event | When it fires |
+|---|---|
+| `SessionStart` | When a session begins or resumes |
+| `UserPromptSubmit` | When you submit a prompt, before Claude processes it |
+| `PreToolUse` | Before a tool call runs. It can block the call |
+| `PermissionRequest` | When a tool call needs a permission decision |
+| `PostToolUse` | After a tool call succeeds |
+| `Notification` | When Claude Code sends a notification |
+| `Stop` | When Claude finishes responding |
+| `SubagentStop` | When a subagent finishes |
+| `PreCompact` | Before context compaction |
+| `SessionEnd` | When a session ends |
+
+For tool events like `PreToolUse`, a matcher picks which tools the hook applies to, by tool name. `Bash`, `Edit|Write` and `mcp__.*` are examples from the docs.
+
+## Where do hooks go, and how do they block?
+
+In settings. `~/.claude/settings.json` covers all your projects. `.claude/settings.json` and `.claude/settings.local.json` cover one project. Plugins can ship hooks in `hooks/hooks.json`, and skills and subagents can declare them in frontmatter. Type `/hooks` to browse what's configured and where each hook came from.
+
+A command hook that exits with code 0 succeeds. On events that can block, exit code 2 blocks the action, and the hook's error output becomes the reason Claude sees. On `PreToolUse`, that blocks the tool call.
+
+## How does Pepper Me use hooks?
+
+`pepper me hooks on` adds two. A `PreToolUse` hook on `AskUserQuestion` reminds the agent to run `pepper-me` before it asks you something. A `Stop` hook catches a question left in plain text at the end of a turn. Both stay quiet once a Pepper Me skill has run in the session. Before writing anything, it asks:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me hooks on' },
+    {
+      from: 'agent',
+      lines: [
+        'This adds a rule to ~/.claude/CLAUDE.md and two hooks to ~/.claude/settings.json.',
+        'Hooks run shell commands outside model approval.',
+      ],
+      chips: [{ label: 'Yes, wire it up', recommended: true }, { label: 'No, not now' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format, using the consent options from Pepper Me's hooks reference. In other agents the options can arrive as a lettered list you answer in text.
+
+Hooks are Claude Code only. For the full config, see [Claude Code hooks examples](/articles/claude-code-hooks-better-questions). For how hooks compare with skills, slash commands and subagents, see [skills vs slash commands vs subagents vs hooks](/articles/skills-vs-slash-commands-vs-subagents-vs-hooks).
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [agent skills hub](/topics/agent-skills).
+
+## FAQ
+
+### What is the difference between a hook and a CLAUDE.md instruction?
+
+The model reads CLAUDE.md and decides how to follow it. A hook runs every time its event fires, so use one for anything that must always happen.
+
+### Can a hook stop Claude from running a command?
+
+Yes. A PreToolUse hook that exits with code 2 blocks the tool call, and its error output tells Claude why.
+
+### How do I see which hooks are active?
+
+Type /hooks in a Claude Code terminal session. It opens a read-only list that shows what each hook runs and which settings file or plugin defined it.
