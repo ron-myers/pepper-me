@@ -754,6 +754,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/skills-vs-slash-commands-vs-subagents-vs-hooks.mdx'),
   },
+  {
+    slug: 'plan-mode-vs-brief',
+    title: "Claude Code plan mode vs a brief: when to use each",
+    description:
+      "Claude Code plan mode designs how to build a change. A brief settles what to build, for whom and when it's done. How to turn plan mode on, and why brief first.",
+    topic: 'briefing-agents',
+    kind: 'comparison',
+    query: "claude code plan mode",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "How do I turn on plan mode in Claude Code?",
+        a: "Press `Shift+Tab` to cycle permission modes until plan mode is on, or start a prompt with `/plan`. To start a session in it, run `claude --permission-mode plan`. To make it your default, set `permissions.defaultMode` to `\"plan\"` in `.claude/settings.json`.",
+      },
+      {
+        q: "Should I write a brief or use plan mode?",
+        a: "Use both, in that order, when a wrong guess would be costly. The brief settles what you're building, who it's for and what done looks like. Plan mode then works out how to build it, and you approve the plan before edits.",
+      },
+      {
+        q: "Do I need a brief for small tasks?",
+        a: "No. A typo fix or a rename doesn't need one, and plan mode alone is often more than enough. Write a brief when the task has a goal, an audience or a constraint the agent can't read from the repo.",
+      },
+    ],
+    body: () => import('@/content/articles/plan-mode-vs-brief.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

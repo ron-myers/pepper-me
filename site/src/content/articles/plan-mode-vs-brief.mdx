@@ -1,0 +1,126 @@
+Claude Code plan mode designs the solution. Claude reads your code, explores, and proposes how to build the change before it edits files. A brief settles the intent that plan should rest on. That means the goal, who it's for and what done looks like. Write the brief first, then plan against it.
+
+| Part | Plan mode | A brief |
+|---|---|---|
+| Question it answers | How should we build this? | What are we building, for whom, and when is it done? |
+| When it runs | After you know what you want | Before any plan or code |
+| What it produces | A plan you approve, then edits | A short file you approve, such as `.pepper-me/brief.md` |
+| What it misses | Intent you never stated | Which files to change and in what order |
+
+Plan mode facts here are from Anthropic's Claude Code docs on [permission modes](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode) and [common workflows](https://code.claude.com/docs/en/common-workflows#plan-before-editing), checked December 2026. Pepper Me facts are from its README.
+
+## What is plan mode in Claude Code?
+
+Plan mode is a permission mode. Claude reads files, runs shell commands to explore, and writes a plan, and its file edits wait until you approve. The docs list it as best for exploring a codebase before changing it.
+
+It isn't a hard sandbox. The docs say edits through Claude's file tools are usually blocked until you approve, but a shell command run during planning can still change your files. How those commands are checked depends on your session, so read the [permission modes page](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode) if that matters for your repo.
+
+## How do you turn on plan mode in Claude Code?
+
+Press `Shift+Tab` to cycle permission modes until you reach plan. Every documented way in:
+
+1. **In a session.** Press `Shift+Tab` to cycle modes. Press it again with no approval prompt open to leave.
+2. **For one prompt.** Start the prompt with `/plan`.
+3. **At startup.** Run `claude --permission-mode plan`.
+4. **As your default.** Set `permissions.defaultMode` to `"plan"` in `.claude/settings.json`.
+5. **In VS Code.** Click the mode indicator and choose Plan, or set `claudeCode.initialPermissionMode` to `plan`.
+6. **In the desktop app.** Pick Plan in the mode selector under the prompt box. It applies to that session only.
+
+In Claude Code v2.1.346 or later, `/plan` can open the plan in a sidebar instead, when you're in fullscreen with a terminal at least 110 columns wide. The docs explain how to switch that off.
+
+When the plan is ready, Claude asks you to approve it. You can approve and let edits go through, approve and review each edit, or keep planning. Press `Ctrl+G` to open the plan in your editor and change it first. At the approval prompt, `Shift+Tab` approves the plan, so press `Esc` if you only want to leave.
+
+## What does plan mode not cover?
+
+Plan mode answers how. It works from the request you typed, so any intent you left out stays out of the plan. A plan built on a wrong guess about the audience is a good plan for the wrong page.
+
+The docs describe plan mode as reading, exploring and proposing. They don't describe it as interviewing you about the goal, who it's for or what done looks like. You can answer those yourself in the prompt, or have the agent ask before it plans. That second job is what a brief is for.
+
+## When should you write a brief before plan mode?
+
+Write one when a wrong guess would cost more than a few minutes. New pages, features with users you haven't named, and anything with a deadline or a constraint that lives only in your head all qualify. Skip it for a typo fix or a rename.
+
+Pepper Me writes the brief with you. Pepper Me: skills that give your agent the context it needs. Its README answers this exact question: "Plan mode designs the solution. Pepper me captures the intent that a plan should be built on. Use it first."
+
+The agent reads your repo before it asks, so it only asks about real gaps. Each unknown gets scored by the cost of a wrong guess times how unsure the agent is. High scorers become questions. The rest become assumptions written into the brief, where you can veto them.
+
+For the full kickoff, see [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent).
+
+## What does using a brief and plan mode on one task look like?
+
+Here's the pricing page example from Pepper Me's README, trimmed, then the handoff to plan mode.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Annual pricing at launch?'],
+      chips: [{ label: 'Monthly only', recommended: true }, { label: 'Both' }, { label: 'You decide' }],
+      note: 'From README.md: "annual in Q2"',
+    },
+    {
+      from: 'agent',
+      lines: ['Approve and start?', 'Goal: convert free users to Pro', 'Done: page live, linked from the banner', 'Top constraint: monthly pricing only'],
+      chips: [{ label: 'Approve and start', recommended: true }, { label: 'Edit something' }, { label: 'Pepper me more' }],
+    },
+  ]}
+/>
+
+The brief it saves to `.pepper-me/brief.md` looks like this, without its frontmatter:
+
+```md
+# Brief: Pricing page for the Pro plan
+
+**Goal:** Convert free users to Pro.
+**Audience:** Existing free users arriving from the upgrade banner.
+**Done looks like:** Page live and linked from the banner.
+
+## Constraints
+- Monthly pricing only at launch
+- No discount messaging
+
+## Assumptions
+- Reuse the current marketing layout (low-risk)
+```
+
+By default, work begins only after you approve the brief. If you'd rather review the how as well, switch to plan mode and point it at the file:
+
+```text
+/plan Plan the pricing page in .pepper-me/brief.md. Treat its constraints as fixed.
+```
+
+Now the plan starts from settled answers. The brief already fixed monthly pricing only, no discount messaging, and existing free users as the audience. Plan mode works out which files and components to touch, and you approve that next.
+
+## Is Claude Code plan mode enough to stop the agent building the wrong thing?
+
+Plan mode stops the agent building it the wrong way, because you see the approach before any edit. It can't stop the wrong thing on its own, since it plans against whatever goal you gave it. Settle the goal first, then review the plan.
+
+If your request is vague, plan mode will plan the vague version. A brief, a clarifying-questions rule or a sharper prompt fixes that earlier. [How to make Claude ask clarifying questions before it codes](/articles/make-ai-agent-ask-questions-before-coding) compares those three methods.
+
+To try it, install Pepper Me from the [install section](/#install), or read the [pepper-me skill page](/skills/pepper-me). More on briefing is in the [briefing agents hub](/topics/briefing-agents).
+
+## FAQ
+
+### How do I turn on plan mode in Claude Code?
+
+Press `Shift+Tab` to cycle permission modes until plan mode is on, or start a prompt with `/plan`. To start a session in it, run `claude --permission-mode plan`. To make it your default, set `permissions.defaultMode` to `"plan"` in `.claude/settings.json`.
+
+### Should I write a brief or use plan mode?
+
+Use both, in that order, when a wrong guess would be costly. The brief settles what you're building, who it's for and what done looks like. Plan mode then works out how to build it, and you approve the plan before edits.
+
+### Do I need a brief for small tasks?
+
+No. A typo fix or a rename doesn't need one, and plan mode alone is often more than enough. Write a brief when the task has a goal, an audience or a constraint the agent can't read from the repo.
