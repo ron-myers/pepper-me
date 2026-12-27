@@ -1,0 +1,74 @@
+Agent skills are folders that teach an AI agent how to do one kind of task. Each holds a `SKILL.md` file with a name, a description of when to use it, and instructions. The agent reads only the description until your request matches, then loads the rest. One skill folder works across Claude Code, Codex, Cursor and other agents.
+
+The format is the open [Agent Skills standard](https://agentskills.io), checked December 2026. Anthropic publishes example skills in [anthropics/skills](https://github.com/anthropics/skills).
+
+## What is in an agent skill?
+
+At minimum, one file. The standard says a skill is "a folder containing a `SKILL.md` file," with a `name` and `description` in its frontmatter. Instructions follow in Markdown. The folder can also hold scripts, reference files and assets.
+
+Here's the real frontmatter of `pepper-me-init`, one of Pepper Me's skills:
+
+```md
+---
+name: pepper-me-init
+description: Use when the user says "pepper me init" or "pepper init", asks to set up project context, or wants to refresh PROJECT.md after the project changed.
+---
+```
+
+The description holds only triggers. That's on purpose, because the description is what the agent matches against. For how to write one that agents follow, see [how to write a SKILL.md agents follow](/articles/how-to-write-a-skill-md).
+
+## How does an agent know when to use a skill?
+
+It reads every installed skill's name and description at startup. When a task matches a description, it reads the full `SKILL.md`, then loads scripts or reference files only if it needs them. The standard calls this progressive disclosure, and it lets an agent keep many skills installed for little context.
+
+You can also start a skill by name. Typing `pepper me` with a task matches the `pepper-me` skill's description, and the skill opens by reading back what it thinks you want. This is from Pepper Me's README:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+## How are skills different from prompts, plugins and MCP servers?
+
+| Term | What it is | What it adds |
+|---|---|---|
+| Prompt | Text you type once | Instructions for one message |
+| Skill | A folder with a `SKILL.md` | A reusable process the agent loads when it fits |
+| Plugin | A package for one agent | A way to install skills and other parts in one step |
+| MCP server | A program the agent connects to | Tools and data from outside systems |
+
+A plugin is packaging. Pepper Me's Claude Code plugin installs every skill in the repo. MCP gives an agent access, and a skill gives it know-how. See [agent skills vs MCP](/articles/agent-skills-vs-mcp) and, for Claude Code's own terms, [skills vs slash commands vs subagents vs hooks](/articles/skills-vs-slash-commands-vs-subagents-vs-hooks).
+
+## Which agents support agent skills?
+
+Many coding agents read `SKILL.md` folders, though each looks in its own place. Pepper Me ships four skills from one `skills/` folder. Its README lists install steps for Claude Code and 14 other agents, with a manifest per agent at the repo root and a tool-mapping note per agent in `skills/pepper-me/references/`.
+
+For the folder each agent reads and the command to install, see [how to install agent skills in every agent](/articles/install-agent-skills-every-agent).
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me), or browse the [agent skills hub](/topics/agent-skills).
+
+## FAQ
+
+### Are agent skills only for Claude?
+
+No. The format is an open standard, and agents such as Codex and Cursor read it too. Pepper Me's README gives install steps for its four skills on 15 agents, all from the same folder.
+
+### Is a skill the same as a plugin?
+
+No. A skill is the folder of instructions. A plugin is how some agents package and install skills, often with other parts such as hooks. Pepper Me's Claude Code plugin installs every skill in the repo.
+
+### Can I install a skill without a plugin manager?
+
+Yes. Copy the skill folder into the folder your agent reads, such as `~/.claude/skills/` for Claude Code or `~/.agents/skills/` for Codex.
