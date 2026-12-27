@@ -1,0 +1,157 @@
+`npx skills add` runs the skills CLI from Vercel Labs, the installer behind the skills.sh directory. Give it a repo, such as `npx skills add ron-myers/pepper-me`, and it puts that repo's skill folders where each coding agent you pick looks for skills. By default it installs to the current project. Add `-g` to install for every project.
+
+Every behavior below is from the CLI's [README](https://github.com/vercel-labs/skills), [command reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) and [agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md), checked December 2026. Pepper Me is the example throughout.
+
+## What is skills.sh?
+
+skills.sh is a directory of agent skills, and `skills` is the command-line tool that installs them. You run it with `npx`, so there's nothing to install first beyond Node.js 22.20 or later.
+
+A skill is a folder with a `SKILL.md` file that tells an agent how to do one job. Many agents read the same format, but each looks in its own folder. The CLI's job is to put the folder where your agents will find it. Pepper Me has a listing at [skills.sh/ron-myers/pepper-me](https://skills.sh/ron-myers/pepper-me).
+
+## What does npx skills add do?
+
+It fetches the skills from a source, asks which skills and agents you want, and places the folders. Run it from your project folder:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+Here's what happens, in order:
+
+1. **It reads the source.** `owner/repo` means a GitHub repo. It also takes full GitHub, GitLab and Azure Repos URLs, any git URL, and a local path. Private repos use your existing git login.
+2. **It finds your agents.** The CLI detects the coding agents installed on your machine, and asks you to pick if it finds none.
+3. **It asks what to install.** The default run is interactive. You choose skills, agents and scope.
+4. **It places the files.** By default it keeps one copy and links each agent's skills folder to it. `--copy` gives each agent its own copy instead, for setups without symlinks.
+5. **It records the install.** Project installs go in a `skills-lock.json` file, which `update`, `check` and `install` use later.
+
+For public GitHub repos, the CLI also checks skills.sh's security audits. It sends anonymous usage data too. Set `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` to turn both off.
+
+## Where does npx skills add put the files?
+
+It depends on the agent and the scope. The agent list gives each agent's project and global folder.
+
+| Agent | Project folder | Global folder (`-g`) |
+|---|---|---|
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+| Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and many more | `.agents/skills/` | `~/.agents/skills/` |
+
+Project installs live in the repo, so you can commit them and share them with your team. Global installs work in every project on your machine. For how each agent reads these folders, see [how to install skills in Claude Code](/articles/install-skills-claude-code) and [how to install skills in Codex CLI](/articles/install-skills-codex-cli).
+
+## Which agents does skills.sh support?
+
+The README names OpenCode, Claude Code, Codex and Cursor, plus 74 more in its agent list. Most share `.agents/skills/`. Claude Code has its own folder.
+
+To target agents by name, pass `-a` with each agent's ID:
+
+```sh
+npx skills add ron-myers/pepper-me -a claude-code -a codex
+```
+
+The IDs are in the [agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md), such as `claude-code`, `codex`, `cursor` and `github-copilot`.
+
+## Which flags are worth knowing?
+
+Most runs need none. These cover the common cases:
+
+| Flag | What it does |
+|---|---|
+| `-g` | Install for every project instead of this one |
+| `-a <agent>` | Install for named agents only |
+| `--skill <name>` | Install named skills only. Globs work |
+| `--list` | Show the repo's skills without installing |
+| `-y` | Skip prompts, for scripts and CI |
+| `--copy` | Copy files instead of linking them |
+
+To see what's in Pepper Me before you install, then install one skill:
+
+```sh
+npx skills add ron-myers/pepper-me --list
+```
+
+```sh
+npx skills add ron-myers/pepper-me --skill pepper-me
+```
+
+## How do you list, update or remove skills?
+
+Use the same CLI. Each command takes `-g` for global skills.
+
+1. List what's installed:
+
+   ```sh
+   npx skills list
+   ```
+
+2. Check for updates without changing anything:
+
+   ```sh
+   npx skills check
+   ```
+
+3. Update everything, or name the skills to update:
+
+   ```sh
+   npx skills update
+   ```
+
+4. Remove a skill by name:
+
+   ```sh
+   npx skills remove pepper-me
+   ```
+
+`npx skills remove` with no name lets you pick from a list. `npx skills remove ron-myers/pepper-me` removes every skill that came from that repo.
+
+## Should you use skills.sh or a plugin?
+
+Use skills.sh when you want one command for several agents, or when your agent has no installer of its own. Use the agent's plugin or extension when it carries more than skills.
+
+Pepper Me's README makes skills.sh the default and gives it for Codex and Cursor. Several agents have their own installer instead:
+
+| Agent | Install from the README |
+|---|---|
+| Any agent | `npx skills add ron-myers/pepper-me` |
+| Claude Code | `/plugin marketplace add ron-myers/pepper-me`, then `/plugin install pepper-me@pepper-me` |
+| Gemini CLI | `gemini extensions install https://github.com/ron-myers/pepper-me` |
+| GitHub Copilot CLI | `copilot plugin marketplace add ron-myers/pepper-me`, then `copilot plugin install pepper-me@pepper-me` |
+
+For Claude Code, only the plugin adds Pepper Me's prompt check, which asks one question when you press Enter on a vague prompt. See [how the prompt check works](/articles/prompt-check-claude-code). Every other agent's command is in the [install section](/#install).
+
+## How to check it worked
+
+Run `npx skills list` and look for the skill. Then open your agent and use it. For Pepper Me, type `pepper me` with a task:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+If the agent reads your request back like this before it asks anything, the skill is running. This exchange is the opening of the transcript in Pepper Me's README.
+
+Pepper Me: skills that give your agent the context it needs. `pepper me` runs a kickoff for one task and ends with a brief you approve. See the [pepper-me skill page](/skills/pepper-me), and more guides in the [install hub](/topics/install).
+
+## FAQ
+
+### Do I need Node.js for npx skills add?
+
+Yes. The CLI runs through `npx`, which comes with npm, and its README asks for Node.js 22.20 or later. If you can't run Node, copy a skill folder into your agent's skills folder by hand.
+
+### Does npx skills add install globally?
+
+No, it installs to the current project by default. Pass `-g` to install for every project on your machine. The global folder is `~/.claude/skills/` for Claude Code and `~/.agents/skills/` for most other agents.
+
+### How do I uninstall a skill installed with npx skills?
+
+Run `npx skills remove` with the skill's name, such as `npx skills remove pepper-me`. Add `-g` if you installed it globally. Run it with no name to pick from a list.
