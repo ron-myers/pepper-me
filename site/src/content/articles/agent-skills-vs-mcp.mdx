@@ -1,0 +1,81 @@
+Agent skills teach an agent how to do a kind of task. MCP servers give it tools and data it can't reach on its own, like a database. A skill is a folder with a `SKILL.md` file. An MCP server is a program the agent connects to. Use MCP for access, a skill for know-how, and often both.
+
+| Part | Agent skill | MCP server |
+|---|---|---|
+| What it is | A folder with a `SKILL.md` file, plus optional scripts and reference files | A server that speaks the Model Context Protocol |
+| What it gives the agent | Knowledge, workflows and reference material | Tools, resources and prompts from an outside system |
+| What runs | Nothing on its own. The agent may run a script the skill bundles | A local process or a remote service |
+| How it loads in Claude Code | Name and description each request, the body when used | Tool names, with full schemas on demand |
+| How you add it in Claude Code | Copy the folder into `.claude/skills/` or install a plugin | `claude mcp add` |
+
+Claude Code facts are from Anthropic's [features overview](https://code.claude.com/docs/en/features-overview), [MCP](https://code.claude.com/docs/en/mcp) and [skills](https://code.claude.com/docs/en/skills) docs. The skill format is from the [Agent Skills standard](https://agentskills.io), and MCP's primitives are from [modelcontextprotocol.io](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture). All were checked December 2026.
+
+## What is the difference between agent skills and MCP?
+
+A skill is instructions. An MCP server is a connection. Claude Code's features overview puts it this way: "MCP connects Claude to external services. Skills extend what Claude knows, including how to use those services effectively."
+
+The [Agent Skills standard](https://agentskills.io) defines a skill as a folder containing a `SKILL.md` file, with a `name` and `description` at minimum. Agents load the name and description at startup and read the full file only when a task matches. Claude Code, Codex, Cursor and other agents follow the same format, so one skill folder works across them.
+
+MCP is "an open-source standard for connecting AI applications to external systems," per its own docs. A server can expose three things:
+
+- **Tools.** Functions the agent can call to take an action.
+- **Resources.** Data that gives the agent context.
+- **Prompts.** Reusable templates for structuring an interaction.
+
+## When should you build an MCP server instead of a skill?
+
+Build an MCP server when the agent needs to reach something it can't already reach. That might be a private API, a database or a service that needs its own login. Claude Code's docs say MCP handles "the connection and authentication" for you.
+
+Write a skill when the agent already has what it needs and is using it badly. Your team's conventions, a review checklist and a step-by-step release process are all know-how. If the work is reading files, running commands the agent can already run and asking you questions, a skill is enough.
+
+A quick test helps. If you could write the whole thing as instructions to a new hire with a laptop, it's a skill. If the new hire would first need an account or an API key, it's a server, probably with a skill on top.
+
+## How do skills and MCP servers work together?
+
+The two pair well. Claude Code's docs list "Skill + MCP" as a pattern: "MCP provides the connection; a skill teaches Claude how to use it well." For example, a database server might expose a query tool, while the skill holds your schema notes and naming rules.
+
+An MCP server can also ship skills. Claude Code reads that skill's supporting files from the server as MCP resources. Some local-skill features don't apply to MCP skills, including `allowed-tools`, `hooks` and `@` file references, because the server supplies the content.
+
+For how skills compare with Claude Code's other extension points, see [skills vs slash commands vs subagents vs hooks](/articles/skills-vs-slash-commands-vs-subagents-vs-hooks).
+
+## Do MCP servers use more context than skills?
+
+In current Claude Code, both start small. Skills load their descriptions on every request, and the full body only when used. For MCP, tool search is on by default, so Claude sees tool names and loads a full schema only when it needs that tool.
+
+Claude Code's features overview rates skills as "Low (descriptions every request)" and MCP servers as "Low until a tool is used." Older comparisons say MCP loads every tool schema up front. In Claude Code, tool search changed that. Other agents may load MCP tools differently, so check your agent's docs.
+
+## What does a skill with no MCP server look like?
+
+Pepper Me is one. Pepper Me: skills that give your agent the context it needs. Its skills are Markdown instructions with reference files, and its plugin manifests list no MCP servers. The agent reads your repo with the tools it already has, then asks what it can't find.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: ['Annual pricing at launch?'],
+      chips: [{ label: 'Monthly only', recommended: true }, { label: 'Both' }, { label: 'You decide' }],
+      note: 'From README.md: "annual in Q2"',
+    },
+  ]}
+/>
+
+In Claude Code those options come from the built-in `AskUserQuestion` tool. Pepper Me's README says that without it, the skill falls back to plain-text questions with the same structure, so the options arrive as a list you answer in text.
+
+That's the skill pattern at its simplest. The agent gets new know-how, a way to run a kickoff and write a brief, and gains no new access. To write your own, see [how to write a SKILL.md agents follow](/articles/how-to-write-a-skill-md). For more planning skills, see [the best Claude Code skills for planning](/articles/best-claude-code-skills-planning).
+
+Install Pepper Me from the [install section](/#install), or read the [pepper-me skill page](/skills/pepper-me). More on skills is in the [agent skills hub](/topics/agent-skills).
+
+## FAQ
+
+### Can a skill use an MCP tool?
+
+Yes. A skill's instructions can tell the agent when and how to use a tool from a connected MCP server. Claude Code's docs list this as a pattern. The server provides the connection, and the skill teaches the agent to use it well.
+
+### Do I need an MCP server to use agent skills?
+
+No. A skill is a folder with a `SKILL.md` file, and the agent loads it with no server running. You need MCP only when the skill's task depends on a tool or data source the agent can't reach otherwise.
+
+### Is a SKILL.md the same as an MCP tool?
+
+No. An MCP tool is a function a server runs when the agent calls it. A `SKILL.md` holds instructions the agent reads and follows itself. A skill can tell the agent to call MCP tools, but the skill itself executes nothing.

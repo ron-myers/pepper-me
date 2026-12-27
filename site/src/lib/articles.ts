@@ -817,6 +817,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/best-claude-code-skills-planning.mdx'),
   },
+  {
+    slug: 'agent-skills-vs-mcp',
+    title: "Agent skills vs MCP: what each does and when to use both",
+    description:
+      "Agent skills vs MCP: skills teach your agent how to do a task, MCP servers give it tools and data. What each costs in context and when to pair them.",
+    topic: 'agent-skills',
+    kind: 'comparison',
+    query: "agent skills vs mcp",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Can a skill use an MCP tool?",
+        a: "Yes. A skill's instructions can tell the agent when and how to use a tool from a connected MCP server. Claude Code's docs list this as a pattern. The server provides the connection, and the skill teaches the agent to use it well.",
+      },
+      {
+        q: "Do I need an MCP server to use agent skills?",
+        a: "No. A skill is a folder with a `SKILL.md` file, and the agent loads it with no server running. You need MCP only when the skill's task depends on a tool or data source the agent can't reach otherwise.",
+      },
+      {
+        q: "Is a SKILL.md the same as an MCP tool?",
+        a: "No. An MCP tool is a function a server runs when the agent calls it. A `SKILL.md` holds instructions the agent reads and follows itself. A skill can tell the agent to call MCP tools, but the skill itself executes nothing.",
+      },
+    ],
+    body: () => import('@/content/articles/agent-skills-vs-mcp.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
