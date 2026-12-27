@@ -1,0 +1,134 @@
+There are three ways to make Claude ask clarifying questions before it codes. Put the request in your prompt, which works once. Add a rule to CLAUDE.md or AGENTS.md, which works every session but is easy for the agent to skip. Or install a skill that runs the interview for you and ends with a brief you approve.
+
+Each one is a step up from the last. The rest of this guide shows what to write for each, and where each one breaks.
+
+## How do you make Claude ask clarifying questions?
+
+Tell it to, then make the instruction hard to skip. A prompt line covers one task. A context file covers every session. A skill turns the questions into a fixed routine with a clear end.
+
+A good builder asks where you want the outlets before pulling any wire. You want the same from an agent: a few pointed questions up front, then work.
+
+| Method | Where it lives | Where it breaks |
+|---|---|---|
+| A line in your prompt | One message | You have to remember to type it every time |
+| A rule in CLAUDE.md or AGENTS.md | Your repo, read every session | The agent decides when your request counts as unclear |
+| A skill that runs the interview | Installed once, started by name | It takes a few minutes before work starts |
+
+## What should you write in the prompt?
+
+Ask for questions, cap how many, and ask for a best guess with each one. The cap keeps it short. The guess lets you answer most questions with a yes.
+
+Paste this at the end of any task:
+
+```text
+Before you start, ask me clarifying questions. Ask only what would change the work, up to 4 at a time. Put your best guess first for each one. If a gap is low-risk, state it as an assumption instead of asking. Don't write code until I say go.
+```
+
+This works in Claude, ChatGPT, Cursor and any other agent. The catch is that it works only when you remember it. The tasks where you forget are usually the quick one-liners, and those are the ones most likely to be vague.
+
+## Can a CLAUDE.md rule make Claude ask every time?
+
+Mostly. Claude Code reads CLAUDE.md at the start of every session, so a rule there applies without you typing it ([Claude Code memory docs](https://code.claude.com/docs/en/memory), checked December 2026). Codex, Cursor and many other agents read AGENTS.md the same way.
+
+```md
+## Before any task
+- If the goal, who it's for, or what done looks like is unclear, ask before you start.
+- Ask at most 4 questions at a time. Put your best guess first.
+- State low-risk guesses as assumptions in your reply instead of asking.
+```
+
+The weak spot is the word "unclear". The agent judges that for itself, and a confident model reads most requests as clear enough. The same docs describe these files as context Claude weighs, with nothing to enforce them. Your rule also competes with everything else in the file, so a long CLAUDE.md gets followed in parts.
+
+## What does a skill that asks clarifying questions look like?
+
+A skill runs the same interview every time you call it. You type its name, it reads your repo, asks what it can't find out, and stops when the risky gaps are closed.
+
+In Claude Code, questions arrive as clickable cards through the AskUserQuestion tool. Claude uses it when it has clarifying questions for you ([Claude Code docs](https://code.claude.com/docs/en/agent-sdk/approvals), checked December 2026).
+
+We built Pepper Me for this. Pepper Me: skills that give your agent the context it needs. Type `pepper me` with your task and this is the conversation:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Annual pricing at launch?'],
+      chips: [{ label: 'Monthly only', recommended: true }, { label: 'Both' }, { label: 'You decide' }],
+      note: 'From README.md: "annual in Q2"',
+    },
+    {
+      from: 'agent',
+      lines: ['Conflict. Earlier you said "no discount messaging".', 'README.md says "20% off annual".'],
+      chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Approve and start?', 'Goal: convert free users to Pro', 'Done: page live, linked from the banner', 'Top constraint: monthly pricing only'],
+      chips: [{ label: 'Approve and start', recommended: true }, { label: 'Edit something' }, { label: 'Pepper me more' }],
+    },
+  ]}
+/>
+
+Here's what the skill does that a prompt line doesn't:
+
+1. **It reflects back first.** You correct a draft of your goal instead of writing one from scratch.
+2. **It ranks unknowns by risk.** Each gap is scored by the cost of a wrong guess times how unsure the agent is. High scores become questions. Low scores become stated assumptions you can veto.
+3. **It batches questions.** Up to 4 per card, with the recommended answer first, so most answers are one tap.
+4. **It checks your answers against your docs.** When an answer contradicts README.md or CLAUDE.md, it quotes both sides and asks which wins.
+5. **It ends with a brief.** The brief is saved to `.pepper-me/brief.md`, and work starts only after you approve it.
+
+Without AskUserQuestion, it asks the same questions as plain text. Other skills take a lighter approach. Trail of Bits publishes [ask-questions-if-underspecified](https://trailofbits.com/skills/ask-questions-if-underspecified/), which asks the minimum set of questions when a request is underspecified.
+
+## How do you stop Claude asking too many questions?
+
+Turn the depth down and keep the habit. Most over-asking comes from running a long interview on a short task.
+
+- `pepper me mild` runs one round: intent plus the single riskiest unknown.
+- `pepper me quick` runs one round, takes answers as given and skips the reflection.
+- Say `go` at any point and it stops asking and writes the brief.
+- "You decide" settles one question. The agent makes the call and logs why.
+
+All of these are in the [pepper-me skill page](/skills/pepper-me).
+
+## Where does each method fall short?
+
+The prompt line depends on your memory. The CLAUDE.md rule depends on the agent's judgment. The skill depends on you starting it, and it costs a few minutes you won't want to spend on a one-line fix.
+
+For the times you forget, the Pepper Me prompt check catches a vague prompt when you press Enter. It asks the one question that matters most, adds your answer and sends it. It runs only in Claude Code, from the Claude Code plugin. See [how the prompt check decides](/skills/pepper-me/prompt-check).
+
+## How do you install it?
+
+One command installs the skills in Claude Code, Codex, Cursor and other agents:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+Then type `pepper me` with your task. For the Claude Code plugin, other agents and desktop apps such as Claude Desktop and ChatGPT, see [Install](/#install) and the [desktop install steps](/install/desktop).
+
+More on this topic in [Briefing agents](/topics/briefing-agents).
+
+## FAQ
+
+### Does this work in Cursor or Codex?
+
+Yes. The prompt line works in any agent. Codex and Cursor read AGENTS.md, so the rule works there too. Pepper Me installs in both with `npx skills add ron-myers/pepper-me`.
+
+### What if I just want it to start?
+
+Say `go`. It stops asking and writes the brief from what it has, listing the gaps as assumptions. For short tasks, `pepper me mild` asks one round only.
+
+### Can Claude ask automatically when I forget?
+
+In Claude Code, yes. The Pepper Me prompt check asks one question when you press Enter on a vague prompt. It comes with the Claude Code plugin, not with skills.sh.

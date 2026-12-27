@@ -45,7 +45,33 @@ export const AUTHOR = {
   url: 'https://optionality.vc',
 } as const
 
-const ARTICLES: Article[] = []
+const ARTICLES: Article[] = [
+  {
+    slug: 'make-ai-agent-ask-questions-before-coding',
+    title: 'How to make Claude ask clarifying questions before it codes',
+    description:
+      'Three ways to make Claude ask clarifying questions before it codes: a line in your prompt, a CLAUDE.md rule, or a skill that runs the interview for you.',
+    topic: 'briefing-agents',
+    kind: 'guide',
+    query: 'how to make claude ask clarifying questions',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: 'Does this work in Cursor or Codex?',
+        a: 'Yes. The prompt line works in any agent. Codex and Cursor read AGENTS.md, so the rule works there too. Pepper Me installs in both with `npx skills add ron-myers/pepper-me`.',
+      },
+      {
+        q: 'What if I just want it to start?',
+        a: 'Say `go`. It stops asking and writes the brief from what it has, listing the gaps as assumptions. For short tasks, `pepper me mild` asks one round only.',
+      },
+      {
+        q: 'Can Claude ask automatically when I forget?',
+        a: 'In Claude Code, yes. The Pepper Me prompt check asks one question when you press Enter on a vague prompt. It comes with the Claude Code plugin, not with skills.sh.',
+      },
+    ],
+    body: () => import('@/content/articles/make-ai-agent-ask-questions-before-coding.mdx'),
+  },
+]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
