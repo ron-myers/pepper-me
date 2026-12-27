@@ -2543,6 +2543,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-skills-qwen-code.mdx'),
   },
+  {
+    slug: 'install-plugins-grok-build',
+    title: "How to install Grok Build CLI plugins and skills",
+    description:
+      "Install Grok Build CLI plugins with grok plugin install and --trust, check them with grok plugin list, or copy a skill folder into ~/.agents/skills/.",
+    topic: 'install',
+    kind: 'install',
+    query: "grok build cli plugins",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "What does --trust do in grok plugin install?",
+        a: "It confirms you trust the source. Without it, Grok shows the source, warns that the plugin's hooks, MCP servers and skills will be activated, then stops.",
+      },
+      {
+        q: "How do I update or remove a Grok Build plugin?",
+        a: "Run grok plugin update with the plugin name, or leave the name off to update every plugin. Run grok plugin uninstall with the name to remove one.",
+      },
+      {
+        q: "Where does Grok Build look for skills?",
+        a: "In ~/.grok/skills/ for you, ./.grok/skills/ in a project, ~/.agents/skills/, and the skills folder of any enabled plugin.",
+      },
+    ],
+    body: () => import('@/content/articles/install-plugins-grok-build.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
