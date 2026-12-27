@@ -1916,6 +1916,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/claude-code-plugin-vs-skill.mdx'),
   },
+  {
+    slug: 'brainstorm-or-brief',
+    title: "Brainstorm with AI before coding, or write a brief?",
+    description:
+      "Brainstorm with AI when you don't know what to build yet. Brief when the what is settled and the details aren't. How to tell which you need, and how to do both.",
+    topic: 'briefing-agents',
+    kind: 'comparison',
+    query: "brainstorm with ai before coding",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Should I brainstorm with AI before I start coding?",
+        a: "When you don't yet know what to build, yes. Ask for a few approaches with trade-offs and pick one. If you already know what you want, skip to a brief.",
+      },
+      {
+        q: "What's the difference between a design doc and a brief?",
+        a: "A design doc records the approach you picked and how it works. A brief records what the agent needs to start, like the goal, audience, scope and what done looks like. A brainstorm often ends in the first and leads to the second.",
+      },
+      {
+        q: "Can one session include a brainstorm and a brief?",
+        a: "Yes. Brainstorm until you pick an approach, then run a kickoff on it. With Pepper Me, typing pepper me after the brainstorm turns that chat's open questions into the first round.",
+      },
+    ],
+    body: () => import('@/content/articles/brainstorm-or-brief.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

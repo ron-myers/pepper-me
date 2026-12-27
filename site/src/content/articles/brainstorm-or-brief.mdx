@@ -1,0 +1,87 @@
+Brainstorm with AI before coding when you don't yet know what to build. Let the agent lay out approaches and pick one with you. Write a brief when the what is mostly settled and the details aren't, like who it's for, what's out of scope and what done looks like. Many tasks need a short brainstorm first, then a brief.
+
+| Question | Brainstorm | Brief |
+|---|---|---|
+| Use it when | The what is still open | The what is settled, the details aren't |
+| The agent's job | Offer options and trade-offs | Ask what it can't find, then write it down |
+| You end with | A chosen approach or a design | A short document you approve |
+| Typical length | As long as the options take | One line to one page |
+| Next step | Write the brief or a spec | Start the work |
+
+## What's the difference between brainstorming and briefing?
+
+Brainstorming widens the choice. Briefing narrows it. In a brainstorm the agent proposes, and you react. In a brief the agent asks, and you decide.
+
+They fail in different ways. Brainstorm when the what is settled, and you spend a session on options you already ruled out. Brief when the what is open, and you write down details for a thing you haven't chosen. The test is simple. Can you say in one sentence what you want built? If you can't, brainstorm. If you can, brief.
+
+## When should you brainstorm with AI before coding?
+
+When there's more than one reasonable thing to build. Some signs:
+
+- You can name the problem but not the solution
+- You'd accept two or three very different approaches
+- You don't know what's possible with your stack, budget or data
+- The first idea is the only one you've considered
+
+Brainstorming skills exist for this. The `brainstorming` skill in [obra/superpowers](https://github.com/obra/superpowers) (checked December 2026) lays out approaches for you to pick from, writes a design doc and asks you to approve it. Our roundup of [the best Claude Code skills for planning](/articles/best-claude-code-skills-planning) compares it with interview and spec skills.
+
+## When should you write a brief instead?
+
+When you know what you want and the agent doesn't know the rest. Signs:
+
+- You can say the goal in a sentence
+- The open questions are about audience, scope, limits and how you'll judge it
+- A wrong guess on one of those would cost a redo
+- The agent has already guessed once and missed
+
+A brief puts those answers in one place the agent reads before it starts. See [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent) for what goes in one.
+
+## Can you do both?
+
+Yes, and for anything new it's often the right order. Brainstorm until you've picked an approach, then brief the details of that approach. The brainstorm answers "what are we building?" The brief answers "for whom, how far and how will we know it's done?"
+
+Here's how that looks:
+
+1. **Brainstorm.** Ask the agent for three ways to solve the problem, with trade-offs. Pick one.
+2. **Brief.** Run a kickoff on the chosen approach. Answer the questions about scope, audience and done.
+3. **Approve.** Read the brief. Fix anything wrong before the agent writes code.
+4. **Build.** The agent works from the brief, and you check the result against it.
+
+Claude Code's plan mode is a third kind of pre-work. How it differs from a brief is covered in [plan mode vs a brief](/articles/plan-mode-vs-brief).
+
+## How does Pepper Me handle the brief?
+
+Pepper Me: skills that give your agent the context it needs. Its `pepper-me` skill describes itself as "A 30-minute intent session, compressed." It works in layers and finishes intent before details: "why this matters, who it's for, what done looks like," then scope, constraints, risks and preferences. It scores each unknown "by cost of a wrong guess times how unsure you are," asks the high scorers and turns the rest into stated assumptions.
+
+It can follow a brainstorm, too. If you type a bare `pepper me` after a chat, the skill treats "the recent chat is the task" and turns the open questions from that chat into its first round:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'Give me three ways to cut our onboarding drop-off.' },
+    { from: 'agent', lines: ['1. A shorter signup form', '2. A guided first project', '3. Email nudges in week one'] },
+    { from: 'you', text: "Let's do the guided first project. pepper me" },
+    {
+      from: 'agent',
+      lines: ['Who is the guided project for?'],
+      chips: [{ label: 'Brand-new signups (Recommended)' }, { label: 'Anyone who hasn\u2019t created a project yet' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+The brief comes in four sizes, from "one sentence" to a full page with risks and a decision log, and nothing starts until you approve it. The [pepper-me skill page](/skills/pepper-me) shows the full kickoff. More on briefs is in the [briefing agents topic hub](/topics/briefing-agents), and every install command is in the [install section](/#install).
+
+## FAQ
+
+### Should I brainstorm with AI before I start coding?
+
+When you don't yet know what to build, yes. Ask for a few approaches with trade-offs and pick one. If you already know what you want, skip to a brief.
+
+### What's the difference between a design doc and a brief?
+
+A design doc records the approach you picked and how it works. A brief records what the agent needs to start, like the goal, audience, scope and what done looks like. A brainstorm often ends in the first and leads to the second.
+
+### Can one session include a brainstorm and a brief?
+
+Yes. Brainstorm until you pick an approach, then run a kickoff on it. With Pepper Me, typing pepper me after the brainstorm turns that chat's open questions into the first round.
