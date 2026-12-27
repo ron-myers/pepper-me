@@ -1,0 +1,111 @@
+Claude ignores your instructions for one of five reasons. The file is too long, two of your sources disagree, the rule is too vague to act on, the rule is out of date, or it lives only in a long chat. The conflict case is the one people miss, because there Claude is choosing between two things you told it.
+
+Each cause has its own fix, and most take a few minutes. One fact sits under all five, straight from Anthropic's docs: Claude treats CLAUDE.md as context, and nothing enforces it ([Claude Code memory docs](https://code.claude.com/docs/en/memory), checked December 2026). A rule in that file is advice Claude weighs.
+
+## Why does Claude Code ignore instructions in CLAUDE.md?
+
+Most often because the file is long. The Claude Code docs say to keep each CLAUDE.md under 200 lines, and that longer files use more context and reduce adherence.
+
+A long file buries the rule you care about among rules you wrote once and forgot. The docs also note that imports help you organize a file but don't cut its cost, because imported files load with the file that imports them.
+
+**Fix:** cut the file to what applies to every task. Move rules that matter for part of the codebase into `.claude/rules/` with a `paths` field, so they load only when Claude works on matching files. Move task-specific instructions into a skill, which loads only when it's needed.
+
+## What happens when two of your files disagree?
+
+Claude picks one, and you can't predict which. The docs say it plainly: if two instructions contradict each other, Claude may pick one arbitrarily.
+
+This is the case that looks like disobedience. Your README says the test runner is Jest. Your package.json runs Vitest. You tell Claude to "run the tests the usual way", and it runs the one you weren't thinking of. From where you sit, it ignored you. From where it sits, it followed one of your two answers.
+
+The same thing happens between a user rule in `~/.claude/rules/` and a project rule. Neither overrides the other, so Claude may follow either.
+
+**Fix:** find the contradictions and delete one side. In Claude Code, `/doctor prompt-audit` checks your instruction files for conflicts, outdated rules and references to files that don't exist. It proposes edits and changes nothing until you say so.
+
+Pepper Me catches conflicts at the moment they matter, while you answer its questions. Pepper Me: skills that give your agent the context it needs. When an answer contradicts your repo, it quotes both sides and asks which wins:
+
+<Exchange
+  beats={[
+    {
+      from: 'agent',
+      lines: ['Conflict. Earlier you said "no discount messaging".', 'README.md says "20% off annual".'],
+      chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
+    },
+  ]}
+/>
+
+It never picks a winner silently. If you say the repo is out of date, it adds a follow-up to the brief to fix that file. A tension that doesn't change the work gets logged in the brief instead of interrupting you.
+
+## How vague is too vague for an agent rule?
+
+Too vague is any rule you couldn't check. If you can't tell whether Claude followed it, Claude can't either.
+
+The Claude Code docs give three pairs:
+
+| Vague | Concrete |
+|---|---|
+| Format code properly | Use 2-space indentation |
+| Test your changes | Run `npm test` before committing |
+| Keep files organized | API handlers live in `src/api/handlers/` |
+
+The vague version leaves Claude to decide what "properly" means, and its idea of properly may not match yours.
+
+**Fix:** rewrite each rule until a reviewer could say yes or no to it. One behavior per rule helps too. A bullet that holds three instructions gets followed in parts.
+
+## What if the rule is out of date?
+
+Then Claude follows it, and that looks like ignoring you. A stale rule beats the instruction you meant, because the stale one is the one written down.
+
+A CLAUDE.md that says "deploy with `make deploy`" after you moved to a CI pipeline will keep sending Claude to a dead command. A README that still lists last year's audience will keep shaping new pages for them.
+
+**Fix:** treat context files like code and review them when the project changes. `pepper me init` writes `PROJECT.md` from your repo with a source for every fact. When you run it again, it asks only about what changed or is still open. It never rewrites an earlier decision. A changed answer is logged as a new row. See the [pepper-me-init skill page](/skills/pepper-me-init).
+
+## Why does Claude follow a rule early in a session and then stop?
+
+Usually the rule lived only in the chat. An instruction you typed 40 turns ago competes with everything said since, including any failed attempts.
+
+The Claude Code docs warn about this pattern. After two failed corrections, a third mostly adds to a conversation that already holds two failed attempts. Their advice is to run `/clear` and send one better prompt ([Claude Code best practices](https://code.claude.com/docs/en/best-practices), checked December 2026).
+
+**Fix:** if a rule should hold for the whole session, put it in CLAUDE.md instead of a message. If a session has piled up corrections, clear it and start with a prompt that folds in what you learned.
+
+## What if a rule can never be broken?
+
+Then it doesn't belong in CLAUDE.md. Use a hook. The memory docs point to a PreToolUse hook for any action you want blocked regardless of what Claude decides.
+
+A context file can make a rule likely. Only a hook or a permission setting can make it certain. "Never push to main" is a good example. Write it in CLAUDE.md so Claude knows why, and enforce it with a hook so it can't happen.
+
+## How do you check your instructions for all five causes?
+
+Run through this list once, then again whenever the project changes:
+
+1. **Length.** Each CLAUDE.md is under 200 lines. Partial rules live in `.claude/rules/`.
+2. **Conflicts.** `/doctor prompt-audit` finds none, and your README agrees with your config.
+3. **Vagueness.** Every rule is concrete enough to check.
+4. **Staleness.** Every command and path in the file still exists.
+5. **Session rules.** Anything that should hold all session lives in a file.
+
+For how a vague task request causes the same kind of miss, see [what a vague request costs](/articles/cost-of-a-vague-request). For the CLAUDE.md rule that makes Claude ask before it codes, see [how to make Claude ask clarifying questions](/articles/make-ai-agent-ask-questions-before-coding).
+
+## How do you try it?
+
+One command installs the skills in Claude Code, Codex, Cursor and other agents:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+The Claude Code plugin, other agents and desktop apps are under [Install](/#install). Then type `pepper me` before a task, or `pepper me init` to write `PROJECT.md`.
+
+More on this topic in [Why agents go wrong](/topics/why-agents-go-wrong).
+
+## FAQ
+
+### Does putting a rule in capitals help?
+
+It may make the rule stand out, but it won't fix a conflict, a stale rule or a file that's too long. Fix those first. If a rule truly can't be broken, enforce it with a hook instead of louder text.
+
+### Should I repeat important rules in every prompt?
+
+No. Put rules that hold every session in CLAUDE.md or AGENTS.md. Repeat a rule in a prompt only when it's specific to that task.
+
+### How do I check whether my files contradict each other?
+
+In Claude Code, run `/doctor prompt-audit`. It checks your instruction files for conflicts and outdated rules and proposes edits. Pepper Me also checks your answers against your repo during a kickoff and quotes both sides when they disagree.
