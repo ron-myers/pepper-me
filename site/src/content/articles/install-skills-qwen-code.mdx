@@ -1,0 +1,84 @@
+Qwen Code skills are folders with a `SKILL.md` file. Install them as part of an extension with `qwen extensions install`, or copy the folder into `~/.qwen/skills/` for every project or `.qwen/skills/` for one. For Pepper Me, run `qwen extensions install ron-myers/pepper-me`, restart Qwen Code, then type `/skills` to check.
+
+The Qwen Code steps below come from its docs: the [extensions introduction](https://qwenlm.github.io/qwen-code-docs/en/users/extension/introduction/) and the [agent skills page](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/), both checked December 27, 2026. The Pepper Me details come from its repo, which is the example throughout.
+
+## How do you install Qwen Code skills from an extension?
+
+Run one command in your shell, then restart. The extensions page says "You can install an extension using `qwen extensions install` from multiple sources," including a GitHub `<owner>/<repo>`.
+
+1. Open a terminal.
+2. Run the install command:
+
+   ```sh
+   qwen extensions install ron-myers/pepper-me
+   ```
+
+   That's the Qwen Code row in Pepper Me's README, word for word.
+3. Start a new Qwen Code session. The docs note that "changes made via CLI commands will be reflected in active CLI sessions on restart."
+
+Inside a session, `/extensions install <source>` does the same job. The docs say those slash commands "support hot-reloading, meaning changes take effect immediately without restarting the application."
+
+## How do you install a skill without an extension?
+
+Copy the skill folder into a skills folder Qwen Code reads.
+
+1. Get the folder. For Pepper Me, clone the repo or download it from [GitHub](https://github.com/ron-myers/pepper-me).
+2. Copy it for every project:
+
+   ```sh
+   cp -R pepper-me/skills/pepper-me ~/.qwen/skills/
+   ```
+
+   For one project, copy it into `.qwen/skills/` in that project instead.
+3. Start a new session.
+
+Qwen Code "also reads personal Skills from `~/.agents/skills/`" and project skills from `.agents/skills/`, so a folder you already keep there for other agents works too. If two folders hold a skill with the same name, "the one in `~/.qwen/skills/` wins."
+
+## How to check it worked
+
+Open the skills panel, then try the skill.
+
+1. In a session, type `/skills`. The docs say it "opens the Skills panel, where you can browse, search, toggle, and launch Skills interactively."
+2. Check that `pepper-me` is listed.
+3. Type `pepper me` and a task, or call it directly as `/pepper-me`.
+
+To see installed extensions, type `/extensions`, which the docs describe as the place to "Manage all installed extensions."
+
+## How does Qwen Code decide when to use a skill?
+
+It reads each skill's description. The skills page says "the model autonomously decides when to use them based on your request and the Skill's description." Typing the skill's name as a slash command runs it on purpose.
+
+Qwen Code has an `ask_user_question` tool, so Pepper Me's questions can arrive as cards:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me add CSV export to the reports page' },
+    {
+      from: 'agent',
+      lines: ['Goal: let admins download any report as CSV.', 'Done: an export button on every report.', 'Is this read right?'],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly, fix it in the questions' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format, using the options the skill defines. In other agents the options can arrive as a lettered list you answer in text.
+
+## Does Qwen Code read QWEN.md or AGENTS.md?
+
+QWEN.md by default. Pepper Me's [Qwen Code notes](https://github.com/ron-myers/pepper-me/blob/stable/skills/pepper-me/references/qwen-tools.md) say it reads `AGENTS.md` only if `context.fileName` in its settings lists it. So when `pepper-me-init` adds a pointer to PROJECT.md in AGENTS.md, it also tells you to add AGENTS.md to that setting. Other-session lookup reads Claude Code transcripts, so it isn't available in Qwen Code.
+
+Pepper Me: skills that give your agent the context it needs. Its extension manifest, `qwen-extension.json`, holds only a name and a version. See the [pepper-me skill page](/skills/pepper-me), the [Gemini CLI extensions guide](/articles/install-extensions-gemini-cli) for a similar setup, or [install agent skills in every agent](/articles/install-agent-skills-every-agent). More in the [install guides hub](/topics/install), or pick your agent in the [install section](/#install).
+
+## FAQ
+
+### Where does Qwen Code look for skills?
+
+In ~/.qwen/skills/ for every project and .qwen/skills/ inside a project. It also reads ~/.agents/skills/ and .agents/skills/, plus skills from installed extensions.
+
+### Can Qwen Code install Claude plugins or Gemini extensions?
+
+Its docs say both are converted to Qwen Code format during installation. You install them with the same qwen extensions install command.
+
+### Do I need to restart Qwen Code after installing?
+
+After the shell command, yes. Changes from CLI commands reach running sessions on restart. The in-session /extensions commands take effect right away.
