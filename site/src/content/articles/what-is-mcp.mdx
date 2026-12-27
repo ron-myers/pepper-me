@@ -1,0 +1,65 @@
+MCP, the Model Context Protocol, is an open standard that lets an AI app connect to outside tools and data. An MCP server exposes things like a database query or a calendar, and agents such as Claude Code call them. It gives an agent access. Teaching it how to do a task is a skill's job.
+
+## What is MCP, in plain terms?
+
+It's a shared plug between AI apps and the systems they need to reach. The [MCP introduction](https://modelcontextprotocol.io/docs/getting-started/intro) (checked December 27, 2026) defines it as "an open-source standard for connecting AI applications to external systems," and offers an analogy: "Think of MCP like a USB-C port for AI applications."
+
+Its own examples include an agent reading your Google Calendar and Notion, and a chatbot that can "connect to multiple databases across an organization."
+
+## What is an MCP server?
+
+It's the program on the far end of the plug. The [architecture page](https://modelcontextprotocol.io/docs/learn/architecture) names three parts:
+
+- **Host:** the AI app, such as Claude Code, which "coordinates and manages one or multiple MCP clients."
+- **Client:** the piece inside the host that holds one connection to a server.
+- **Server:** "A program that provides context to MCP clients."
+
+A server can offer three kinds of things. Tools are "Executable functions that AI applications can invoke to perform actions." Resources are "Data sources that provide contextual information." Prompts are "Reusable templates that help structure interactions with language models." It runs either as a local process on your machine or as a remote service over HTTP.
+
+## How does MCP work in Claude Code?
+
+You add a server and Claude Code can use its tools. The [Claude Code MCP docs](https://code.claude.com/docs/en/mcp) say "MCP servers give Claude Code access to your tools, databases, and APIs." Their example for a remote server:
+
+```bash
+claude mcp add --transport http notion https://mcp.notion.com/mcp
+```
+
+## What is the difference between MCP and an API?
+
+An API is how one program talks to a service. MCP is a standard way to wrap services so any AI app can find and call them the same way. A server often calls an API underneath. Your app code still talks to APIs directly. MCP is for the agent.
+
+## Is MCP the same as an agent skill?
+
+No. A skill is a folder of instructions that teaches an agent how to do a kind of task. MCP connects it to something it can't reach on its own. Many setups use both. Our [agent skills vs MCP](/articles/agent-skills-vs-mcp) piece covers when to pick each, and [what are agent skills](/articles/what-are-agent-skills) explains the format.
+
+## Does Pepper Me need an MCP server?
+
+No. Pepper Me: skills that give your agent the context it needs. It's plain skill folders. It reads your repo and asks you questions with the agent's own tools, so there's nothing to connect:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me sync CRM contacts to Notion' },
+    {
+      from: 'agent',
+      lines: ['No Notion client in package.json.', 'Should the app call the Notion API itself, or is this a one-off I run through a connected MCP server?'],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format.
+
+See the [pepper-me skill page](/skills/pepper-me), browse the [agent skills hub](/topics/agent-skills) or install it from the [install section](/#install).
+
+## FAQ
+
+### What does MCP stand for?
+
+Model Context Protocol. It's an open-source standard for connecting AI applications to outside tools and data.
+
+### Does Claude support MCP?
+
+Yes. Claude Code connects to MCP servers you add with the claude mcp add command, and then it can use the tools those servers expose.
+
+### Do I need MCP to use agent skills?
+
+No. A skill is a folder with a SKILL.md file that the agent reads. It works on its own, and it can also tell the agent how to use an MCP server you've connected.
