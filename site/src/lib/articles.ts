@@ -1411,6 +1411,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/porting-one-skill-to-15-agents.mdx'),
   },
+  {
+    slug: 'vibe-coding-without-the-hangover',
+    title: "Vibe coding best practices: keep the speed, skip the mess",
+    description:
+      "Vibe coding best practices that keep the speed: a one-round kickoff before the first prompt, one feature per ask, commits as undo and review where it matters.",
+    topic: 'beyond-code',
+    kind: 'guide',
+    query: "vibe coding best practices",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Won't a kickoff kill the flow?",
+        a: "A mild session is one round. The README describes it as one card of taps, and saying go at any point jumps to the brief.",
+      },
+      {
+        q: "What is the quick preset?",
+        a: "A Pepper Me preset with mild heat and gentle rigor. It asks one round, takes your answers as given and logs gaps as assumptions in the brief.",
+      },
+      {
+        q: "Do vibe coding best practices apply to beginners?",
+        a: "Yes, and the kickoff matters most when you can't read the code well. Saying the goal, the user and what done looks like doesn't take any coding knowledge.",
+      },
+    ],
+    body: () => import('@/content/articles/vibe-coding-without-the-hangover.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

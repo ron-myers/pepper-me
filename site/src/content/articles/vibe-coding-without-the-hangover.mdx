@@ -1,0 +1,86 @@
+The vibe coding best practice that matters most happens before the first prompt. Say the goal, who it's for and what done looks like, then let the agent ask about the single riskiest unknown. After that, keep each ask to one feature, commit before big changes and review anything that touches money, data or logins.
+
+Andrej Karpathy coined the term in February 2025. In his [original post](https://x.com/karpathy/status/1886192184808149383), as quoted by [Wikipedia](https://en.wikipedia.org/wiki/Vibe_coding) (checked December 2026), it means you "fully give in to the vibes, embrace exponentials, and forget that the code even exists." The speed is real. So is the cleanup when the agent builds the wrong thing quickly.
+
+## Why does vibe coding go wrong?
+
+Mostly because the agent guesses. A short prompt leaves the goal, the user and the finish line open, and the agent fills each gap with something plausible. You don't see the guess until it's built, and by then the next three prompts sit on top of it.
+
+You don't need to slow the whole session down. Close the few gaps that change the work before the first line gets written. For what a vague ask costs once it's built, see [what a vague request really costs](/articles/cost-of-a-vague-request).
+
+## What are the vibe coding best practices that actually help?
+
+Seven habits, in the order you'd use them:
+
+1. **Run a one-round kickoff.** Before the first prompt, answer the one question the agent most needs. More on that below.
+2. **Say three things up front.** The goal, who it's for and what done looks like. Leave the how to the agent.
+3. **One feature per ask.** A single page, endpoint or fix is easy to check. A whole app in one prompt isn't.
+4. **Commit before each big ask.** Git is your undo button. A clean commit lets you throw away a bad turn instead of untangling it.
+5. **Keep a context file.** Put the stack, commands and rules the agent should always follow in CLAUDE.md or AGENTS.md, so you don't repeat them every session.
+6. **Re-brief when it drifts.** If the agent starts building something you didn't ask for, stop and restate the scope. See [how to re-brief when work drifts](/articles/rebrief-when-work-drifts).
+7. **Review where it matters.** Read every change that touches payments, personal data or sign-in, even when the rest gets a quick look.
+
+## What is the smallest kickoff that helps?
+
+One round. Pepper Me: skills that give your agent the context it needs. Its `pepper me` kickoff has a heat setting for how long the interview runs, and `mild` is one round, covering "Intent only plus the single riskiest unknown," per `SKILL.md`.
+
+The `quick` preset is built for this. From the README's presets table:
+
+```text
+default_heat       mild     one round
+default_rigor      gentle   answers taken as given, gaps logged as assumptions
+research           light    repo and memory
+reflect            off
+ask_what_i_missed  off
+answer_style       choice
+recommend          always
+```
+
+The README's FAQ says "For a mild session, it's one card of taps."
+
+<Exchange
+  beats={[
+    { from: 'you', text: "pepper me quick. Build a pre-order page for my bakery's weekend pickups." },
+    {
+      from: 'agent',
+      lines: ['How should each order reach you?'],
+      chips: [{ label: 'An email per order (Recommended)' }, { label: 'A row in a spreadsheet' }, { label: 'You decide' }],
+    },
+    { from: 'you', text: 'An email per order.' },
+    {
+      from: 'agent',
+      lines: ['Goal: a one-page pre-order form for weekend pickup.', 'Done: a test order lands in your inbox.', 'Approve and start?'],
+      chips: [{ label: 'Approve and start (Recommended)' }, { label: 'Edit something' }, { label: 'Pepper me more' }],
+    },
+  ]}
+/>
+
+That exchange is constructed to show a `quick` run, not recorded. The approve options are the ones in `SKILL.md`. In other agents the options can arrive as a lettered list you answer in text.
+
+## Can you skip the kickoff for a tiny task?
+
+You can, but size is a poor guide. Pepper Me's own rules list "The task is small, skip the interview" as a red flag, with the answer "Task size does not decide whether to ask. Run a mild round." A small task built on the wrong assumption still has to be redone.
+
+If even one round feels like too much, the README says to "Say `go` at any point to jump to the brief."
+
+## Should you use plan mode when vibe coding?
+
+Yes, once the kickoff is done. Plan mode shows you how the agent will build something. A brief settles what it's building and for whom. The full comparison is in [plan mode vs a brief](/articles/plan-mode-vs-brief).
+
+For more on writing the first prompt, see [how to write a task prompt for a coding agent](/articles/how-to-write-a-task-prompt-for-a-coding-agent). More guides for builders outside engineering are in the [topic hub](/topics/beyond-code), and the [pepper-me skill page](/skills/pepper-me) shows the full kickoff.
+
+To add a one-round kickoff to your next session, [install Pepper Me](/#install).
+
+## FAQ
+
+### Won't a kickoff kill the flow?
+
+A mild session is one round. The README describes it as one card of taps, and saying go at any point jumps to the brief.
+
+### What is the quick preset?
+
+A Pepper Me preset with mild heat and gentle rigor. It asks one round, takes your answers as given and logs gaps as assumptions in the brief.
+
+### Do vibe coding best practices apply to beginners?
+
+Yes, and the kickoff matters most when you can't read the code well. Saying the goal, the user and what done looks like doesn't take any coding knowledge.
