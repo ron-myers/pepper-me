@@ -301,6 +301,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/agents-md-guide.mdx'),
   },
+  {
+    slug: 'claude-md-best-practices',
+    title: 'CLAUDE.md best practices: 10 rules from a real file',
+    description:
+      'CLAUDE.md best practices: write only what Claude cannot see, stay under 200 lines, one rule per bullet, exact commands, open items and dated decisions.',
+    topic: 'context-files',
+    kind: 'guide',
+    query: 'claude.md best practices',
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: 'Should CLAUDE.md be checked into git?',
+        a: 'Yes, for the project file. The Claude Code docs describe `./CLAUDE.md` as team-shared through source control. Personal preferences go in `CLAUDE.local.md`, which you add to `.gitignore`.',
+      },
+      {
+        q: 'Can CLAUDE.md point to another file?',
+        a: 'Yes. Use an `@path` import to load the file into every session, or a pointer sentence to tell Claude where to read. `pepper me init` uses a pointer to `PROJECT.md`.',
+      },
+      {
+        q: 'How often should I update CLAUDE.md?',
+        a: 'Whenever a decision changes: a new command, a new rule, a new open question. Run `/doctor prompt-audit` or re-run `pepper me init` after any big change.',
+      },
+    ],
+    body: () => import('@/content/articles/claude-md-best-practices.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
