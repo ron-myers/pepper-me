@@ -1514,6 +1514,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/prd-to-agent-context.mdx'),
   },
+  {
+    slug: 'personal-ai-assistant-context',
+    title: "How to give an AI assistant context about you",
+    description:
+      "How to give an AI assistant context about you: lasting facts in memory, permission to read per task and a short brief before it acts on your behalf.",
+    topic: 'beyond-code',
+    kind: 'guide',
+    query: "how to give ai assistant context about me",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "What should I tell my AI assistant about myself?",
+        a: "Your role, time zone and hours, how you like replies written and the people who come up often. Keep health details, account numbers and other people's private information out of its memory.",
+      },
+      {
+        q: "Can I stop my assistant reading my email?",
+        a: "Ask it to check first. Pepper Me's chat skill asks \"May I read your app for this task?\" before it reads a connected app, and reads only after a yes.",
+      },
+      {
+        q: "Does approving a brief let the assistant pay for things?",
+        a: "No. In pepper-me-chat, approving the brief does not approve sending, paying, signing or deleting. The assistant's own approval step still applies.",
+      },
+    ],
+    body: () => import('@/content/articles/personal-ai-assistant-context.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

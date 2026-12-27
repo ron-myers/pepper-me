@@ -1,0 +1,86 @@
+To give an AI assistant context about you, work in three layers. Put lasting facts, like your role, time zone and preferences, in its memory or instructions. Tell it what it may read for each task. Then agree on a short brief before it acts, and keep sending, paying and deleting behind its own approval step.
+
+| Layer | What goes in it | How often it changes |
+|---|---|---|
+| Who you are | Role, time zone, working hours, tone you like, people you work with | Rarely |
+| What it may read | Email, calendar, docs, past chats, for this task only | Every task |
+| What this task is | Goal, who it's for, what done looks like, budget, deadline, who approves | Every task |
+
+## Why does a personal assistant need more context than a chatbot?
+
+Because it acts for you. A chatbot gives you text to use or ignore. An always-on assistant can book, send, reply and buy in your name, so a wrong guess about your intent turns into an action someone else sees.
+
+That makes the kickoff matter more. A coding agent's wrong guess shows up in a diff you can throw away. A personal assistant's wrong guess might already be in someone's inbox.
+
+## What should an AI assistant know about you all the time?
+
+The facts that hold across tasks. Your role, your time zone and hours, how you like replies written and the people who come up often. Put them in the assistant's memory or standing instructions, so you don't repeat them in every thread.
+
+Keep sensitive details out. Health information, account numbers and anything about other people that they didn't agree to share doesn't need to live in memory. Pepper Me's chat skill applies the same rule to its own briefs. For hiring tasks it says "Do not save candidate names or personal details in the brief."
+
+For how memory carries across sessions in a coding agent, see [Claude Code memory across sessions](/articles/reuse-context-across-sessions).
+
+## How do you control what the assistant reads?
+
+Decide per task, and make it ask. An assistant with connected apps can usually read far more than one task needs.
+
+Pepper Me: skills that give your agent the context it needs. Its chat skill, [`pepper-me-chat`](/skills/pepper-me-chat), asks once before it reads a connected app: "May I read your `<app>` for this task?" It reads only after a yes. It asks the same way before it searches your past chats, and its `SKILL.md` says to "Read, never write."
+
+If your assistant doesn't say what it can offer, the skill's fallback is to ask you: "What may I read for this task?"
+
+## What does a task brief for a personal assistant look like?
+
+A short card you approve in the thread. `pepper-me-chat` opens with a few lines on what it thinks you want, asks up to 3 questions per message, and ends with a brief covering the goal, audience, what done looks like, constraints and assumptions.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper chat. Book a team dinner for next Thursday.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: dinner for the team next Thursday',
+        "Done: a table booked and an invite on everyone's calendar",
+        'Biggest unknown: the budget',
+        'Is this right?',
+      ],
+    },
+    { from: 'you', text: 'Yes. Under $60 a head.' },
+    {
+      from: 'agent',
+      lines: ['May I read your calendar for this task?', 'a) Yes (Recommended)', 'b) No, I will give you the dates'],
+    },
+  ]}
+/>
+
+That exchange is constructed, not recorded. The calendar question uses the wording from `pepper-me-chat`'s `SKILL.md`. In other agents the options can arrive as cards instead of a lettered list.
+
+Common personal tasks get their own questions. The skill's task types cover campaigns, research briefs, decks, hires, purchases and decision memos. Every type asks who it's for, what done looks like, budget, deadline and who approves.
+
+## Does approving the brief let the assistant send or pay?
+
+No. In `pepper-me-chat`, "Approving the brief does not approve sending, paying, signing or deleting." The agent's own approval step still applies to each of those. For purchases, the skill says "The agent only compares options."
+
+Recurring work follows the same rule. A routine like a morning summary gets a saved brief with `recurring: true` and an "Each run" list of what to do, what to skip and what needs approval. Per the skill, "The saved brief grants no approval" on any run.
+
+## Which personal agents can use this?
+
+`pepper-me-chat` is written for always-on agents you message in a thread, and for chats with no project folder. Our [personal agents page](/install/personal-agents) lists what Claude Duet, Grok Bot, OpenAI Dots and Meta Muse document today about skills, memory and approvals, with each vendor's page linked and dated.
+
+If you brief coding agents too, [coding agents for non-developers](/articles/coding-agents-for-non-developers) covers the same habits in a code setting, and [Claude Code for product managers](/articles/claude-code-for-product-managers) maps a work brief to an agent brief. More guides are in the [topic hub](/topics/beyond-code).
+
+To run a kickoff before your assistant acts, [install Pepper Me](/#install).
+
+## FAQ
+
+### What should I tell my AI assistant about myself?
+
+Your role, time zone and hours, how you like replies written and the people who come up often. Keep health details, account numbers and other people's private information out of its memory.
+
+### Can I stop my assistant reading my email?
+
+Ask it to check first. Pepper Me's chat skill asks "May I read your app for this task?" before it reads a connected app, and reads only after a yes.
+
+### Does approving a brief let the assistant pay for things?
+
+No. In pepper-me-chat, approving the brief does not approve sending, paying, signing or deleting. The assistant's own approval step still applies.
