@@ -1941,6 +1941,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/brainstorm-or-brief.mdx'),
   },
+  {
+    slug: 'what-is-skill-md',
+    title: "What is SKILL.md? The file, its frontmatter and folder",
+    description:
+      "SKILL.md is the required file in every agent skill. YAML frontmatter holds a name and description, and Markdown follows. The fields, folders and size limits.",
+    topic: 'agent-skills',
+    kind: 'glossary',
+    query: "what is skill.md",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Where does SKILL.md go?",
+        a: "Inside a folder named after the skill, placed where your agent looks for skills. In Claude Code that's `.claude/skills/<name>/SKILL.md` for a project. Codex, Cursor and most others read `.agents/skills/`.",
+      },
+      {
+        q: "How long should SKILL.md be?",
+        a: "The Agent Skills specification recommends under 500 lines and a body under 5,000 tokens. Move long reference material into separate files and tell the agent when to read them.",
+      },
+      {
+        q: "Is SKILL.md the same as AGENTS.md?",
+        a: "They do different jobs. Agents that support AGENTS.md read it at the start of every session in a project. A SKILL.md loads only when a task matches its description.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-skill-md.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
