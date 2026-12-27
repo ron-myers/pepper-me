@@ -1,0 +1,81 @@
+To use Claude to plan a project, plan in chat and build in an agent. In Claude Desktop, talk through the goal, audience and what done looks like until you have a short brief you approve. Save that brief in your project folder, then open the Code tab or Claude Code and build from it.
+
+| Step | Where | What you end with |
+|---|---|---|
+| Plan | Claude Desktop chat | An approved brief |
+| Hand off | Your project folder | `.pepper-me/brief.md` |
+| Build | The Code tab or Claude Code | Work that starts from your decisions |
+
+## Why plan in chat before you build?
+
+Because chat is a better place to think. You can go back and forth on who it's for and what counts as done without an agent editing files while you decide. Once the answers settle, the build session starts from them instead of from a one-line prompt.
+
+It also keeps the two jobs apart. Planning settles what to build and for whom. Building is where the agent works out how. For the difference between a brief and Claude Code's plan mode, see [plan mode vs a brief](/articles/plan-mode-vs-brief).
+
+## How do you plan a project in Claude Desktop?
+
+Five steps, from idea to first build session:
+
+1. **Add Pepper Me to Claude Desktop.** Upload the `pepper-me` skill as a ZIP under **Customize > Skills**, with code execution turned on. The [desktop install page](/install/desktop#claude-desktop) has the steps, written from Anthropic's docs.
+2. **Optional: start a Claude Project.** Anthropic's [help center](https://support.claude.com/en/articles/9517075-what-are-projects) (checked December 2026) says "You can upload relevant documents, text, code, or other files to a project's knowledge base." Put your notes, sketches or an existing spec there.
+3. **Run the kickoff.** In a chat, type `pepper me` and describe the idea. Answer its questions. Most have a recommended answer first.
+4. **Approve the brief.** The full brief shows in chat before you approve it. Copy it.
+5. **Save it in your project.** Paste it into `.pepper-me/brief.md` in your project folder. That's the brief path Pepper Me uses by default.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I want to build a habit tracker for my running club.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: club members log runs and see a weekly streak',
+        'Audience: about 30 members, mostly on phones',
+        'Done: members can log a run and see the club leaderboard',
+        'Biggest unknown: whether members sign in or just pick their name',
+        'Is this read right?',
+      ],
+      chips: [
+        { label: 'Yes, keep going (Recommended)' },
+        { label: 'Mostly, fix it in the questions' },
+        { label: 'No, start over' },
+      ],
+    },
+  ]}
+/>
+
+That exchange is constructed, not recorded. The card options are the ones in `SKILL.md` section 2. In other agents the options can arrive as a lettered list you answer in text.
+
+For more on adding skills to the chat side of the app, see [how to add skills to Claude Desktop](/articles/add-skills-to-claude-desktop).
+
+## How do you carry the brief into Claude Code?
+
+Open the project folder in the Code tab, or in Claude Code in a terminal. The [desktop install page](/install/desktop#claude-desktop-code-tab) says the Code tab "runs Claude Code inside Claude Desktop." In local sessions it reads the same settings files as the terminal, so a plugin installed at user scope in one is there in the other. See [how to add skills to the Claude Desktop Code tab](/articles/claude-desktop-code-tab-skills).
+
+Then start the first task with `pepper me`. Before it asks anything, Pepper Me reads `PROJECT.md` if there is one and the files in its `conflict_check.repo_files` list, which includes `.pepper-me/brief.md` by default. Its `SKILL.md` says "Never ask a question the context already answers," so the decisions you made in chat count as settled. If a new answer contradicts the brief, the conflict check shows you both and asks which wins.
+
+For a bigger build, run `pepper me init` once in the folder too. It writes `PROJECT.md` with the facts that hold for every task, like the stack and commands.
+
+## What should the plan include?
+
+What only you can decide. The goal, who it's for, what done looks like, the constraints and the assumptions you're making. Pepper Me's `card` brief holds exactly those. The `page` size adds what's out of scope, conflicts and open questions, which is worth it for anything with more than one screen.
+
+Leave the technical how for the build session. You don't need to choose a database in chat. If the agent needs that decision from you, it can ask when it gets there.
+
+Pepper Me: skills that give your agent the context it needs. The [pepper-me skill page](/skills/pepper-me) shows the full kickoff, and more guides for people outside engineering are in the [topic hub](/topics/beyond-code). If you're new to coding agents, start with [coding agents for non-developers](/articles/coding-agents-for-non-developers).
+
+To plan your next project in chat, [install Pepper Me](/#install).
+
+## FAQ
+
+### Can I plan in Claude Desktop and build in Claude Code?
+
+Yes. Approve the brief in chat, save it as .pepper-me/brief.md in your project folder, then run pepper me in the Code tab or Claude Code. It reads the brief before asking anything.
+
+### Do I need a Claude Project to plan?
+
+No. A Project helps when you have documents to keep with the plan, since it holds a knowledge base and its own chat history. A plain chat works for the kickoff itself.
+
+### Should I use plan mode instead?
+
+Use both. The brief settles what to build and for whom. Plan mode then shows how the agent will build it.
