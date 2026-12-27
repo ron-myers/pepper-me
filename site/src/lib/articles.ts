@@ -729,6 +729,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/claude-md-vs-agents-md-vs-gemini-md.mdx'),
   },
+  {
+    slug: 'skills-vs-slash-commands-vs-subagents-vs-hooks',
+    title: "Claude Code skills vs slash commands vs subagents vs hooks",
+    description:
+      "Claude Code skills vs slash commands, subagents and hooks: who starts each, what it costs in context, and which to pick, with examples from Pepper Me.",
+    topic: 'agent-skills',
+    kind: 'comparison',
+    query: "claude code skills vs slash commands",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Are slash commands and skills the same thing in Claude Code?",
+        a: "Nearly. Claude Code's docs say custom commands were merged into skills. Files in `.claude/commands/` still work as the older format, and any skill can be called with `/name`. If a skill and a command share a name, the skill wins.",
+      },
+      {
+        q: "Do subagents share my main context?",
+        a: "No. Each subagent runs in its own context window with its own system prompt, and only a summary comes back to your conversation. That's why the docs suggest one when your context is getting full.",
+      },
+      {
+        q: "Should I use a hook or a skill?",
+        a: "Use a hook when the action must happen the same way every time and needs no judgment, such as a check before a tool call. Use a skill when Claude should decide how to do the work. An instruction in a skill is a request, while a hook runs every time.",
+      },
+    ],
+    body: () => import('@/content/articles/skills-vs-slash-commands-vs-subagents-vs-hooks.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
