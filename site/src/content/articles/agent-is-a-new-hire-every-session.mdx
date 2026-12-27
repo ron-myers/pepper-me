@@ -1,0 +1,93 @@
+Claude forgets between sessions because each session starts with a fresh context window. It only knows what loads at the start, such as CLAUDE.md, AGENTS.md or auto memory. To fix it, write the project's purpose, commands, never-do rules, checks and open questions into one context file, link it, and update it when the project changes.
+
+Every time you open a new session, you get a new hire. A good one: fast, well read, eager to help. They also know nothing about your project. They don't know your test command, your branch rules or the thing you explained last Tuesday about never touching the billing module.
+
+## Why does Claude forget my project every session?
+
+Because nothing from the last session carries over unless it was written to a file. The Claude Code docs say it directly: each session begins with a fresh context window, and CLAUDE.md files and auto memory are what carry knowledge across sessions ([Claude Code memory docs](https://code.claude.com/docs/en/memory), checked December 2026).
+
+So the new hire guesses. They re-learn your commands by reading config files. They infer your conventions from whatever code they open first. And sooner or later, they break the rule you explained last week, because last week was a different hire.
+
+Auto memory helps with small things. Claude writes notes from your corrections and loads the first 200 lines of its index each session. It's no substitute for a written onboarding doc, because Claude picks what to save there.
+
+## What should an agent learn on its first day?
+
+The same things a person learns on theirs. When someone joins a team, their first day covers roughly the same ground every time:
+
+- **Why the project exists** and what winning looks like.
+- **Who it's for.**
+- **How we work.** Commands, branch rules, commit style.
+- **What never to do.** The rules that cost real money or trust when broken.
+- **How work gets checked** before it counts as done.
+- **What's still unresolved.** The open questions, so the new person asks instead of guessing.
+
+None of that is in the code. Some of it is in the README. Most of it lives in people's heads.
+
+## Why isn't CLAUDE.md alone enough?
+
+It is enough, if someone writes the whole thing and keeps it current. In practice, nobody does either.
+
+You write the commands and a couple of rules, then get back to work. The project changes and the file doesn't. Now your agent follows an out-of-date rule with full confidence. The hard part is remembering everything that belongs in it, and noticing when it's gone stale.
+
+## How do you give the agent a first day?
+
+Have the agent run it, in reverse: the new hire interviews you. That's what `pepper me init` does. Pepper Me: skills that give your agent the context it needs.
+
+1. **It reads the repo.** README, manifests, CI, lint and test config, recent commits and any agent files you already have. Every fact keeps its source.
+2. **It reflects back** what it read, so you correct a draft instead of writing from scratch.
+3. **It asks only about the gaps,** and cites your own files when it does: "CI runs `pnpm test` but package.json has no `test` script. Which is right?"
+4. **It writes `PROJECT.md`.** The full file shows in chat and you approve it. Anything unknown is marked open, never guessed.
+5. **It links the file** from CLAUDE.md or AGENTS.md, with your OK, so every future session reads it.
+
+Here's part of the `PROJECT.md` from the Pepper Me repo itself:
+
+```md
+## Never do
+- Change the `pepper_context` or `pepper_brief` format version.
+- Push to `stable` directly. Work on a branch and open a PR.
+- Edit any `SKILL.md` without asking first, whatever the task. Skill wording is the product.
+```
+
+That last rule is the kind of thing you'd tell a new hire on day one and forget to write down. Now every session reads it before doing anything. For the full setup, including the exact pointer it adds, see [how to give Claude Code context about your project](/articles/give-claude-code-more-context).
+
+## How do you keep a context file current?
+
+Re-run the first day when the project changes. A context file goes stale the same way an onboarding doc does.
+
+`pepper me init` is built to run again. It reads the existing file, treats settled decisions as settled and asks only about what changed or is still open. Earlier decisions are never rewritten. A changed answer gets a new row in the decision log, with a date and a source, so the next session knows what the rule is and when it changed.
+
+In Claude Code, `/doctor prompt-audit` also checks your instruction files for outdated rules and contradictions. If your agent keeps following a rule you thought you'd changed, see [why Claude ignores your instructions](/articles/why-ai-agent-ignores-instructions).
+
+## Where does a saved first day fall short?
+
+`PROJECT.md` is a snapshot. Between re-runs it can drift from reality, and the agent won't know. Re-running when the project changes is on you.
+
+Agents also read different files. Claude Code reads CLAUDE.md, and reads AGENTS.md only when there's no CLAUDE.md. Qwen Code reads `QWEN.md` by default. Hermes Agent reads `.hermes.md` before AGENTS.md. `pepper me init` links `PROJECT.md` from the files in its `agent_files` list, which defaults to CLAUDE.md and AGENTS.md. If your agent reads a file that isn't on that list, it won't see the pointer.
+
+And the file only holds what you said. If you don't know your own verification steps, the file marks them open, and every session keeps asking until you decide.
+
+## How do you try it?
+
+One command installs the skills in Claude Code, Codex, Cursor and other agents:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+Then run `pepper me init` once in your project. The Claude Code plugin, other agents and desktop apps are under [Install](/#install), and the [pepper-me-init skill page](/skills/pepper-me-init) covers what it reads and writes.
+
+More on this topic in [Context files](/topics/context-files).
+
+## FAQ
+
+### Why does my AI coding agent forget my project between sessions?
+
+Each session starts with no memory of earlier ones, unless context is loaded from a file such as CLAUDE.md or AGENTS.md, or from a memory feature. Writing the project's purpose, commands, rules and open questions into a context file gives every session the same starting point.
+
+### What should a project context file for an agent include?
+
+Why the project exists, who it's for, the commands, the conventions, what never to do, how work gets checked and what's still unresolved. Keep it to what holds for every task.
+
+### How often should I update CLAUDE.md or AGENTS.md?
+
+Whenever a decision changes: a new command, a new branch rule, a new audience. Re-running `pepper me init` asks only about what changed, so a check after each big change stays short.
