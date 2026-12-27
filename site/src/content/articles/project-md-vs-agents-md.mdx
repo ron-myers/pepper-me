@@ -1,0 +1,104 @@
+A PROJECT.md for AI agents holds what the project is, who it serves, what's settled and what's still open. AGENTS.md is the file most agents load on their own. Keep the facts in PROJECT.md and put a short pointer to it in AGENTS.md. Then every agent finds the same context, and you update one file when something changes.
+
+| Question | AGENTS.md | PROJECT.md |
+|---|---|---|
+| Who reads it | Loaded by most agents without being asked | Read when an agent file points to it |
+| Main job | Tell the agent where to start | Hold the project's context in one place |
+| Typical content | Commands, conventions, a pointer | Purpose, users, commands, rules, open items, decisions |
+| Changes | Rarely, once the pointer is in | Every time something is decided |
+| Who writes it | You, or a tool with your OK | You, or `pepper me init` after an interview |
+
+## What is a PROJECT.md for AI agents?
+
+It's a project brief an agent can read cold. Pepper Me's `pepper-me-init` skill writes it after a short interview. The skill describes the job as "The first-day-on-the-project conversation, done once, saved to a file." The goal is that "every future session starts with the context a new teammate would need."
+
+The file has fixed sections: Purpose, Users, Stack and commands, Conventions, Constraints, Never do, Verification, Working agreements, Unconfirmed, Open items and Decisions. Empty sections are dropped. The skill keeps it "under about 150 lines" and links to docs instead of copying them.
+
+## What goes in AGENTS.md?
+
+The instructions an agent should see before anything else. It's the file name agents look for. Pepper Me's per-agent notes list `AGENTS.md` as the agent file for Codex, Cursor, Copilot CLI, Antigravity, Droid, OpenCode, Pi, Kimi Code, Grok Build and Devin CLI. Claude Code reads `CLAUDE.md` and Gemini CLI reads `GEMINI.md`. Our [AGENTS.md guide](/articles/agents-md-guide) covers the format in depth.
+
+Many AGENTS.md files grow into a dump of commands, style rules and half-finished notes. Nothing in the file says which lines are confirmed and which are guesses, and no record says why a rule exists.
+
+## Why split project context into two files?
+
+Because the jobs differ. AGENTS.md has to sit at a fixed name so agents find it. PROJECT.md can be as structured as you like, because the agent reads it on purpose. Splitting them gives you:
+
+- **One source of truth.** CLAUDE.md, AGENTS.md and GEMINI.md can all point at PROJECT.md. You change a fact once.
+- **Room for what's unknown.** PROJECT.md has an Unconfirmed section for facts only the scan found and an Open items list for questions nobody has answered. The skill's rule is "Never present a guess as a fact."
+- **A decision log.** Every settled answer gets a dated row in Decisions. In update mode the skill will "Never delete or rewrite an earlier Decisions row." When an answer changes, a new row says "changed from #N."
+- **A short AGENTS.md.** If it's only a pointer, it can't go stale.
+
+## What does the pointer look like?
+
+Three lines between markers. This is this repo's entire `AGENTS.md`:
+
+```md
+<!-- pepper-me-init:start -->
+Read `PROJECT.md` before starting work. It holds this project's purpose, commands, conventions and open questions. Items under "Open items" are unresolved: ask the user instead of guessing.
+<!-- pepper-me-init:end -->
+```
+
+`pepper-me-init` adds that block to `CLAUDE.md` or `AGENTS.md` after asking, and never edits anything else in those files. If neither exists, it asks before creating `AGENTS.md` with only the block. The markers let a later run replace the block without touching your own lines.
+
+And here is part of the `PROJECT.md` it points at, from the same repo:
+
+```md
+## Never do
+- Change the `pepper_context` or `pepper_brief` format version.
+- Push to `stable` directly. Work on a branch and open a PR.
+- Edit any `SKILL.md` without asking first, whatever the task. Skill wording is the product.
+
+## Decisions
+| # | Date | Decision | Answer | Source |
+|---|------|----------|--------|--------|
+| 1 | 2026-11-27 | What winning means | Adoption by other developers | asked |
+| 3 | 2026-11-27 | Release versioning | Bump plugin.json, marketplace.json, CHANGELOG together | asked |
+```
+
+Each rule carries its reason, and each decision carries a date and a source. An agent can tell which lines came from you and which came from a file.
+
+## When should you keep everything in AGENTS.md?
+
+When the project is small and one person runs one agent. A dozen lines of commands and rules don't need a second file. Split when any of these hold:
+
+- You use more than one agent, so you'd otherwise copy the same text into CLAUDE.md, AGENTS.md and GEMINI.md.
+- The file is long enough that agents skim it.
+- Facts keep changing and you lose track of why a rule exists.
+- Teammates disagree about what's settled. The Open items list makes the disagreement visible.
+
+## How do you create a PROJECT.md?
+
+Run `pepper me init` in the repo. Pepper Me: skills that give your agent the context it needs. The skill reads your README, manifests, CI config and existing agent files first, then asks only what the repo can't answer:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me init' },
+    { from: 'agent', lines: ['Read README, package.json, CI config, AGENTS.md and 40 recent commits.'] },
+    {
+      from: 'agent',
+      lines: ['Your CI runs `pnpm test` but package.json has no `test` script. Which is right?'],
+      chips: [{ label: 'CI is right, add the script (Recommended)' }, { label: 'package.json is right' }, { label: 'Neither, I\u2019ll explain' }],
+    },
+  ]}
+/>
+
+That exchange is constructed from examples in the `pepper-me-init` skill. In other agents the options can arrive as a lettered list you answer in text.
+
+You approve the file before it's written. Then the skill offers to add the pointer. Rerun it after the project changes, and it asks about Open items first. The [pepper-me-init skill page](/skills/pepper-me-init) has the full flow.
+
+More on context files: [CLAUDE.md vs AGENTS.md vs GEMINI.md](/articles/claude-md-vs-agents-md-vs-gemini-md), and [why stale context is worse than none](/articles/stale-context). All of it is in the [context files topic hub](/topics/context-files). To install Pepper Me, see the [install section](/#install).
+
+## FAQ
+
+### Do agents read PROJECT.md on their own?
+
+No. Agents load files like AGENTS.md, CLAUDE.md or GEMINI.md. PROJECT.md is read when one of those files points to it, which is why pepper me init adds a pointer.
+
+### Should AGENTS.md be long or short?
+
+Short works best when a project file holds the details. A pointer to PROJECT.md gives every agent one source of truth and leaves nothing in AGENTS.md to go stale.
+
+### What's the difference between PROJECT.md and a README?
+
+A README is for people who want to use or contribute to the project. PROJECT.md is for an agent starting cold. It lists exact commands, rules with reasons, open questions and dated decisions.

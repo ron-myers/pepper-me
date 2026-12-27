@@ -1765,6 +1765,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/skills-in-conductor.mdx'),
   },
+  {
+    slug: 'project-md-vs-agents-md',
+    title: "PROJECT.md for AI agents vs AGENTS.md: what goes where",
+    description:
+      "AGENTS.md is the file agents load. PROJECT.md holds purpose, rules, open items and decisions. Split them with a short pointer and keep one source of truth.",
+    topic: 'context-files',
+    kind: 'comparison',
+    query: "project.md for ai agents",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "Do agents read PROJECT.md on their own?",
+        a: "No. Agents load files like AGENTS.md, CLAUDE.md or GEMINI.md. PROJECT.md is read when one of those files points to it, which is why pepper me init adds a pointer.",
+      },
+      {
+        q: "Should AGENTS.md be long or short?",
+        a: "Short works best when a project file holds the details. A pointer to PROJECT.md gives every agent one source of truth and leaves nothing in AGENTS.md to go stale.",
+      },
+      {
+        q: "What's the difference between PROJECT.md and a README?",
+        a: "A README is for people who want to use or contribute to the project. PROJECT.md is for an agent starting cold. It lists exact commands, rules with reasons, open questions and dated decisions.",
+      },
+    ],
+    body: () => import('@/content/articles/project-md-vs-agents-md.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
