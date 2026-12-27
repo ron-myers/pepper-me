@@ -16,7 +16,7 @@ Claude picks one, and you can't predict which. The docs say it plainly: if two i
 
 This is the case that looks like disobedience. Your README says the test runner is Jest. Your package.json runs Vitest. You tell Claude to "run the tests the usual way", and it runs the one you weren't thinking of. From where you sit, it ignored you. From where it sits, it followed one of your two answers.
 
-The same thing happens between a user rule in `~/.claude/` and a project rule. Neither overrides the other, so Claude may follow either.
+The same thing happens between a user rule in `~/.claude/rules/` and a project rule. Neither overrides the other, so Claude may follow either.
 
 **Fix:** find the contradictions and delete one side. In Claude Code, `/doctor prompt-audit` checks your instruction files for conflicts, outdated rules and references to files that don't exist. It proposes edits and changes nothing until you say so.
 
@@ -56,7 +56,7 @@ Then Claude follows it, and that looks like ignoring you. A stale rule beats the
 
 A CLAUDE.md that says "deploy with `make deploy`" after you moved to a CI pipeline will keep sending Claude to a dead command. A README that still lists last year's audience will keep shaping new pages for them.
 
-**Fix:** treat context files like code and review them when the project changes. `pepper me init` writes `PROJECT.md` from your repo with a source for every fact. When you run it again, it asks only about what changed or is still open, and it never rewrites an earlier decision without logging the change. See the [pepper-me-init skill page](/skills/pepper-me-init).
+**Fix:** treat context files like code and review them when the project changes. `pepper me init` writes `PROJECT.md` from your repo with a source for every fact. When you run it again, it asks only about what changed or is still open. It never rewrites an earlier decision. A changed answer is logged as a new row. See the [pepper-me-init skill page](/skills/pepper-me-init).
 
 ## Why does Claude follow a rule early in a session and then stop?
 
