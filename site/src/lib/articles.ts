@@ -171,6 +171,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/cost-of-a-vague-request.mdx'),
   },
+  {
+    slug: 'why-ai-agent-ignores-instructions',
+    title: 'Why does Claude ignore my instructions? Five causes',
+    description:
+      'Why Claude ignores your instructions: a long CLAUDE.md, two files that disagree, vague or stale rules, or a rule that lives only in chat. A fix for each one.',
+    topic: 'why-agents-go-wrong',
+    kind: 'guide',
+    query: 'why does claude ignore my instructions',
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: 'Does putting a rule in capitals help?',
+        a: "It may make the rule stand out, but it won't fix a conflict, a stale rule or a file that's too long. Fix those first. If a rule truly can't be broken, enforce it with a hook instead of louder text.",
+      },
+      {
+        q: 'Should I repeat important rules in every prompt?',
+        a: "No. Put rules that hold every session in CLAUDE.md or AGENTS.md. Repeat a rule in a prompt only when it's specific to that task.",
+      },
+      {
+        q: 'How do I check whether my files contradict each other?',
+        a: 'In Claude Code, run `/doctor prompt-audit`. It checks your instruction files for conflicts and outdated rules and proposes edits. Pepper Me also checks your answers against your repo during a kickoff and quotes both sides when they disagree.',
+      },
+    ],
+    body: () => import('@/content/articles/why-ai-agent-ignores-instructions.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
