@@ -1,0 +1,100 @@
+This SKILL.md template gives you a working agent skill in one file. It opens with frontmatter that holds a name and a trigger-only description. Then come numbered steps with one behavior per bullet, defaults for every option, a fallback for agents without a question tool and a red-flags table. Copy it into `skills/<name>/SKILL.md` and replace the angle brackets.
+
+The shape follows Pepper Me's own skills and its contributing guide. Frontmatter rules are from the [Agent Skills specification](https://agentskills.io/specification), checked December 27, 2026.
+
+## What does the SKILL.md template look like?
+
+```md
+---
+name: <skill-name>
+description: Use when the user says "<trigger>", or asks to <job>. Not for "<other trigger>", which belongs to <other-skill>.
+---
+
+# <Skill name>
+
+<One sentence on what this skill does and where it stops.>
+
+## 0. Load settings
+- Read `.<skill-name>/config.json` if it exists.
+- If it doesn't, use these defaults:
+  - <option>: <default> (`<other value>` does <what>)
+- If you are not Claude Code, read `references/<agent>-tools.md` for how to ask questions.
+
+## 1. <First step>
+- <One behavior.>
+- <One behavior, with a condition the agent can check.>
+
+## 2. <Next step>
+- <One behavior.>
+
+## 3. Fallback
+- If a tool this skill needs isn't available, <do this instead>.
+
+## Red flags
+
+Do not <final action> until <observable gate>.
+
+| Thought | Reality |
+|---|---|
+| "<shortcut the agent will try>" | <the rule that answers it> |
+```
+
+Put it in a folder that matches the `name` field:
+
+```text
+skills/<skill-name>/
+├── SKILL.md
+├── config.example.json
+└── references/
+    └── <agent>-tools.md
+```
+
+Only `SKILL.md` is required. The spec allows any other files, and the agent reads them when a step points to them.
+
+## What goes in each part?
+
+- **Frontmatter.** `name` is lowercase letters, numbers and hyphens, up to 64 characters, and matches the folder. `description` says when to use the skill and names triggers that belong to sibling skills. Keep the steps out of it.
+- **Opening line.** One sentence on what the skill does and where it ends, so the agent knows when to stop.
+- **Load settings.** Every option gets a default. Pepper Me's contributing guide puts it as "Every option has a default."
+- **Numbered steps.** Short sentences, one behavior per bullet. Swap judgment words like "if needed" for conditions the agent can check.
+- **Fallback.** What to do when a tool is missing, such as asking in plain text when there's no question card. Pepper Me keeps per-agent notes in `references/` for this.
+- **Red flags.** The shortcuts an agent will reach for, each with the rule that answers it. Pepper Me's table includes "The task is small, skip the interview." answered by "Task size does not decide whether to ask."
+
+## How do you check a new skill works?
+
+Run it in a real session and read what the agent did. Pepper Me's contributing guide asks for a short transcript or brief in every pull request that changes a skill. If you want help scoping a new one first, `pepper me` asks before it writes:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Write a SKILL.md that drafts our release notes.' },
+    {
+      from: 'agent',
+      lines: ['When should this skill start?'],
+      chips: [
+        { label: 'When I say \u201crelease notes\u201d', recommended: true },
+        { label: 'After a version tag' },
+        { label: 'Only when I type its name' },
+      ],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+For the reasoning behind each rule, see [how to write a SKILL.md agents follow](/articles/how-to-write-a-skill-md). For the file's fields and limits, see [what is SKILL.md](/articles/what-is-skill-md).
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [agent skills hub](/topics/agent-skills).
+
+## FAQ
+
+### What are the required fields in a SKILL.md?
+
+Only name and description are required. The Agent Skills specification also allows license, compatibility, metadata and allowed-tools.
+
+### Does the same SKILL.md work in Claude Code, Codex and Cursor?
+
+The format is shared, so one file can work across agents. Tools differ, so add a fallback for anything the skill needs that an agent may not have, such as a question card.
+
+### How long should a SKILL.md be?
+
+The specification recommends under 500 lines. Move long reference material into separate files and tell the agent when to read them.

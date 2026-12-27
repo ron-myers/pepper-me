@@ -2319,6 +2319,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/bug-report-template-ai.mdx'),
   },
+  {
+    slug: 'skill-md-template',
+    title: "SKILL.md template for agent skills, with notes",
+    description:
+      "A copyable SKILL.md template with frontmatter, numbered steps, defaults, a fallback and a red-flags table, plus the folder layout and notes on each part.",
+    topic: 'agent-skills',
+    kind: 'template',
+    query: "skill.md template",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "What are the required fields in a SKILL.md?",
+        a: "Only name and description are required. The Agent Skills specification also allows license, compatibility, metadata and allowed-tools.",
+      },
+      {
+        q: "Does the same SKILL.md work in Claude Code, Codex and Cursor?",
+        a: "The format is shared, so one file can work across agents. Tools differ, so add a fallback for anything the skill needs that an agent may not have, such as a question card.",
+      },
+      {
+        q: "How long should a SKILL.md be?",
+        a: "The specification recommends under 500 lines. Move long reference material into separate files and tell the agent when to read them.",
+      },
+    ],
+    body: () => import('@/content/articles/skill-md-template.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
