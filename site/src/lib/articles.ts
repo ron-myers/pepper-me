@@ -427,6 +427,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-skills-claude-code.mdx'),
   },
+  {
+    slug: 'install-claude-code-plugins',
+    title: "How to install Claude Code plugins from a marketplace",
+    description:
+      "How to install Claude Code plugins: add the marketplace, run /plugin install, pick a scope, then check, update, disable or remove the plugin when you need to.",
+    topic: 'install',
+    kind: 'install',
+    query: 'how to install claude code plugins',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "How do I add a plugin marketplace in Claude Code?",
+        a: "In a session, run `/plugin marketplace add` with the marketplace's source, such as a GitHub `owner/repo`. From your shell, run `claude plugin marketplace add` with the same source. You add each marketplace once.",
+      },
+      {
+        q: "Do Claude Code plugins update automatically?",
+        a: "Only if auto-update is on for their marketplace. It's on by default for Anthropic's official marketplaces and off for most third-party ones. Turn it on in the Marketplaces tab of `/plugin`, or run `claude plugin update <plugin>@<marketplace>`.",
+      },
+      {
+        q: "How do I uninstall a Claude Code plugin?",
+        a: "Run `/plugin uninstall` in a session, or `claude plugin uninstall <plugin>@<marketplace>` in your shell. To keep it installed but off, disable it instead.",
+      },
+    ],
+    body: () => import('@/content/articles/install-claude-code-plugins.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

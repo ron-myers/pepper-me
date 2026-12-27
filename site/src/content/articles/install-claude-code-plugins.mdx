@@ -1,0 +1,156 @@
+To install Claude Code plugins, add the marketplace that lists the plugin, then install it. In a Claude Code session, run `/plugin marketplace add <owner/repo>`, then `/plugin install <plugin>@<marketplace>`. It installs for you in every project by default. Check it with `/plugin`, keep it current with **Update now**, and remove it with `/plugin uninstall`.
+
+Every step here is from Anthropic's [plugin install docs](https://code.claude.com/docs/en/discover-plugins) and [plugin troubleshooting docs](https://code.claude.com/docs/en/plugins/troubleshooting), checked December 2026. Pepper Me's plugin is the example.
+
+## What is a Claude Code plugin marketplace?
+
+A marketplace is a catalog of plugins. Claude Code has to know about a marketplace before it can install anything from it, and you add each one once.
+
+Anthropic's official marketplace, `claude-plugins-official`, is added for you the first time you start an interactive session. Everything else, Pepper Me included, needs the add step. A marketplace can be a GitHub repo, any git URL, a local folder or a hosted `marketplace.json` file.
+
+Pepper Me's repo is its own marketplace. Its `.claude-plugin/marketplace.json` lists one plugin, also named `pepper-me`, so the full name is `pepper-me@pepper-me`.
+
+## How do you install a Claude Code plugin?
+
+Add the marketplace, install the plugin, then load it. The `/plugin` commands go in a Claude Code session, at the Claude prompt.
+
+1. Start Claude Code in your project:
+
+   ```sh
+   claude
+   ```
+
+2. Add the marketplace:
+
+   ```text
+   /plugin marketplace add ron-myers/pepper-me
+   ```
+
+3. Install the plugin:
+
+   ```text
+   /plugin install pepper-me@pepper-me
+   ```
+
+4. Read the install summary. `Plugin is now active.` means you can use it right away. `Run /reload-plugins to apply.` means Claude Code will reload for you, or you run `/reload-plugins` yourself.
+
+On Claude Code v2.1.339 or later, typing the full `name@marketplace` installs at user scope with no confirmation step. To read what the plugin adds and pick a scope first, run `/plugin install pepper-me` with the name alone. The details pane lists the skills, hooks and servers it will install.
+
+A plugin can run hooks and MCP servers, so read that pane before you install anything from a marketplace you don't know.
+
+## Can you install a plugin from your shell?
+
+Yes. Use `claude plugin` instead of `/plugin`, as an ordinary terminal command:
+
+```sh
+claude plugin marketplace add ron-myers/pepper-me
+claude plugin install pepper-me@pepper-me
+```
+
+It installs at user scope by default. Start a new session, or run `/reload-plugins` in an open one, to load it.
+
+If you type `/plugin` at the shell prompt by mistake, your shell reports that no file named `/plugin` exists. That's the cue to start `claude` first.
+
+## Which install scope should you pick?
+
+Pick user scope for yourself everywhere, project scope to share with a team, or local scope for yourself in one repo. Each scope writes to its own settings file.
+
+| Scope | Who gets it | Where it's recorded |
+|---|---|---|
+| User | You, in every project on this machine | `~/.claude/settings.json` |
+| Project | Everyone who works in this repo | `.claude/settings.json`, which you commit |
+| Local | You, in this repo only | `.claude/settings.local.json` |
+
+Project scope turns the plugin on for your team but doesn't download it for them. Each person runs the install once in their own clone:
+
+```sh
+claude plugin install pepper-me@pepper-me --scope project
+```
+
+The terminal, the desktop app's local sessions and the VS Code extension on one computer share these settings. A plugin you install at user scope in one shows up in the other two.
+
+## How to check it worked
+
+Type `/` in a session and look for the plugin's skills under its name, in the form `/<plugin>:<skill>`. For Pepper Me, `/pepper-me:pepper-me` should appear. You can also open the **Installed** tab in `/plugin`, or run `claude plugin list` in your shell, which shows each plugin's version, scope and status.
+
+Then use it. Type `pepper me` with a task. If the agent reads your request back before it asks anything, the plugin's main skill is running. This exchange is the opening of the transcript in Pepper Me's README:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+The Pepper Me plugin also adds the prompt check, which asks one question when you press Enter on a vague prompt. See [how the prompt check works](/articles/prompt-check-claude-code).
+
+## How do you update a Claude Code plugin?
+
+Turn on auto-update for its marketplace, or update it by hand. Auto-update is on by default for Anthropic's official marketplaces and off for most third-party ones, Pepper Me's included.
+
+- **One plugin now:** open it on the **Installed** tab in `/plugin` and choose **Update now**, or run this in your shell:
+
+  ```sh
+  claude plugin update pepper-me@pepper-me
+  ```
+
+- **Everything from one marketplace:** on the **Marketplaces** tab in `/plugin`, select the marketplace and choose **Update marketplace**.
+- **Automatic from now on:** on the **Marketplaces** tab, select the marketplace and turn auto-update on.
+
+Updates land on disk. Run `/reload-plugins` to load them in an open session, or they load the next time you start Claude Code. There's no single command that updates every plugin from every marketplace at once.
+
+## How do you disable or remove a plugin?
+
+Disable it to keep it installed but off. Uninstall it to remove it. Both work from the **Installed** tab in `/plugin`, as slash commands, or from your shell:
+
+```sh
+claude plugin disable pepper-me@pepper-me
+claude plugin enable pepper-me@pepper-me
+claude plugin uninstall pepper-me@pepper-me
+```
+
+If a plugin is enabled in the repo's shared `.claude/settings.json`, uninstalling asks whether to disable it just for you or remove it for everyone. To drop a marketplace too, run `claude plugin marketplace remove <name>`. Removing a marketplace can uninstall the plugins you installed from it, and the panel lists them before you confirm.
+
+## Why isn't my Claude Code plugin working?
+
+Check its state before you change anything. Anthropic's troubleshooting guide gives this order:
+
+1. **Confirm it's installed and enabled.** Open **Installed** in `/plugin`, or run `claude plugin list`.
+2. **Read the Errors tab.** It's in the same panel, and each error comes with a line on what to do.
+3. **Reload.** If you installed it in this session, run `/reload-plugins`. It prints counts of what loaded, and says how many errors there were.
+4. **Look at what it contains.** The plugin's details pane lists its skills. A plugin that lists none has nothing to show when you type `/`.
+
+Two install errors have their own fixes in the guide:
+
+- **`Plugin "<name>" not found in marketplace`:** your copy of the catalog may be stale, or the name is off. Run `/plugin marketplace update <marketplace>` and try again, or copy the exact name from the **Discover** tab.
+- **`/plugin isn't available in this environment`:** you're in a mode with no slash commands, such as `claude -p`. Use `claude plugin install` from your shell instead.
+
+## What's the difference between a plugin and a skill?
+
+A skill is one folder with a `SKILL.md`. A plugin is a package that can hold skills plus hooks, agents and MCP servers, installed and updated as one unit. If you only want the skills, you can install them without the plugin. See [how to install skills in Claude Code](/articles/install-skills-claude-code).
+
+Pepper Me: skills that give your agent the context it needs. The plugin carries all four skills and the prompt check. To install Pepper Me in another agent or app, see the [install section](/#install), the [desktop install guide](/install/desktop) or the [install hub](/topics/install). Once it's in, the [guide to making Claude ask before it codes](/articles/make-ai-agent-ask-questions-before-coding) shows what to try first.
+
+## FAQ
+
+### How do I add a plugin marketplace in Claude Code?
+
+In a session, run `/plugin marketplace add` with the marketplace's source, such as a GitHub `owner/repo`. From your shell, run `claude plugin marketplace add` with the same source. You add each marketplace once.
+
+### Do Claude Code plugins update automatically?
+
+Only if auto-update is on for their marketplace. It's on by default for Anthropic's official marketplaces and off for most third-party ones. Turn it on in the Marketplaces tab of `/plugin`, or run `claude plugin update <plugin>@<marketplace>`.
+
+### How do I uninstall a Claude Code plugin?
+
+Run `/plugin uninstall` in a session, or `claude plugin uninstall <plugin>@<marketplace>` in your shell. To keep it installed but off, disable it instead.
