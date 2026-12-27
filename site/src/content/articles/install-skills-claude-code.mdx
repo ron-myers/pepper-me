@@ -4,7 +4,7 @@ Every step below is from Anthropic's [Claude Code skills docs](https://code.clau
 
 ## Which install method should you use?
 
-Pick by where you want the skill and what else you need. The skills CLI is the fastest. A plugin can bring more than skills. A manual copy needs no tools at all.
+Pick by where you want the skill and what else you need. The skills CLI is one command. A plugin can bring more than skills. A manual copy needs no tools at all.
 
 | Method | Where the skill lands | Pick it when |
 |---|---|---|
@@ -12,7 +12,7 @@ Pick by where you want the skill and what else you need. The skills CLI is the f
 | Plugin | Every project, at user scope by default | The skill ships as a plugin with hooks or extra parts |
 | Manual copy | Wherever you copy it | You want to read the files first, or can't run Node |
 
-For Pepper Me, the plugin adds one thing the other two don't: the prompt check, which asks one question when you press Enter on a vague prompt. It runs only in Claude Code. See [how the prompt check works](/articles/prompt-check-claude-code).
+For Pepper Me, only the plugin adds the prompt check. It asks one question when you press Enter on a vague prompt, and it runs only in Claude Code. See [how the prompt check works](/articles/prompt-check-claude-code).
 
 ## Where does Claude Code look for skills?
 
