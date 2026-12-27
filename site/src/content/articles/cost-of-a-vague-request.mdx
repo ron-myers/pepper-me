@@ -1,0 +1,119 @@
+When an AI agent did the wrong thing, a vague request is usually why. The agent gave a confident answer to the wrong question, and it looked right. It passed review, got merged and got built on, so you found the miss late. Fix it by stating the goal, the audience, what done looks like and the riskiest unknown first.
+
+Pepper Me: skills that give your agent the context it needs. We built it because of this exact loop, and this piece walks through what the loop costs.
+
+## What does a vague request really cost?
+
+A round trip, and usually more than one. Each round costs your time and part of the agent's context window.
+
+Here's the loop as the Pepper Me README puts it:
+
+1. You send a vague request.
+2. The agent gives a confident, plausible answer to the wrong question.
+3. You find out later, say 20 minutes on. That's an example, not a measurement.
+4. You correct it, and the loop starts again.
+
+The time is the cost you notice. The context is the one you don't. Every wrong attempt stays in the conversation, and the agent keeps reading it. The Claude Code docs say that after two failed corrections, a third mostly adds to a conversation that already holds two failed attempts. They suggest `/clear` and one better prompt instead ([Claude Code best practices](https://code.claude.com/docs/en/best-practices), checked December 2026).
+
+So a vague request costs a wrong first pass, then makes the second pass worse.
+
+## Why is a plausible wrong answer worse than an obvious one?
+
+Because nobody catches it. Obviously wrong output gets thrown out in seconds. Plausible wrong output gets reviewed, merged and built on.
+
+Think of a contractor who builds the deck you described instead of the deck you wanted. The boards are level, the railings are solid and the stain is even. It's good work. It's also facing the wrong way, and you notice the first evening the sun sets behind it.
+
+Code works the same way. A pricing page that targets new visitors instead of existing free users still renders, still passes its tests and still looks fine in review. The miss only shows up when someone asks why upgrades didn't move. By then, the next three tasks are built on top of it.
+
+Practitioners report the same pattern. One developer who logged more than 6,000 agent failures while building a product writes that the most dangerous code an agent writes is the code that compiles, passes the tests and still does the wrong thing ([DEV Community](https://dev.to/mindrealm/the-most-dangerous-ai-generated-code-looks-finished-492i), July 2026).
+
+## Why do AI agents build the wrong thing from a short request?
+
+They fill every gap with a guess, and they don't tell you which parts were guesses. A short request is mostly gaps.
+
+"Add a pricing page for the new plan" leaves the agent to decide who the page is for, whether annual pricing ships at launch and whether to mention a discount. Each guess sounds reasonable. Some are wrong. And the agent states all of them with the same confidence, so you can't tell the right guesses from the wrong ones by reading the result.
+
+A good teammate would ask. Most agents don't unless you make room for it. That's the gap a brief closes.
+
+## What changes when you brief the agent first?
+
+The guesses come out before the work starts, while they're cheap to fix. Here's the same pricing page task with a short kickoff first, from the Pepper Me README:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Annual pricing at launch?'],
+      chips: [{ label: 'Monthly only', recommended: true }, { label: 'Both' }, { label: 'You decide' }],
+      note: 'From README.md: "annual in Q2"',
+    },
+    {
+      from: 'agent',
+      lines: ['Conflict. Earlier you said "no discount messaging".', 'README.md says "20% off annual".'],
+      chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
+    },
+  ]}
+/>
+
+Three guesses that would have shipped silently are now on the table. The audience is pinned to existing free users. Annual pricing at launch becomes a question with a sourced best guess. And a conflict between what you said and what the README says gets settled before any code exists.
+
+## What's the least you should say before an agent starts?
+
+Four things. Copy this into any request and fill it in:
+
+```text
+Goal: <why this matters>
+Audience: <who it's for>
+Done looks like: <what you'd see if it worked>
+Riskiest unknown: <the one thing most likely to be guessed wrong>
+```
+
+The last line does the most work. Naming the riskiest unknown forces you to find it, and it tells the agent where to be careful. For the full version, with scope, constraints and a template, see [how to write a prompt for a coding agent](/articles/how-to-write-a-task-prompt-for-a-coding-agent).
+
+If you'd rather not write it, `pepper me mild` runs one round that covers your intent plus the single riskiest unknown, then writes a brief. For the longer version of that conversation, see [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent).
+
+## When can't a kickoff help?
+
+When nobody knows the answer yet. A kickoff settles what you already know but didn't say. It can't settle what you haven't decided.
+
+If you can't say what done looks like, build a quick prototype first and look at it. A throwaway version often tells you what you want faster than any interview. Then brief the real build.
+
+A kickoff also won't save a request you answer with "you decide" to everything. You get the agent's guesses, written down and labeled as delegated. That beats hidden guesses, but it's still guessing.
+
+## How do you try it?
+
+One command installs the skills in Claude Code, Codex, Cursor and other agents:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+The Claude Code plugin, other agents and desktop apps are under [Install](/#install). The [pepper-me skill page](/skills/pepper-me) lists every setting.
+
+More on this topic in [Why agents go wrong](/topics/why-agents-go-wrong).
+
+## FAQ
+
+### Why does my AI agent build the wrong thing?
+
+Usually because the request left gaps, and the agent filled each one with a confident guess. Some guesses are wrong, and they look the same as the right ones. Stating the goal, the audience and what done looks like closes the biggest gaps.
+
+### How much detail should a request to a coding agent include?
+
+Enough to answer four things: the goal, the audience, what done looks like and the riskiest unknown. For a typo fix, one line covers it. For a feature, a sentence on each is usually enough.
+
+### Does a kickoff help when I don't know what I want yet?
+
+Not much. Build a quick prototype first and look at it. Once you can say what done looks like, a kickoff turns that into a brief.

@@ -146,6 +146,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/how-to-write-a-task-prompt-for-a-coding-agent.mdx'),
   },
+  {
+    slug: 'cost-of-a-vague-request',
+    title: 'AI agent did the wrong thing? What a vague request costs',
+    description:
+      'Your AI agent did the wrong thing because a vague request got a confident answer to the wrong question. What each round trip costs, and the four-line fix.',
+    topic: 'why-agents-go-wrong',
+    kind: 'guide',
+    query: 'ai agent did the wrong thing',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: 'Why does my AI agent build the wrong thing?',
+        a: 'Usually because the request left gaps, and the agent filled each one with a confident guess. Some guesses are wrong, and they look the same as the right ones. Stating the goal, the audience and what done looks like closes the biggest gaps.',
+      },
+      {
+        q: 'How much detail should a request to a coding agent include?',
+        a: 'Enough to answer four things: the goal, the audience, what done looks like and the riskiest unknown. For a typo fix, one line covers it. For a feature, a sentence on each is usually enough.',
+      },
+      {
+        q: "Does a kickoff help when I don't know what I want yet?",
+        a: 'Not much. Build a quick prototype first and look at it. Once you can say what done looks like, a kickoff turns that into a brief.',
+      },
+    ],
+    body: () => import('@/content/articles/cost-of-a-vague-request.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
