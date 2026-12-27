@@ -1,0 +1,88 @@
+SKILL.md is the one file every agent skill must have, with YAML frontmatter on top and Markdown instructions below. Two frontmatter fields are required, `name` and `description`. The agent reads only those at startup and loads the instructions when your task matches the description. Scripts, references and assets can sit beside it.
+
+The rules come from the [Agent Skills specification](https://agentskills.io/specification), checked December 27, 2026.
+
+## What goes in SKILL.md frontmatter?
+
+Two required fields and four optional ones. The spec lists exactly these six.
+
+| Field | Required | Rule in the spec |
+|---|---|---|
+| `name` | Yes | 1 to 64 lowercase letters, numbers and hyphens. Matches the folder name. No leading, trailing or double hyphens |
+| `description` | Yes | 1 to 1,024 characters. Says what the skill does and when to use it |
+| `license` | No | A license name or the name of a bundled license file |
+| `compatibility` | No | Up to 500 characters, only for skills with specific environment needs |
+| `metadata` | No | A map of string keys to string values |
+| `allowed-tools` | No | Space-separated tools that are pre-approved to run. The spec marks it experimental |
+
+Here's the real frontmatter of Pepper Me's `pepper-me` skill:
+
+```md
+---
+name: pepper-me
+description: Use when the user says "pepper me", asks to be interviewed before a task, or wants to clarify intent first. Not for "pepper me init" or "pepper init", which belong to the pepper-me-init skill. Not for "pepper me feedback", which belongs to the pepper-me-feedback skill. Also handles "pepper me hooks" (on, off, status, reset) and "pepper me doctor".
+---
+```
+
+The description runs about 350 characters. It names the phrases that should start the skill and the phrases that belong to its sibling skills, to steer the agent toward the right one.
+
+## What does a skill folder look like?
+
+A folder named after the skill, holding SKILL.md and anything else it needs. The spec suggests three optional folders. `scripts/` holds code the agent can run, `references/` holds documentation it reads when needed and `assets/` holds templates and data files.
+
+Pepper Me's main skill uses a `references/` folder:
+
+```text
+skills/pepper-me/
+├── SKILL.md
+├── config.example.json
+└── references/
+    ├── shared.md
+    ├── hooks.md
+    ├── route.sh
+    ├── codex-tools.md
+    └── 13 more per-agent notes
+```
+
+## How much of SKILL.md does the agent read?
+
+All of it, once the skill fits the task. Before that, only the name and description. The spec calls this progressive disclosure and puts the metadata at about 100 tokens. It recommends a body under 5,000 tokens and a file under 500 lines, with detail moved into separate files one level deep.
+
+`pepper-me`'s SKILL.md is 259 lines. Its first step tells the agent to read `references/shared.md`, and agents other than Claude Code also read their own `<agent>-tools.md` note. Nothing in the skill sends it to the other 13.
+
+## How do you start writing one?
+
+Begin with the description, since it decides when the skill loads. Our guide to [writing a SKILL.md agents follow](/articles/how-to-write-a-skill-md) covers the body. If you ask Pepper Me first, it settles the trigger before drafting:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Write a SKILL.md for our release notes.' },
+    {
+      from: 'agent',
+      lines: ['The description decides when this skill loads.', 'What should start it?'],
+      chips: [
+        { label: 'When I say \u201crelease notes\u201d', recommended: true },
+        { label: 'Whenever a version is tagged' },
+        { label: 'Only when I type its name' },
+      ],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+For the wider idea of skills, see [what are agent skills](/articles/what-are-agent-skills). Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [agent skills hub](/topics/agent-skills).
+
+## FAQ
+
+### Where does SKILL.md go?
+
+Inside a folder named after the skill, placed where your agent looks for skills. In Claude Code that's `.claude/skills/<name>/SKILL.md` for a project. Codex, Cursor and most others read `.agents/skills/`.
+
+### How long should SKILL.md be?
+
+The Agent Skills specification recommends under 500 lines and a body under 5,000 tokens. Move long reference material into separate files and tell the agent when to read them.
+
+### Is SKILL.md the same as AGENTS.md?
+
+They do different jobs. Agents that support AGENTS.md read it at the start of every session in a project. A SKILL.md loads only when a task matches its description.
