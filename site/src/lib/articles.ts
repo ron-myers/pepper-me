@@ -2518,6 +2518,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/ai-agents-for-marketing-work.mdx'),
   },
+  {
+    slug: 'install-skills-qwen-code',
+    title: "How to install Qwen Code skills and extensions",
+    description:
+      "Install Qwen Code skills with qwen extensions install or by copying a SKILL.md folder into ~/.qwen/skills/, then check it loaded in the /skills panel.",
+    topic: 'install',
+    kind: 'install',
+    query: "qwen code skills",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Where does Qwen Code look for skills?",
+        a: "In ~/.qwen/skills/ for every project and .qwen/skills/ inside a project. It also reads ~/.agents/skills/ and .agents/skills/, plus skills from installed extensions.",
+      },
+      {
+        q: "Can Qwen Code install Claude plugins or Gemini extensions?",
+        a: "Its docs say both are converted to Qwen Code format during installation. You install them with the same qwen extensions install command.",
+      },
+      {
+        q: "Do I need to restart Qwen Code after installing?",
+        a: "After the shell command, yes. Changes from CLI commands reach running sessions on restart. The in-session /extensions commands take effect right away.",
+      },
+    ],
+    body: () => import('@/content/articles/install-skills-qwen-code.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
