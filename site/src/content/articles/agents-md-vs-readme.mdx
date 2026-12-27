@@ -1,0 +1,70 @@
+AGENTS.md vs README comes down to the reader. A README is for people arriving at a project: what it is, how to start, how to contribute. AGENTS.md is for an agent already working in it: the exact commands, tests, conventions and rules. Keep facts in one file and point to them from the other, so the two never disagree.
+
+| Question | README | AGENTS.md |
+|---|---|---|
+| Who reads it? | People: users, new contributors, evaluators | Coding agents, at the start of a session |
+| What's in it? | What the project is, quick start, how to contribute | Build and test commands, conventions, gotchas, rules |
+| How long? | As long as a newcomer needs | Short enough to load every session |
+| Tone | Explains and persuades | Instructs |
+| When it's read | Once, when someone arrives | Every session, before work starts |
+
+The format's own site, [agents.md](https://agents.md) (checked December 27, 2026), draws the same line: "README.md files are for humans: quick starts, project descriptions, and contribution guidelines."
+
+## What is the difference between AGENTS.md and a README?
+
+The audience. agents.md says "Think of AGENTS.md as a README for agents," and that it holds the "build steps, tests, and conventions that might clutter a README or aren't relevant to human contributors."
+
+A README sells and orients. It answers "should I use this, and how do I start?" AGENTS.md answers "how do I work here without breaking anything?" Those questions have different answers, and putting both in one file makes it worse at each.
+
+## Should AI agents read the README?
+
+Yes, for what the project is. Its install steps and feature list help an agent understand the code, and Pepper Me reads it for that reason.
+
+The README is a poor place for working rules, though. It changes when marketing copy changes, it's long, and nothing tells the agent which parts are instructions. agents.md lists the reasons the file was kept separate, starting with "Give agents a clear, predictable place for instructions."
+
+## What belongs in AGENTS.md instead of the README?
+
+Anything an agent needs to do the work and a visitor doesn't need to decide. agents.md suggests "Commit messages or pull request guidelines, security gotchas, large datasets, deployment steps," and adds that "anything you'd tell a new teammate belongs here too."
+
+Test commands are worth the space. The site's FAQ says the agent will run them "if you list them," then "fix failures before finishing the task." For a fuller list, see the [AGENTS.md guide](/articles/agents-md-guide).
+
+## Should AGENTS.md duplicate the README?
+
+No. Duplicated facts drift, and a stale copy is worse than none, since the agent can't tell which version is current. If both files need the same command, put it in one and link to it from the other.
+
+This repo is an example. Its README runs to 494 lines and explains the product to people. Its AGENTS.md is three lines, a pointer to PROJECT.md, where the commands, conventions and open questions live. See [PROJECT.md vs AGENTS.md](/articles/project-md-vs-agents-md) for why it's split that way, and [stale context](/articles/stale-context) for what drift costs.
+
+## What happens when the README and AGENTS.md disagree?
+
+The agent picks one, and you may not find out which. That's why conflicts are worth catching before work starts.
+
+Pepper Me: skills that give your agent the context it needs. The [pepper-me skill](/skills/pepper-me) reads `PROJECT.md`, the README and the context files it's set to check, including AGENTS.md. When your answer clashes with one of them, it shows both quotes and asks. Pepper Me's README shows one:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: ['Conflict. Earlier you said \u201cno discount messaging\u201d.', 'README.md says \u201c20% off annual\u201d.'],
+      chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format, trimmed from the transcript in Pepper Me's README. In other agents the options can arrive as a lettered list you answer in text.
+
+When you say the repo is out of date, the skill adds a follow-up to fix that file. For more on that case, see [when your request contradicts the README](/articles/request-contradicts-readme). More in the [context files hub](/topics/context-files), or install Pepper Me from the [install section](/#install).
+
+## FAQ
+
+### Can AGENTS.md replace the README?
+
+No. People still need a README to learn what the project is and how to start. AGENTS.md is written for agents doing the work, so it skips the parts a newcomer needs.
+
+### Does AGENTS.md need special fields?
+
+No. The agents.md FAQ says it is standard Markdown with any headings you like. The agent reads the text as written.
+
+### Should my README link to AGENTS.md?
+
+It can. A one-line mention under contributing tells human contributors where the agent rules live, so they can update both when something changes.
