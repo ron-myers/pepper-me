@@ -921,6 +921,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/agents-md-template.mdx'),
   },
+  {
+    slug: 'task-brief-templates',
+    title: "Task brief templates: line, card, page and full",
+    description:
+      "Four task brief templates to copy, from a one-line brief to a full one with a decision log, in the Markdown format Pepper Me writes, with when to use each.",
+    topic: 'briefing-agents',
+    kind: 'template',
+    query: "task brief template",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Do I need the YAML frontmatter?",
+        a: "No, but it helps. It records the format version, how many times the brief changed and whether it's approved, so an agent can tell a draft from a go-ahead. The sections work fine without it.",
+      },
+      {
+        q: "Can the agent pick the brief size for me?",
+        a: "Yes. Pepper Me picks from heat when size is set to auto. Mild gives a line or card, medium a card or page, and hot a page or full. Pass `line`, `card`, `page` or `full` to choose it yourself.",
+      },
+      {
+        q: "Should empty sections stay in the brief?",
+        a: "No. Pepper Me drops any section with nothing in it and never shows an empty heading. Do the same with these templates.",
+      },
+    ],
+    body: () => import('@/content/articles/task-brief-templates.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

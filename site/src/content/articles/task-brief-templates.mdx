@@ -1,0 +1,196 @@
+A task brief template should grow with the task. A line covers the goal and what done looks like in one sentence. A card adds audience, constraints and assumptions. A page adds out of scope, conflicts and open questions. A full brief adds risks, a decision log, stakeholders, milestones and follow-ups. Use the smallest size that fits.
+
+| Size | What it contains | Use it when |
+|---|---|---|
+| Line | Goal and what done looks like, in one sentence | The task is small and the goal is obvious |
+| Card | Goal, audience, done, constraints, assumptions | Most features and fixes |
+| Page | Card plus out of scope, conflicts, open questions | Scope could creep, or sources disagree |
+| Full | Page plus risks, decision log, stakeholders, milestones, follow-ups | Multi-day work, or several people depend on it |
+
+The four templates below follow the format Pepper Me writes, from section 10 of its [`SKILL.md`](https://github.com/ron-myers/pepper-me/blob/stable/skills/pepper-me/SKILL.md). The "use it when" column is our advice.
+
+## What goes in a task brief template?
+
+At minimum, the goal and what done looks like. Everything else is there to stop a wrong guess: who it's for, what can't change, what you assumed, and what's out of bounds.
+
+Every template starts with a small YAML header, and the card shows it filled in. `pepper_brief: v1` is the format version. `version` counts revisions, and `status` says whether you've approved it. Delete the header if you don't need it. The sections work without it.
+
+## What does a one-line brief look like?
+
+```md
+---
+pepper_brief: v1
+version: 1
+created: <ISO date>
+heat: <mild|medium|hot>
+size: line
+task: <one line>
+status: draft
+---
+
+# Brief: <task>
+
+<Goal>, done when <what done looks like>.
+```
+
+One sentence is enough when there's a single obvious reading. "Fix the broken pricing link in the footer, done when it opens /pricing" needs nothing more.
+
+## What does a card brief look like?
+
+This is the sample card from Pepper Me's README, filled in as written:
+
+```md
+---
+pepper_brief: v1
+version: 1
+created: 2026-11-27
+heat: medium
+size: card
+task: Pricing page for the Pro plan
+status: approved
+---
+
+# Brief: Pricing page for the Pro plan
+
+**Goal:** Convert free users to Pro.
+**Audience:** Existing free users arriving from the upgrade banner.
+**Done looks like:** Page live and linked from the banner.
+
+## Constraints
+- Monthly pricing only at launch
+- No discount messaging
+
+## Assumptions
+- Reuse the current marketing layout (low-risk)
+```
+
+Each assumption carries a tag in brackets. Pepper Me uses `skipped`, `delegated` or `low-risk`, so you can see which guesses you handed over and which the agent made.
+
+## What does a page brief add?
+
+```md
+---
+pepper_brief: v1
+version: 1
+created: <ISO date>
+heat: <mild|medium|hot>
+size: page
+task: <one line>
+status: draft
+---
+
+# Brief: <task>
+
+**Goal:** ...
+**Audience:** ...
+**Done looks like:** ...
+
+## Constraints
+- ...
+
+## Out of scope
+- ...
+
+## Assumptions
+- <assumption> (skipped | delegated | low-risk)
+
+## Conflicts
+- <conflict>: resolved as <choice> (sources)
+- <soft conflict>: open
+
+## Open questions
+- ...
+```
+
+**Out of scope** is often the most useful section. Name the tempting extras the agent shouldn't build. **Conflicts** records where two sources disagreed and which one won, with the sources named.
+
+## When do you need a full brief with a decision log?
+
+When the work runs long enough that someone will ask "why did we do it this way?" The full brief adds the sections that answer it later.
+
+```md
+---
+pepper_brief: v1
+version: 1
+created: <ISO date>
+heat: <mild|medium|hot>
+size: full
+task: <one line>
+status: draft
+---
+
+# Brief: <task>
+
+**Goal:** ...
+**Audience:** ...
+**Done looks like:** ...
+
+## Constraints
+- ...
+
+## Out of scope
+- ...
+
+## Assumptions
+- <assumption> (skipped | delegated | low-risk)
+
+## Conflicts
+- <conflict>: resolved as <choice> (sources)
+- <soft conflict>: open
+
+## Open questions
+- ...
+
+## Risks
+- ...
+
+## Decision log
+| # | Decision | Answer | Source |
+|---|----------|--------|--------|
+
+## Stakeholders
+- ...
+
+## Milestones
+- ...
+
+## Follow-ups
+- ...
+```
+
+Keep the decision log append-only. When an answer changes, add a row and bump `version` instead of editing the old one. Drop any section you leave empty. An empty heading tells the agent nothing.
+
+## Where should the brief live so the agent reads it?
+
+In a file in the repo, so it outlasts the chat. Pepper Me saves to `.pepper-me/brief.md` by default, and `brief.path` in its config changes that. Point the agent at the file when you start, or paste it in.
+
+Pepper Me: skills that give your agent the context it needs. `pepper me` interviews you and writes one of these briefs for you, sized from the heat you pick, or pass `line`, `card`, `page` or `full`. It shows the full brief, then asks you to approve it:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: ['Approve and start?', 'Goal: convert free users to Pro', 'Done: page live, linked from the banner', 'Top constraint: monthly pricing only'],
+      chips: [{ label: 'Approve and start', recommended: true }, { label: 'Edit something' }, { label: 'Pepper me more' }],
+    },
+  ]}
+/>
+
+That's the last step of the README's example, after the questions. To see the whole kickoff, read [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent). For when to plan after the brief, see [plan mode vs a brief](/articles/plan-mode-vs-brief).
+
+Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me), or browse the [briefing agents hub](/topics/briefing-agents).
+
+## FAQ
+
+### Do I need the YAML frontmatter?
+
+No, but it helps. It records the format version, how many times the brief changed and whether it's approved, so an agent can tell a draft from a go-ahead. The sections work fine without it.
+
+### Can the agent pick the brief size for me?
+
+Yes. Pepper Me picks from heat when size is set to auto. Mild gives a line or card, medium a card or page, and hot a page or full. Pass `line`, `card`, `page` or `full` to choose it yourself.
+
+### Should empty sections stay in the brief?
+
+No. Pepper Me drops any section with nothing in it and never shows an empty heading. Do the same with these templates.
