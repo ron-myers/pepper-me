@@ -577,6 +577,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/skills-codex-desktop-app.mdx'),
   },
+  {
+    slug: 'install-skills-cursor',
+    title: "How to install skills in Cursor",
+    description:
+      "How to install skills in Cursor: run npx skills add or copy a SKILL.md folder into ~/.agents/skills/, restart, and check Customize > Skills. Covers rules too.",
+    topic: 'install',
+    kind: 'install',
+    query: 'how to install skills in cursor',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Where are Cursor skills stored?",
+        a: "User skills live in `~/.agents/skills/` or `~/.cursor/skills/` and load in every project. Project skills live in `.agents/skills/` or `.cursor/skills/`. Cursor also reads `.claude/skills/` and `.codex/skills/`, in the project and in your home folder.",
+      },
+      {
+        q: "Can I use Claude Code skills in Cursor?",
+        a: "Yes. The docs list `.claude/skills/` and `~/.claude/skills/` as compatibility folders, so skills you installed for Claude Code show up in Cursor. Parts that call Claude Code tools may need a fallback, which is why Pepper Me ships a `cursor-tools.md` note.",
+      },
+      {
+        q: "Do I need to restart Cursor after adding a skill?",
+        a: "Yes, to be safe. The docs say Cursor discovers skills when it starts. Restart the app, then check **Customize > Skills**.",
+      },
+    ],
+    body: () => import('@/content/articles/install-skills-cursor.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

@@ -1,0 +1,145 @@
+To install skills in Cursor, run `npx skills add <owner/repo>` from your project, or copy the skill's folder, the one with `SKILL.md`, into `~/.agents/skills/` or `~/.cursor/skills/` for every project, or `.cursor/skills/` in one. Restart Cursor, then open **Customize** in the sidebar and go to **Skills** to check it's listed.
+
+Cursor's skills docs now redirect to the Grok Build Agents Window docs at docs.grok.com. Every step below is from those pages, [Agent skills](https://docs.grok.com/build/agents-window/skills), [Rules](https://docs.grok.com/build/agents-window/rules) and [Plugins](https://docs.grok.com/build/agents-window/plugins), and from the [skills CLI agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md), all checked December 2026. Pepper Me is the example throughout.
+
+## Where does Cursor look for skills?
+
+Cursor loads a skill from a folder that holds a `SKILL.md`. The docs list two project folders, two user folders, and other agents' folders for compatibility.
+
+| Scope | Paths | Loads in |
+|---|---|---|
+| Project | `.agents/skills/`, `.cursor/skills/` | This project. Nested folders in subdirectories are scoped to that directory |
+| User | `~/.agents/skills/`, `~/.cursor/skills/` | Every project on this machine |
+| Compatibility | `.claude/skills/`, `.codex/skills/`, `~/.claude/skills/`, `~/.codex/skills/` | Skills you installed for Claude Code or Codex |
+
+The docs say `~/.agents/skills/` is the only folder that both the Agents Window and the Grok Build terminal read. If you use both, put the skill there.
+
+## How do you install skills in Cursor?
+
+Pick one of two paths. The skills CLI is one command. A manual copy needs no tools beyond `git`. Pepper Me's README gives `npx skills add` for Cursor.
+
+### Install with npx skills add
+
+The skills CLI needs Node.js 22.20 or later. It installs to the current project by default.
+
+1. Open a terminal in your project folder.
+2. Run the add command with the skill's repo:
+
+   ```sh
+   npx skills add ron-myers/pepper-me
+   ```
+
+3. Answer its prompts. The default run is interactive.
+4. Restart Cursor.
+
+To install for every project on your machine instead, pass `-g`:
+
+```sh
+npx skills add ron-myers/pepper-me -g
+```
+
+For Cursor, the CLI uses `.agents/skills/` in the project and `~/.agents/skills/` with `-g`. Both are on Cursor's list. Later, `npx skills update` updates them and `npx skills remove` takes them out.
+
+### Install by copying the folder
+
+Copy the skill's whole folder. A skill can read files that sit next to its `SKILL.md`. Pepper Me's interview skill reads `references/shared.md` and `references/cursor-tools.md` from its own folder, for example.
+
+1. Clone the repo, or download it.
+2. Copy the folder you want into a user or project skills folder:
+
+   ```sh
+   git clone https://github.com/ron-myers/pepper-me.git
+   mkdir -p ~/.agents/skills
+   cp -r pepper-me/skills/pepper-me ~/.agents/skills/
+   ```
+
+3. Repeat for each skill you want. Pepper Me keeps each one in its own folder under `skills/`.
+4. Restart Cursor. The docs say skills are discovered when the app starts.
+
+### What about Customize > From GitHub Repository?
+
+The docs say skills aren't imported on their own. To import from GitHub, **Customize > From GitHub Repository** brings in a plugin, and the repo needs a `.cursor-plugin/marketplace.json`. Pepper Me ships `.cursor-plugin/plugin.json` but no `marketplace.json`, so use one of the two paths above.
+
+## How to check it worked
+
+Open **Customize** in the sidebar and go to **Skills**. Your skill should be listed. Project and plugin skills appear under **Agent Decides**.
+
+Then use it. In Agent chat, type `/` and search for the skill's name, or describe a task that matches it and let the agent pick it. For Pepper Me, type `pepper me` with a task:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+      note: 'In Cursor the options can arrive as a lettered list you answer in text.',
+    },
+  ]}
+/>
+
+If the agent reads your request back like this before it asks anything, the skill is running. This exchange is the opening of the transcript in Pepper Me's README.
+
+## Why isn't my skill showing in Cursor?
+
+Check these in order:
+
+1. **Cursor hasn't restarted.** Skills are discovered at startup. Restart the app.
+2. **The folder is in the wrong place.** Cursor wants `<skills folder>/<skill-name>/SKILL.md`. A `SKILL.md` placed directly in a skills folder, with no folder of its own, doesn't match.
+3. **The name doesn't match the folder.** The docs say `name` must be lowercase letters, numbers and hyphens, and must match the parent folder's name.
+4. **The frontmatter is missing a field.** `SKILL.md` needs a `name` and a `description`.
+5. **It only runs when called.** A skill with `disable-model-invocation: true` never starts on its own. Type `/` and pick it.
+
+For writing descriptions agents act on, see [how to write a SKILL.md agents follow](/articles/how-to-write-a-skill-md).
+
+## What's the difference between Cursor rules and skills?
+
+Rules give the agent standing instructions. Skills package a workflow the agent loads when a task needs it. The docs say "Rules provide system-level instructions to Agent," and that skills "package domain-specific knowledge and workflows." Skills load their resources on demand.
+
+| Part | Rules | Skills |
+|---|---|---|
+| Where | `.mdc` files in `.cursor/rules`, plus `AGENTS.md` | Folders with a `SKILL.md` |
+| When they apply | Always, by file pattern, when the agent judges them relevant, or by hand | When the agent judges them relevant, or when you call one with `/` |
+
+The docs' `/migrate-to-skills` converts rules set to **Apply Intelligently** into skills. It leaves rules with `alwaysApply: true` or file globs alone, because those have explicit triggers. For the project files agents read every session, see the [AGENTS.md guide](/articles/agents-md-guide).
+
+## What works differently for Pepper Me in Cursor?
+
+Pepper Me's skills are written for Claude Code. The `pepper-me` skill tells any agent other than Claude Code to also read its own note, and for Cursor that's `references/cursor-tools.md`.
+
+| Part | In Cursor |
+|---|---|
+| Questions | Numbered questions with lettered options and the recommended one marked, unless the session has a structured question tool |
+| Instructions file | `pepper me init` links `PROJECT.md` from `AGENTS.md`, or a rule in `.cursor/rules` |
+| Other-session lookup | Unavailable. It reads Claude Code transcripts, which Cursor doesn't have. Set `other_sessions.enabled` to `false` |
+| Subagents | Uses Cursor's own subagent tool if it has one |
+| Prompt check | Not available. It comes only with the Claude Code plugin |
+
+## What can you do after Pepper Me is installed?
+
+Pepper Me: skills that give your agent the context it needs. Once it's installed, try it on your next task:
+
+- `pepper me` runs a kickoff for one task and ends with a brief you approve. See the [pepper-me skill page](/skills/pepper-me).
+- `pepper me init` interviews you once and writes `PROJECT.md`, so later sessions start with your project's context.
+
+For other agents, see [how to install skills in Codex CLI](/articles/install-skills-codex-cli) and [how to install skills in Claude Code](/articles/install-skills-claude-code). Cursor's steps are also in the [desktop install guide](/install/desktop#cursor). Every other agent's command is in the [install section](/#install), and more guides are in the [install hub](/topics/install).
+
+## FAQ
+
+### Where are Cursor skills stored?
+
+User skills live in `~/.agents/skills/` or `~/.cursor/skills/` and load in every project. Project skills live in `.agents/skills/` or `.cursor/skills/`. Cursor also reads `.claude/skills/` and `.codex/skills/`, in the project and in your home folder.
+
+### Can I use Claude Code skills in Cursor?
+
+Yes. The docs list `.claude/skills/` and `~/.claude/skills/` as compatibility folders, so skills you installed for Claude Code show up in Cursor. Parts that call Claude Code tools may need a fallback, which is why Pepper Me ships a `cursor-tools.md` note.
+
+### Do I need to restart Cursor after adding a skill?
+
+Yes, to be safe. The docs say Cursor discovers skills when it starts. Restart the app, then check **Customize > Skills**.
