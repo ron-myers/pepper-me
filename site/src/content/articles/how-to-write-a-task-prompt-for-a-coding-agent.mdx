@@ -50,7 +50,7 @@ The second one is longer, but most of it is a line the agent would otherwise gue
 
 ## Is there a template for a coding agent prompt?
 
-Yes. This is the card-size brief Pepper Me writes, trimmed to plain text. Paste it, fill in what you know and delete the lines you don't need:
+Yes. This is the card-size brief Pepper Me writes, trimmed to plain text, plus the out-of-scope line from its larger page size. Paste it, fill in what you know and delete the lines you don't need:
 
 ```text
 Task: <one line>
@@ -111,7 +111,7 @@ For a small task you understand well, write it. For anything where you haven't d
 
 ### Do the same layers work for Codex, Cursor and Gemini CLI?
 
-Yes. The layers describe what you want, so they carry over to any agent. Codex, Cursor and Gemini CLI all build better work from the same intent, scope and constraints.
+Yes. The layers describe what you want, so they carry over to any agent that reads your prompt, including Codex, Cursor and Gemini CLI.
 
 ### What if I don't know the constraints yet?
 

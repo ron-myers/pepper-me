@@ -137,7 +137,7 @@ const ARTICLES: Article[] = [
       },
       {
         q: 'Do the same layers work for Codex, Cursor and Gemini CLI?',
-        a: 'Yes. The layers describe what you want, so they carry over to any agent. Codex, Cursor and Gemini CLI all build better work from the same intent, scope and constraints.',
+        a: 'Yes. The layers describe what you want, so they carry over to any agent that reads your prompt, including Codex, Cursor and Gemini CLI.',
       },
       {
         q: "What if I don't know the constraints yet?",
