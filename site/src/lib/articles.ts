@@ -1740,6 +1740,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-skills-opencode.mdx'),
   },
+  {
+    slug: 'skills-in-conductor',
+    title: "Conductor Claude Code plugins and skills: how to set up",
+    description:
+      "Conductor runs Claude Code plugins and skills through the agents it hosts. Install them for Claude Code or Codex, sync between the two and check they load.",
+    topic: 'install',
+    kind: 'install',
+    query: "conductor claude code plugins",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Does Conductor have its own skills folder?",
+        a: "No. Conductor runs Claude Code, Codex and other agents, and each one reads skills from its own folders. Install the skill for the agent and Conductor's workspaces pick it up.",
+      },
+      {
+        q: "Can Conductor share skills between Claude Code and Codex?",
+        a: "Yes. Click Sync Agent Configs in Settings > General. It copies skills, slash commands and MCP servers between Claude Code and Codex.",
+      },
+      {
+        q: "Is Conductor free?",
+        a: "Yes. Conductor doesn't bill or resell model usage, so each agent bills through its own provider account or API key.",
+      },
+    ],
+    body: () => import('@/content/articles/skills-in-conductor.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
