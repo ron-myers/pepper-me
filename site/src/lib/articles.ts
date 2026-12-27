@@ -1360,6 +1360,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/reuse-context-across-sessions.mdx'),
   },
+  {
+    slug: 'context-across-parallel-agents',
+    title: "Run multiple Claude Code agents in parallel without drift",
+    description:
+      "Running multiple Claude Code agents in parallel? Give each a worktree, share one committed context file and keep a separate brief per agent so scopes don't mix.",
+    topic: 'context-engineering',
+    kind: 'guide',
+    query: "running multiple claude code agents in parallel",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Should parallel Claude Code agents share one CLAUDE.md?",
+        a: "Yes. Commit it before you create the worktrees, since each worktree is checked out from a commit and won't see uncommitted edits.",
+      },
+      {
+        q: "Can each project have its own Pepper Me settings?",
+        a: "Yes. A `.pepper-me/config.json` in a project overrides your global settings for that project. Once it's committed, every worktree gets the same file.",
+      },
+      {
+        q: "Can one agent see another agent's session?",
+        a: "Only through Pepper Me's other-session lookup, which is off by default and works only in Claude Code. It reads your messages, never Claude's replies.",
+      },
+    ],
+    body: () => import('@/content/articles/context-across-parallel-agents.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

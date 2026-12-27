@@ -1,0 +1,102 @@
+Running multiple Claude Code agents in parallel works when every agent shares the same project facts and keeps its own task. Give each session its own git worktree so edits don't collide. Commit one context file, like CLAUDE.md or `PROJECT.md`, that all of them read. Then give each worktree its own brief naming its goal and scope.
+
+| What | Shared or per agent | Why |
+|---|---|---|
+| CLAUDE.md, AGENTS.md, `PROJECT.md` | Shared, once committed | Every agent works from the same rules |
+| Claude Code auto memory | Shared by all worktrees of a repo | Anthropic's memory docs say so |
+| `.pepper-me/config.json` | Shared, once committed | Every agent runs the kickoff the same way |
+| Files and branch | Per worktree | Edits don't collide |
+| The task brief, `.pepper-me/brief.md` | Per worktree | Each agent keeps its own goal and scope |
+| `.env` and other gitignored files | Per worktree, missing until copied | A worktree is a fresh checkout |
+
+Claude Code behavior below is from Anthropic's docs, checked December 2026. Pepper Me behavior is from its README and `SKILL.md`.
+
+## How do you run multiple Claude Code agents in parallel?
+
+Start each one in its own git worktree. Anthropic's [worktrees docs](https://code.claude.com/docs/en/worktrees) say running each session in its own worktree "gives it a separate copy of the files to edit, so one session can build a feature while a second fixes a bug."
+
+The setup is one command per agent:
+
+1. In your repo, run `claude --worktree feature-auth`. The docs say it creates the worktree "under `.claude/worktrees/<name>/` at your repository root, on a new branch named `worktree-<name>`."
+2. In a second terminal, run it again with a different name.
+3. Add `.claude/worktrees/` to `.gitignore`, as the docs suggest, so worktree files don't show up as untracked in your main checkout.
+4. If a session needs `.env`, list it in a `.worktreeinclude` file. Per the docs, "untracked files like `.env` or `.env.local` from your main repository are not present" in a new worktree.
+
+If you'd rather click than type, Conductor runs Claude Code, Codex and other agents in their own workspaces. The [desktop install page](/install/desktop#conductor) covers setting up Pepper Me there.
+
+## What should every parallel agent share?
+
+The project facts. Rules, commands, stack and past decisions belong in one committed file, so every agent reads the same version.
+
+Commit it before you start the worktrees. The [common workflows](https://code.claude.com/docs/en/common-workflows) page says each worktree is "created from an existing commit." An edit to CLAUDE.md that's still sitting uncommitted in your main checkout won't reach a new worktree.
+
+Claude Code's auto memory is shared too. The [memory docs](https://code.claude.com/docs/en/memory) say "all worktrees and subdirectories within the same repo share one auto memory directory." A correction one agent saves can show up in another agent's next session.
+
+For what goes in that shared file, see [how to give Claude Code more context](/articles/give-claude-code-more-context).
+
+## What should each agent keep to itself?
+
+Its task. Each agent needs its own goal, its own definition of done and its own out-of-scope list. If two agents share one task note, one agent's scope can leak into the other's work.
+
+Pepper Me: skills that give your agent the context it needs. The [pepper-me skill](/skills/pepper-me) saves the brief you approve to `.pepper-me/brief.md`, a relative path, so each worktree's session saves its own. `pepper me init` adds `.pepper-me/*` to `.gitignore` by default and keeps `.pepper-me/config.json` in git. That matches the table. Briefs stay local to each worktree, and settings travel with every checkout.
+
+A brief also survives a restart, so a session you reopen in the same worktree picks up its own task. More on that is in [Claude Code memory across sessions](/articles/reuse-context-across-sessions).
+
+## How do you stop parallel agents from contradicting each other?
+
+Check every new answer against the shared file before the agent starts. Pepper Me's conflict check always reads `PROJECT.md`, plus README.md, CLAUDE.md, AGENTS.md, `docs/` and the saved brief by default. Two agents kicking off in two worktrees check against the same committed rules.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add pagination to the orders endpoint.' },
+    {
+      from: 'agent',
+      lines: ['Which page style should it use?'],
+      chips: [{ label: 'Cursor-based (Recommended)' }, { label: 'Page numbers' }],
+    },
+    { from: 'you', text: 'Page numbers.' },
+    {
+      from: 'agent',
+      lines: ['Conflict. You said "page numbers". PROJECT.md says "All list endpoints use cursor pagination." Which wins?'],
+      chips: [
+        { label: 'New answer wins' },
+        { label: 'Earlier wins (PROJECT.md)' },
+        { label: "Both, I'll explain" },
+        { label: 'The repo is out of date' },
+      ],
+    },
+  ]}
+/>
+
+That exchange is constructed to show the conflict card from `SKILL.md`, not recorded. In other agents the options can arrive as a lettered list you answer in text.
+
+The check can also compare against what you told other sessions, but only with other-session lookup on. That reads Claude Code transcripts, so it works only in Claude Code, and it's off by default.
+
+## What if the agents don't share a folder?
+
+Use a shared note. For always-on personal agents and chats with no project folder, `pepper-me-chat` has a workstream note that every agent on the task reads. It starts with a `pepper_workstream: v1` header and holds the goal, the approved brief, dated decisions and open questions.
+
+Its rules keep agents from overwriting each other:
+
+- Read the note first, and again just before writing.
+- Add dated entries. Never edit or delete another agent's entry.
+- If new work clashes with the approved brief, quote both and ask you which wins.
+- The note grants no approval. Sending, paying, signing and deleting keep each agent's own approval step.
+
+The [pepper-me-chat skill page](/skills/pepper-me-chat) has the rest. More on context engineering is in the [topic hub](/topics/context-engineering).
+
+To give each parallel agent its own brief, [install Pepper Me](/#install).
+
+## FAQ
+
+### Should parallel Claude Code agents share one CLAUDE.md?
+
+Yes. Commit it before you create the worktrees, since each worktree is checked out from a commit and won't see uncommitted edits.
+
+### Can each project have its own Pepper Me settings?
+
+Yes. A `.pepper-me/config.json` in a project overrides your global settings for that project. Once it's committed, every worktree gets the same file.
+
+### Can one agent see another agent's session?
+
+Only through Pepper Me's other-session lookup, which is off by default and works only in Claude Code. It reads your messages, never Claude's replies.
