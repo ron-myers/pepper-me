@@ -1048,6 +1048,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-belongs-in-the-context-window.mdx'),
   },
+  {
+    slug: 'context-rot',
+    title: "Context rot: why agents get worse late in a session",
+    description:
+      "Context rot is when an agent gets worse as its context grows. How to spot it, why early decisions get lost, and when to re-brief, compact or restart a session.",
+    topic: 'why-agents-go-wrong',
+    kind: 'guide',
+    query: "context rot",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Does a bigger context window prevent context rot?",
+        a: "No. Chroma found quality changes with input length even on simple tasks. A bigger window means you run out less often, which is a separate problem.",
+      },
+      {
+        q: "When should I start a new chat?",
+        a: "When the session is more noise than signal, or when you're switching to an unrelated task. Save the goal and your decisions to a file first, so the new chat starts from them.",
+      },
+      {
+        q: "What should I save before I restart?",
+        a: "The goal, what done looks like, the constraints, and every decision you made along the way, with the reason. That's what a brief with a decision log holds.",
+      },
+    ],
+    body: () => import('@/content/articles/context-rot.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

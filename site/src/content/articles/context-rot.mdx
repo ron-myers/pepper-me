@@ -1,0 +1,99 @@
+Context rot is when an agent gets worse as its context grows. Late in a long session it loses early decisions, repeats fixed mistakes and drifts from the goal. To fix it, restate the goal when it's small, compact when the history is mostly useful, or restart with a saved brief that carries your decisions.
+
+| Move | When to use it | What survives |
+|---|---|---|
+| Re-brief | One decision slipped, the rest is on track | Everything, plus the correction |
+| Compact | The history is useful but long | What the summary keeps, or what you name |
+| Restart with a saved brief | The session is tangled or the task changed | Whatever you wrote down before you left |
+
+The three moves are our advice. The research and Claude Code behavior below come from the linked sources, checked December 2026.
+
+## What is context rot?
+
+It's the drop in model quality as input gets longer, even when everything fits in the window. Chroma's July 2025 report, [Context Rot: How Increasing Input Tokens Impacts LLM Performance](https://www.trychroma.com/research/context-rot), tested 18 models and found that "model performance varies significantly as input length changes, even on simple tasks."
+
+Anthropic uses the same term. Its September 2025 post on [effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) says that as context grows, "the model's ability to accurately recall information from that context decreases."
+
+A bigger window doesn't remove it. Anthropic's [best practices](https://code.claude.com/docs/en/best-practices) say that with "a 1M-token window on most current models," you'll "rarely run out of context." Running out and rotting are different problems. You can hit the second long before the first.
+
+## How do you spot context rot in a coding session?
+
+Watch for the agent forgetting things it handled well an hour ago. No single sign proves it, but two or three together usually mean the session has drifted.
+
+- **It reopens a closed decision.** You picked one approach, and it proposes the one you rejected.
+- **It repeats a fixed mistake.** A bug or style issue you corrected comes back.
+- **It loses a constraint.** A never-do rule from the start of the chat stops showing up in the work.
+- **Its summaries drift.** Ask it to state the goal in one line and compare that to what you asked for.
+- **It contradicts itself.** Two answers in the same session disagree, and it doesn't notice.
+
+The one-line goal check is the fastest test. If the agent's version is off, the session is.
+
+## Why do agents lose early decisions?
+
+Because an early decision is one short line buried under everything since. Chroma found that "even a single distractor reduces performance," and more distractors made it worse. A long session is full of near-misses: rejected options, failed test runs, old versions of the same file.
+
+We think that's a big part of why Claude gets worse in a long conversation. The decision you made at turn five now competes with hundreds of turns of material that looks related. Anthropic's post suggests "structured note-taking," where the agent writes notes "persisted to memory outside of the context window," so the decision lives somewhere other than the chat.
+
+For what to load at the start so less of this piles up, see [what to put in the context window](/articles/what-belongs-in-the-context-window).
+
+## Should you re-brief, compact or restart?
+
+Match the move to how much of the session is still worth keeping. Re-brief when one thing slipped. Compact when most of the history matters. Restart when the session is more noise than signal, or when you're starting a different task.
+
+**Re-brief.** Restate the goal and the decision that slipped, in one or two lines. It's the cheapest fix and keeps everything else in place.
+
+**Compact.** Anthropic describes compaction as "taking a conversation nearing the context window limit, summarizing its contents." Claude Code does it on its own before the window fills, and you can run `/compact` with a focus, like `/compact keep the API changes and the test commands`. The summary decides what stays, so name what matters.
+
+**Restart.** Start a new chat. In Claude Code, the best-practices page suggests `/clear` "between unrelated tasks, so the next task doesn't keep paying for the previous one's history." The risk is that anything you only said in chat is gone, so save a brief first.
+
+## How does a saved brief survive a restart?
+
+It lives in a file, so a new session can read it. Pepper Me: skills that give your agent the context it needs. The [pepper-me skill](/skills/pepper-me) saves its brief to `.pepper-me/brief.md` by default. The brief holds the goal, what done looks like, constraints and, at full size, a decision log.
+
+The decision log is the part that fights rot. Per the skill's `SKILL.md`, when the work drifts from the approved brief, or you run `pepper me` again mid-task, it runs "one mild round on the drift only" and bumps the version. It keeps the old decision log and appends new entries, and it never overwrites an earlier decision without logging the change.
+
+A mid-task check-in looks like this:
+
+<Exchange
+  beats={[
+    { from: 'you', text: "pepper me. We've drifted. It's rebuilding the PDF export we cut." },
+    {
+      from: 'agent',
+      lines: ['Brief v2 logs "no PDF export" as decision 3.', 'Keep that, or bring the PDF export back?'],
+      chips: [{ label: 'Keep it cut (Recommended)' }, { label: 'Bring it back' }],
+    },
+  ]}
+/>
+
+That's a constructed example of the mid-task rule in section 11 of the skill's `SKILL.md`, not a recorded session. Outside Claude Code, the options can arrive as a lettered list you answer in text.
+
+Because `.pepper-me/brief.md` is on the default list of files `pepper me` reads, a fresh session that runs `pepper me` starts from the brief instead of from nothing. For why every session starts blank, see [the agent is a new hire every session](/articles/agent-is-a-new-hire-every-session). For more on why agents go wrong, see the [topic hub](/topics/why-agents-go-wrong).
+
+## Is there a context rot checklist?
+
+Copy this and run it when a long session starts to feel off:
+
+```text
+[ ] Ask the agent for the goal in one line. Does it match yours?
+[ ] Has it reopened a decision or repeated a fixed mistake?
+[ ] One thing slipped: re-brief in one or two lines
+[ ] History still useful: compact, and name what to keep
+[ ] Session tangled or task changed: save the brief, then restart
+[ ] After a restart: point the agent at the saved brief first
+```
+
+To save briefs that outlast the chat, [install Pepper Me](/#install).
+
+## FAQ
+
+### Does a bigger context window prevent context rot?
+
+No. Chroma found quality changes with input length even on simple tasks. A bigger window means you run out less often, which is a separate problem.
+
+### When should I start a new chat?
+
+When the session is more noise than signal, or when you're switching to an unrelated task. Save the goal and your decisions to a file first, so the new chat starts from them.
+
+### What should I save before I restart?
+
+The goal, what done looks like, the constraints, and every decision you made along the way, with the reason. That's what a brief with a decision log holds.
