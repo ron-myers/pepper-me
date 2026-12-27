@@ -1126,6 +1126,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/onboard-ai-agent-to-existing-codebase.mdx'),
   },
+  {
+    slug: 'stale-context',
+    title: "Outdated CLAUDE.md? Why stale context is worse than none",
+    description:
+      "An outdated CLAUDE.md is worse than none, because the agent follows it. How files go stale, real examples, and three habits to keep context current.",
+    topic: 'context-files',
+    kind: 'guide',
+    query: "outdated claude.md",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "How often should I update AGENTS.md?",
+        a: "Whenever the project changes in a way a new teammate would need to know. A renamed command, a new rule or a changed decision is the trigger. Anthropic also suggests a periodic review for outdated or conflicting instructions.",
+      },
+      {
+        q: "Should I rewrite an old rule in CLAUDE.md or log the change?",
+        a: "Log it. Add a new dated row that says what it supersedes, and leave the old one. The agent sees what the rule is now and when it changed, and you keep the reason.",
+      },
+      {
+        q: "How do I tell my agent something is still undecided?",
+        a: "Put it under an Open items heading, with the date and the source. Add one line to your agent file telling it to ask about open items instead of guessing.",
+      },
+    ],
+    body: () => import('@/content/articles/stale-context.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
