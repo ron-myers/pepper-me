@@ -1,0 +1,138 @@
+AGENTS.md is a Markdown file at the root of a repo that tells AI coding agents how to work on the project: commands, conventions, rules and checks. Codex, Cursor and many other agents read it. Some read their own file first or instead, such as CLAUDE.md for Claude Code, GEMINI.md for Gemini CLI or QWEN.md for Qwen Code.
+
+This guide covers what the format is, which agents read it and in what order, and what belongs in the file.
+
+## What is AGENTS.md?
+
+A README for agents. The format's own site describes it that way: a predictable place for the build steps, tests and conventions that would clutter a README for humans ([agents.md](https://agents.md), checked December 2026).
+
+It's plain Markdown with no required fields. Use any headings you like. The site says it emerged from work across OpenAI Codex, Amp, Jules from Google, Cursor and Factory, and is now stewarded by the Agentic AI Foundation under the Linux Foundation.
+
+A minimal one looks like this:
+
+```md
+# AGENTS.md
+
+## Commands
+- Install: `pnpm install`
+- Test: `pnpm test`
+- Build: `pnpm build`
+
+## Conventions
+- TypeScript strict mode
+- One component per file
+
+## Never do
+- Push to `main` directly. Open a PR.
+
+## Before you say it's done
+- `pnpm test` and `pnpm build` both pass
+```
+
+## Which agents read AGENTS.md?
+
+Most current coding agents read it, but not all of them read it first, and some skip it when another file exists. This table is built from the agent notes Pepper Me ships in `skills/pepper-me/references/`, plus the Claude Code docs.
+
+| Agent | What it reads | Watch out for |
+|---|---|---|
+| Claude Code | CLAUDE.md. AGENTS.md only when there's no CLAUDE.md | Both present: AGENTS.md is skipped. Import it with `@AGENTS.md` |
+| Codex | AGENTS.md | |
+| Cursor | AGENTS.md, or a rule in `.cursor/rules` | |
+| GitHub Copilot CLI | AGENTS.md, or `.github/copilot-instructions.md` | |
+| Gemini CLI | GEMINI.md | Point GEMINI.md at your project file too |
+| Qwen Code | QWEN.md | Reads AGENTS.md only if `context.fileName` lists it |
+| Hermes Agent | The first of `.hermes.md`, `AGENTS.override.md`, AGENTS.md, CLAUDE.md, `.cursorrules` | One file per session |
+| Muse Code | The first of AGENTS.md, CLAUDE.md, `.agents/AGENTS.md`, `.claude/CLAUDE.md`, per folder | With AGENTS.md present, CLAUDE.md is skipped |
+| OpenCode | AGENTS.md | Falls back to CLAUDE.md in a folder with no AGENTS.md |
+| Pi | AGENTS.md | Also reads CLAUDE.md |
+| Antigravity | AGENTS.md in the workspace | |
+| Devin CLI | AGENTS.md at the project root | |
+| Factory Droid | AGENTS.md | |
+| Grok Build CLI | AGENTS.md | There's no GROK.md |
+| Kimi Code | AGENTS.md | |
+
+The Claude Code row comes from the [Claude Code memory docs](https://code.claude.com/docs/en/memory), checked December 2026. Reading AGENTS.md directly needs Claude Code v2.1.277 or later. The other rows are from the agent notes in the Pepper Me repo.
+
+In practice, if your team uses more than one agent, keep the real content in one file and make sure each agent's first file points to it.
+
+## Where does AGENTS.md live?
+
+At the repo root, plus one per package in a monorepo if you need it. The format site says agents read the nearest AGENTS.md in the directory tree, so the closest one to the edited file takes precedence. It also says explicit chat prompts override everything.
+
+Keep the root file for rules that hold everywhere. Put package-specific commands and conventions in that package's own AGENTS.md.
+
+## What should you put in AGENTS.md?
+
+What an agent can't learn from the code. If it could find the answer by reading a config file, leave it out.
+
+**Put in:**
+
+- **Exact commands.** Install, test, build, lint, deploy. Agents guess these from config, and the guess is often a command that half works.
+- **Conventions you'd correct in review.** Naming, file layout, commit style.
+- **Never-do rules.** The few that cost money or trust when broken.
+- **How to check work.** What must pass before the agent says it's done.
+- **Open questions.** What's undecided, so the agent asks instead of guessing.
+
+**Leave out:**
+
+- **What the code already shows.** The folder tree, the framework version, the list of dependencies.
+- **Long history.** Why you moved off a library in 2023 belongs in a linked doc that loads only when needed.
+- **Rules nobody follows.** An aspirational rule teaches the agent that your rules are optional.
+
+One test covers most cases: could the agent learn this from the code? If yes, cut it.
+
+## How do you handle facts nobody has confirmed?
+
+Label them. A fact the agent inferred from a scan isn't the same as a fact you confirmed, and the file should say which is which.
+
+`pepper me init` follows that rule when it writes `PROJECT.md`. Facts you confirmed are written as fact. Facts only the scan found go under "Unconfirmed", with their source. Facts nobody knows go under "Open items". It never presents a guess as a fact:
+
+```md
+## Unconfirmed
+- Node 22 is the target runtime (source: .nvmrc)
+
+## Open items
+- [ ] Is the staging deploy still used? (open since 2026-12-01, source: deploy.yml)
+```
+
+That way an agent starting cold knows which lines it can trust and which to check first.
+
+## How does AGENTS.md relate to CLAUDE.md and GEMINI.md?
+
+They hold the same kind of content for different agents. The safe setup is one source of truth and a pointer from every other file.
+
+Pepper Me: skills that give your agent the context it needs. `pepper me init` writes the source of truth as `PROJECT.md`, then adds a three-line pointer to CLAUDE.md or AGENTS.md, with your OK. Here's the one in this repo's AGENTS.md:
+
+```md
+<!-- pepper-me-init:start -->
+Read `PROJECT.md` before starting work. It holds this project's purpose, commands, conventions and open questions. Items under "Open items" are unresolved: ask the user instead of guessing.
+<!-- pepper-me-init:end -->
+```
+
+It touches nothing else in the file. For Claude Code specifics, see [how to give Claude Code context about your project](/articles/give-claude-code-more-context). For why the file matters at all, see [why Claude forgets between sessions](/articles/agent-is-a-new-hire-every-session).
+
+## How do you try it?
+
+One command installs the skills in Claude Code, Codex, Cursor and other agents:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+Then run `pepper me init` in your repo. The Claude Code plugin, other agents and desktop apps are under [Install](/#install), and the [pepper-me-init skill page](/skills/pepper-me-init) covers what it reads and writes.
+
+More on this topic in [Context files](/topics/context-files).
+
+## FAQ
+
+### Do I need both AGENTS.md and CLAUDE.md?
+
+Only if you use Claude Code alongside other agents and already have a CLAUDE.md. Claude Code skips AGENTS.md when a CLAUDE.md exists, so add `@AGENTS.md` to your CLAUDE.md to load both.
+
+### Can AGENTS.md just point to another file?
+
+Yes. A short pointer to a project file keeps one source of truth for every agent. That's how `pepper me init` links `PROJECT.md`.
+
+### Who maintains the AGENTS.md format?
+
+Per agents.md, it came out of work across OpenAI Codex, Amp, Jules from Google, Cursor and Factory, and is now stewarded by the Agentic AI Foundation under the Linux Foundation.

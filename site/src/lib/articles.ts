@@ -275,6 +275,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/agent-is-a-new-hire-every-session.mdx'),
   },
+  {
+    slug: 'agents-md-guide',
+    title: 'AGENTS.md: what it is, who reads it and what to put in it',
+    description:
+      'AGENTS.md explained: what the format is, which of 15 coding agents read it and in what order, where it lives, and what to put in it or leave out.',
+    topic: 'context-files',
+    kind: 'guide',
+    query: 'AGENTS.md',
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: 'Do I need both AGENTS.md and CLAUDE.md?',
+        a: 'Only if you use Claude Code alongside other agents and already have a CLAUDE.md. Claude Code skips AGENTS.md when a CLAUDE.md exists, so add `@AGENTS.md` to your CLAUDE.md to load both.',
+      },
+      {
+        q: 'Can AGENTS.md just point to another file?',
+        a: 'Yes. A short pointer to a project file keeps one source of truth for every agent. That\'s how `pepper me init` links `PROJECT.md`.',
+      },
+      {
+        q: 'Who maintains the AGENTS.md format?',
+        a: 'Per agents.md, it came out of work across OpenAI Codex, Amp, Jules from Google, Cursor and Factory, and is now stewarded by the Agentic AI Foundation under the Linux Foundation.',
+      },
+    ],
+    body: () => import('@/content/articles/agents-md-guide.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
