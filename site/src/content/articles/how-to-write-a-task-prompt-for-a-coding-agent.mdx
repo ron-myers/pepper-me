@@ -1,0 +1,118 @@
+To write a prompt for a coding agent, cover five layers in order: intent (why it matters, who it's for, what done looks like), scope (what's in and what's out), constraints, risks and preferences. Start with intent. If the agent can't tell what done looks like, it will guess, and a confident guess is hard to spot.
+
+The order is our method. It's the same order Pepper Me uses when it builds its questions, and it works whether you write the prompt yourself or let the agent interview you.
+
+## What should a prompt for a coding agent include?
+
+Five layers, from most to least costly to get wrong. Each one answers a question the agent can't settle by reading your code.
+
+1. **Intent.** Why this matters, who it's for, what done looks like. Ask yourself: "If this worked, what would I see?"
+2. **Scope.** What's in, what's out, what form the output takes. "Should this touch the API, or only the page?"
+3. **Constraints.** Time, tools, style, the people involved. "Any library I can't add?"
+4. **Risks.** What would make this fail, what's been tried before. "Did someone try this and back it out?"
+5. **Preferences.** Tone, format, level of polish. "Rough first pass, or ready to ship?"
+
+The Claude Code docs make the same point from the other side. A specific prompt gives Claude information it doesn't already have, and naming the file, the symptom and what "fixed" looks like usually saves a round of corrections ([Claude Code best practices](https://code.claude.com/docs/en/best-practices), checked December 2026).
+
+## Why should intent come before details?
+
+Because every detail depends on it. A perfect spec for the wrong goal is still the wrong work.
+
+Say you ask for a CSV export and list the columns, the date format and the file name. The agent builds exactly that. Then you find out the people asking wanted it for a monthly finance report, so it needed totals and a fixed column order their spreadsheet expects. Every detail was right. The goal was missing, so the details were aimed at the wrong thing.
+
+Intent is also the layer agents are worst at guessing. They can read your code to learn your style. They can't read your code to learn why you want the change.
+
+## What does a good coding agent prompt look like?
+
+Short, with each layer in a line or two. Here's a vague prompt and the same task with the five layers filled in.
+
+Before:
+
+```text
+add csv export to the reports page
+```
+
+After:
+
+```text
+Add a CSV export to the reports page.
+
+Why: the finance team copies this table into their monthly report by hand.
+Done looks like: an "Export CSV" button that downloads the current filtered view, with the same columns in the same order as the table.
+
+In scope: the reports page only. Out of scope: the API and the other pages.
+Constraints: no new libraries. Follow the existing download pattern in src/lib/download.ts.
+Risks: some report rows hold commas in the notes column, so values must be quoted.
+Preferences: ship-ready, with a test for the comma case.
+```
+
+The second one is longer, but most of it is a line the agent would otherwise guess. The risk line is the one that saves the most. A comma in a notes field breaks a naive CSV, and the agent has no way to know your data has them.
+
+## Is there a template for a coding agent prompt?
+
+Yes. This is the card-size brief Pepper Me writes, trimmed to plain text, plus the out-of-scope line from its larger page size. Paste it, fill in what you know and delete the lines you don't need:
+
+```text
+Task: <one line>
+
+Goal: <why this matters>
+Audience: <who it's for>
+Done looks like: <what you'd see if it worked>
+
+Constraints:
+- <tools, libraries, style, deadlines>
+
+Out of scope:
+- <what not to touch>
+
+Assumptions you can make:
+- <low-risk guesses, so the agent doesn't ask>
+```
+
+**Goal, audience and done** are the intent layer. If you fill in nothing else, fill in these three.
+
+**Constraints** cover the rules the agent can't see in the code, like a library ban or a deadline.
+
+**Out of scope** stops the agent from tidying things you didn't ask about. It's the cheapest line to write and the one most often skipped.
+
+**Assumptions** tell the agent which gaps are fine to guess at. That keeps it from asking about every small thing.
+
+## How long should a coding prompt be?
+
+As long as it takes to answer the intent layer, and rarely longer than the example above. For a typo fix, one line is enough. For a new feature, a short paragraph per layer is plenty.
+
+Length isn't the goal. A long prompt that skips "done looks like" still leaves the biggest guess open. The Claude Code docs also say a vague prompt is fine when you're exploring rather than fixing something specific. You'll correct more as you go, and that's the trade-off.
+
+## How do you get the agent to fill the gaps with you?
+
+Let it interview you. You'll forget the layers you didn't think about, and the agent knows which of its guesses it's unsure of.
+
+The Claude Code docs suggest asking Claude to interview you until it could write the spec. Pepper Me makes that a routine. Pepper Me: skills that give your agent the context it needs. Type `pepper me` with your task, and it reads your repo, works through these layers in this order and writes a brief you approve. The default depth covers intent, scope and key constraints. `pepper me hot` goes through all five. It scores each unknown by the cost of a wrong guess times how unsure it is, and only asks about the high scorers.
+
+For the full walkthrough, see [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent). For the times you send a one-liner anyway, the [prompt check](/articles/prompt-check-claude-code) asks one question in Claude Code before a vague prompt goes out.
+
+## How do you try it?
+
+One command installs the skills in Claude Code, Codex, Cursor and other agents:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+The Claude Code plugin, other agents and desktop apps are under [Install](/#install). The [pepper-me skill page](/skills/pepper-me) lists every setting.
+
+More on this topic in [Better prompts](/topics/prompting).
+
+## FAQ
+
+### Should I write the prompt or let the agent interview me?
+
+For a small task you understand well, write it. For anything where you haven't decided what done looks like, let the agent interview you. It asks about the gaps you didn't notice.
+
+### Do the same layers work for Codex, Cursor and Gemini CLI?
+
+Yes. The layers describe what you want, so they carry over to any agent that reads your prompt, including Codex, Cursor and Gemini CLI.
+
+### What if I don't know the constraints yet?
+
+Say so in the prompt. "I don't know if we can add a library, ask me first" is a constraint too. It tells the agent to stop and check instead of guessing.
