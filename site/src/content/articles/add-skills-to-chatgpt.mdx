@@ -1,0 +1,87 @@
+To add skills to ChatGPT, open **Plugins** in the sidebar, go to the **Skills** tab in the **Plugin Directory**, select **Add**, then **Upload from your computer**. ChatGPT scans the upload before you can use it. Skills are for eligible ChatGPT Business, Enterprise, Healthcare and Edu users, and a workspace admin can turn uploading off.
+
+The steps are from OpenAI's help page [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) and its [Build skills](https://learn.chatgpt.com/docs/build-skills) docs, checked December 2026. Pepper Me is the example.
+
+## Which ChatGPT plans have skills?
+
+OpenAI lists skills for eligible ChatGPT Business, Enterprise, Healthcare and Edu users, subject to workspace settings and product availability. The help page doesn't mention Free or Plus.
+
+On Enterprise and Edu, workspace admins set who can create, use, upload, share and install skills, in **Permissions & roles**. If you can't find the upload option, ask your admin whether **Enable skill uploading** is on for your role.
+
+## What does ChatGPT expect in a skill?
+
+A folder with a `SKILL.md` file. OpenAI's docs say ChatGPT and Codex skills build on the open [Agent Skills](https://agentskills.io) standard. The `SKILL.md` needs a `name` and a `description` in its frontmatter, and it can sit next to scripts and reference files.
+
+OpenAI's pages don't say whether the upload takes a folder or a ZIP file. If the file picker won't take a folder, zip the skill folder and pick the ZIP.
+
+For Pepper Me, use the chat skill. Its description covers chats with no project folder, which is how ChatGPT chat works:
+
+1. Open [the repo](https://github.com/ron-myers/pepper-me), choose **Code**, then **Download ZIP**, and unzip it.
+2. Find `skills/pepper-me-chat`. That folder holds `SKILL.md` and a `references` folder the skill reads.
+
+## How do you add skills to ChatGPT?
+
+Upload it from the Skills tab, then wait for the scan.
+
+1. In the sidebar, select **Plugins**.
+2. In the **Plugin Directory**, open the **Skills** tab.
+3. Select **Add**, then **Upload from your computer**.
+4. Pick the skill. ChatGPT scans it before it becomes available.
+
+The Skills page also lists what you already have, under **Installed**, **Created by me**, **Shared with me** and **Shared by** your workspace. **Add** has two more options if you'd rather build a skill in ChatGPT: **Create with chat** and **Create with editor**.
+
+OpenAI asks you to review any skill you upload, especially one from an outside source, because skills can include instructions, files and code. Pepper Me's chat skill is plain Markdown instructions, and you can read every file in the repo before you upload.
+
+## What does the ChatGPT skill scan mean?
+
+The scan decides whether you can use the skill yet. Most uploads are available as soon as it finishes. Two other outcomes are possible:
+
+| Result | What it means |
+|---|---|
+| Available | The skill is ready to use |
+| Needs Review | You need to review more information before using it |
+| Blocked | The skill looks like it could pose a risk and can't be used |
+
+OpenAI says the scan shouldn't replace your own review or your organization's policies.
+
+## How to check it worked
+
+Find the skill under **Installed** on the Skills page. Then use it in a chat. You can type `@` and pick the skill, or describe a task that matches its description and let ChatGPT choose it.
+
+For Pepper Me's chat skill, type `pepper chat` with your task. It should open with a short read-back: "Here's what I think you want," covering the goal, who it's for, what done looks like and the biggest unknown. Then it asks up to 3 questions per message, best guess first, and waits for you to approve a brief before it starts.
+
+If it starts the task without asking anything, the skill probably isn't loaded. Check that it's installed and wasn't marked **Needs Review** or **Blocked**.
+
+## How do you share a skill with your workspace?
+
+From the Skills tab, open the more options menu (**•••**) next to the skill and select **Share**. You can pick people or groups, or copy a link. Admins control whether members can share skills or publish them to the whole workspace.
+
+## What about Codex in the ChatGPT desktop app?
+
+Codex works differently. It reads skill folders from your disk, so there's no upload. Copy a skill folder into `~/.agents/skills/`, or run:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+Then open **Codex** in the ChatGPT desktop app's sidebar, open your project folder, and type `pepper me`. The [desktop install guide](/install/desktop#chatgpt-desktop-app) has both routes for the ChatGPT app side by side.
+
+## What can you do after Pepper Me is installed?
+
+Pepper Me: skills that give your agent the context it needs. In ChatGPT chat, `pepper chat` runs a short kickoff before a task and ends with a brief you approve. See the [pepper-me-chat skill page](/skills/pepper-me-chat).
+
+The same idea works as a plain prompt if your plan doesn't have skills. See [how to ask AI to interview you before starting](/articles/interview-me-first-prompt). For Claude's version of these steps, see [how to add skills to Claude Desktop](/articles/add-skills-to-claude-desktop). Every agent's command is in the [install section](/#install), and more guides are in the [install hub](/topics/install).
+
+## FAQ
+
+### Can I add custom skills to ChatGPT?
+
+Yes, on eligible ChatGPT Business, Enterprise, Healthcare and Edu plans. Go to **Plugins**, open the **Skills** tab, select **Add**, then **Upload from your computer**. ChatGPT scans the skill before it becomes available.
+
+### Does ChatGPT Plus have skills?
+
+OpenAI's help page lists skills for Business, Enterprise, Healthcare and Edu users and doesn't mention Plus or Free. Codex in the ChatGPT desktop app reads skill folders from your disk, and OpenAI's Codex skills docs don't tie that to a plan.
+
+### How do I use a skill in ChatGPT?
+
+Type `@` in a chat and pick the skill, or describe a task that matches the skill's description and ChatGPT can choose it on its own.
