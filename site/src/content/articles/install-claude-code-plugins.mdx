@@ -111,11 +111,11 @@ Updates land on disk. Run `/reload-plugins` to load them in an open session, or 
 
 ## How do you disable or remove a plugin?
 
-Disable it to keep it installed but off. Uninstall it to remove it. Both work from the **Installed** tab in `/plugin`, as slash commands, or from your shell:
+Disable it to keep it installed but off. Uninstall it to remove it. Both work from the **Installed** tab in `/plugin`, or with `/plugin disable` and `/plugin uninstall` in a session.
+
+From your shell, `claude plugin disable pepper-me@pepper-me` turns it off and `claude plugin enable pepper-me@pepper-me` turns it back on. To remove it:
 
 ```sh
-claude plugin disable pepper-me@pepper-me
-claude plugin enable pepper-me@pepper-me
 claude plugin uninstall pepper-me@pepper-me
 ```
 
