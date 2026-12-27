@@ -1,0 +1,89 @@
+To report a bug to Claude Code, give it four things. Share the steps that reproduce it, what you expected, what actually happened with the exact error and what you've already tried. Then say what fixed looks like, ideally a test that fails now and should pass. The template below fits in one prompt and works in any coding agent.
+
+The tips here are from Anthropic's [common workflows](https://code.claude.com/docs/en/common-workflows) and [best practices](https://code.claude.com/docs/en/best-practices) pages, checked December 27, 2026.
+
+## What does the bug report template look like?
+
+```md
+Bug: <one line>
+
+Reproduce: <command or steps>
+Expected: <what should happen>
+Actual: <what happens, with the exact error>
+Happens: <every time / sometimes>
+Tried: <what you already ruled out>
+Fixed means: <a test that passes, or a check you can run>
+```
+
+## What goes in each line?
+
+- **Bug.** A one-line summary, so you and the agent agree on which bug this is.
+- **Reproduce.** The command or clicks that trigger it. Anthropic's common workflows page says to "Tell Claude the command to reproduce the issue and get a stack trace."
+- **Expected and Actual.** The gap between them is the bug. Paste the real error text instead of describing it. For a visual bug, paste a screenshot.
+- **Happens.** The same page says to "Let Claude know if the error is intermittent or consistent." A bug that shows up sometimes needs a different hunt than one that always does.
+- **Tried.** What you already ruled out, so the agent doesn't repeat it.
+- **Fixed means.** A check that comes back pass or fail. The best practices page suggests asking for "a failing test that reproduces it, then fix it."
+
+## How do you give Claude Code a long error or log?
+
+Paste the error into the prompt, or pipe it in from your shell. The best practices page gives this example:
+
+```text
+cat error.log | claude -p "what's going on here"
+```
+
+Ask for evidence when it's done. The same page says to ask for "the command it ran and its output, or the screenshot."
+
+## What does a filled-in bug report look like?
+
+A made-up example:
+
+```md
+Bug: Checkout total ignores the discount code
+
+Reproduce: npm test -- checkout.test.ts
+Expected: Total of 90.00 with code SAVE10
+Actual: Total of 100.00. Test fails with "expected 90 to equal 100"
+Happens: every time
+Tried: Checked the code is active in the admin panel
+Fixed means: checkout.test.ts passes and the other tests still pass
+```
+
+## What if you don't know enough to fill it in?
+
+Start with what you have. Pepper Me's prompt check in Claude Code never interrupts a prompt that holds an error message, a file or a code block, since those already carry context. For a one-line "it's broken," `pepper me` asks the question that matters first:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Checkout is broken.' },
+    {
+      from: 'agent',
+      lines: ['What happens when it breaks?'],
+      chips: [
+        { label: 'An error message shows' },
+        { label: 'The total is wrong' },
+        { label: 'The page won\u2019t load' },
+      ],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+For why vague requests cost more than they look, see [the cost of a vague request](/articles/cost-of-a-vague-request). For agents that skip your instructions, see [why your AI agent ignores instructions](/articles/why-ai-agent-ignores-instructions).
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [why agents go wrong hub](/topics/why-agents-go-wrong).
+
+## FAQ
+
+### What is the most important part of a bug report for an AI agent?
+
+The steps to reproduce it. With a command that shows the bug, the agent can confirm the fix itself instead of guessing.
+
+### Should I paste the whole stack trace?
+
+Yes. Paste the exact error text, or pipe a long log in from your shell. The exact text is easier for an agent to search for in your code than a description.
+
+### Does this template work outside Claude Code?
+
+Yes. It's plain text. Paste it into Codex, Cursor or any agent that can run commands in your project.

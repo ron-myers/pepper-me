@@ -2294,6 +2294,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/feature-request-template-ai.mdx'),
   },
+  {
+    slug: 'bug-report-template-ai',
+    title: "How to report a bug to Claude Code, with a template",
+    description:
+      "How to report a bug to Claude Code or any AI agent, with repro steps, expected and actual results, what you tried and what fixed means. A copyable template.",
+    topic: 'why-agents-go-wrong',
+    kind: 'template',
+    query: "how to report a bug to claude code",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "What is the most important part of a bug report for an AI agent?",
+        a: "The steps to reproduce it. With a command that shows the bug, the agent can confirm the fix itself instead of guessing.",
+      },
+      {
+        q: "Should I paste the whole stack trace?",
+        a: "Yes. Paste the exact error text, or pipe a long log in from your shell. The exact text is easier for an agent to search for in your code than a description.",
+      },
+      {
+        q: "Does this template work outside Claude Code?",
+        a: "Yes. It's plain text. Paste it into Codex, Cursor or any agent that can run commands in your project.",
+      },
+    ],
+    body: () => import('@/content/articles/bug-report-template-ai.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
