@@ -1,0 +1,88 @@
+Claude handles marketing tasks well when you brief it the way you'd brief a freelancer. A creative brief and a task brief are the same tool. Say who it's for, what done looks like, the deadline and the rules it can't break. Then have it ask about the gaps before it writes a page, a campaign or an email.
+
+## Can you use Claude for marketing tasks?
+
+Yes. A pricing page, a launch email, a campaign plan and a pitch deck are all tasks with a goal, an audience and a finish line. That's the shape every agent brief takes, whether the work is code or copy.
+
+What changes is where the gaps are. A coding task hides its unknowns in the codebase. A marketing task hides them in decisions nobody wrote down: which plan to push, who signs off, whether a discount is still running. An agent that doesn't ask will guess, and a guessed offer can end up on a live page.
+
+## What does a marketing brief for an AI need?
+
+The same fields as a creative brief, written so an agent can check its work against them. Pepper Me's card brief has five:
+
+| Question | Creative brief | Agent task brief |
+|---|---|---|
+| Why are we doing this? | Objective | Goal |
+| Who is it for? | Target audience | Audience |
+| How do we know it worked? | Success measure | Done looks like |
+| What can't change? | Mandatories, brand rules | Constraints |
+| What are we betting on? | Insight | Assumptions |
+
+"Done looks like" does the most work. "A better pricing page" gives the agent nothing to stop on. "Page live, linked from the upgrade banner" does. For the general version of this habit, see [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent).
+
+## What does a marketing brief look like in practice?
+
+Pepper Me's README uses a pricing page as its main example. Here's part of the transcript, where the agent catches a clash before writing a word:
+
+```text
+Agent:   Annual pricing at launch?
+         [ Monthly only (Recommended) ]   From README.md: "annual in Q2"
+         [ Both ]
+         [ You decide ]
+
+Agent:   Conflict. Earlier you said "no discount messaging".
+         README.md says "20% off annual".
+         [ Skip discounts ]  [ README is out of date ]
+```
+
+That conflict is the kind of mistake that ships when nobody asks. The agent found it by comparing your answer with a file in the repo.
+
+## How do you brief Claude on a campaign in chat?
+
+Use `pepper chat` in a chat that has no project folder. The [pepper-me-chat skill](/skills/pepper-me-chat) has task types for non-coding work: campaign, research brief, deck, hire, purchase and decision memo. Every type asks who it's for, what done looks like, budget, deadline and who approves. A campaign adds three questions of its own:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper chat plan a launch campaign for the Pro plan' },
+    {
+      from: 'agent',
+      lines: ['Here\u2019s what I think you want.', 'Goal: get free users to try Pro in the first month.', 'Is this right?'],
+    },
+    { from: 'you', text: 'Yes' },
+    {
+      from: 'agent',
+      lines: ['Channel: email, social, ads or several?'],
+      chips: [{ label: 'Email', recommended: true }, { label: 'Social' }, { label: 'Ads' }, { label: 'Several' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format, using the campaign questions the skill defines. In other agents the options can arrive as a lettered list you answer in text.
+
+The other two campaign questions ask for the one number that counts as success and who writes and reviews the copy. A deck asks who's in the room and what they should decide. Each type skips any question the chat already answers.
+
+## How do you keep the agent on brand?
+
+Write the rules down where the agent reads them every time. In a project folder, that's a context file such as PROJECT.md, which `pepper-me-init` writes. Pepper Me's conflict check compares your answers against it, so "no discount messaging" in one place and "20% off" in another gets caught. See [what is PROJECT.md](/articles/what-is-project-md).
+
+In a chat app, the brief goes to the agent's memory or files when it has them. The [personal AI assistant context](/articles/personal-ai-assistant-context) guide covers what each kind of agent can remember.
+
+## Can the agent send the email or publish the post?
+
+Only through its own approval step. In `pepper-me-chat`, approving a brief starts the work. It never approves sending, paying, signing or deleting. The agent still asks before anything goes out.
+
+Pepper Me: skills that give your agent the context it needs. For more on non-code work, see [Claude Code for product managers](/articles/claude-code-for-product-managers) and the [beyond code hub](/topics/beyond-code). Install it from the [install section](/#install).
+
+## FAQ
+
+### Does a kickoff work for non-code tasks?
+
+Yes. Pepper Me's own README example is a pricing page, and pepper chat has task types for campaigns, research briefs, decks, hires, purchases and decision memos.
+
+### How do I keep brand rules in front of the agent?
+
+Put them in a file the agent reads every session, such as PROJECT.md in a project folder. A conflict check can then catch an answer that breaks one.
+
+### Will the agent post or send things without asking?
+
+No. With pepper chat, approving the brief starts the work but never approves sending, paying, signing or deleting. The agent's own approval step still applies.

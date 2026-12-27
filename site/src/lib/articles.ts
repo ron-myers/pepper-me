@@ -2492,6 +2492,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/agents-md-monorepo.mdx'),
   },
+  {
+    slug: 'ai-agents-for-marketing-work',
+    title: "Claude for marketing tasks: brief it like a freelancer",
+    description:
+      "Use Claude for marketing tasks the way you'd brief a freelancer. Give it a goal, an audience and a finish line, and let it ask about the gaps before it writes.",
+    topic: 'beyond-code',
+    kind: 'guide',
+    query: "claude for marketing tasks",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Does a kickoff work for non-code tasks?",
+        a: "Yes. Pepper Me's own README example is a pricing page, and pepper chat has task types for campaigns, research briefs, decks, hires, purchases and decision memos.",
+      },
+      {
+        q: "How do I keep brand rules in front of the agent?",
+        a: "Put them in a file the agent reads every session, such as PROJECT.md in a project folder. A conflict check can then catch an answer that breaks one.",
+      },
+      {
+        q: "Will the agent post or send things without asking?",
+        a: "No. With pepper chat, approving the brief starts the work but never approves sending, paying, signing or deleting. The agent's own approval step still applies.",
+      },
+    ],
+    body: () => import('@/content/articles/ai-agents-for-marketing-work.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
