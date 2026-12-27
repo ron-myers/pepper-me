@@ -1,0 +1,94 @@
+Spec-driven development with AI means writing down what to build before the agent writes code, then having it build and check against that spec. It pays off on big features and risky changes, and it slows small tasks down. Size the document to the task, from one sentence to a full spec.
+
+| Spec-driven development helps when | It slows you down when |
+|---|---|
+| The feature spans several files or sessions | The fix is a few lines in one file |
+| Several people need to agree on the behavior | Only you care, and you can say it in a sentence |
+| You'll review the result against written requirements | Reviewing the spec takes longer than reviewing the code |
+| The work is hard to undo | You can throw the attempt away and try again |
+
+The table is our view. The tools and quotes below come from the linked sources, checked December 2026.
+
+## What is spec-driven development with AI?
+
+It's a workflow where the spec comes first and the agent works from it. GitHub's September 2025 [Spec Kit announcement](https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/), by Den Delimarsky, calls the spec "a contract for how your code should behave." It becomes the source of truth the agent uses to generate, test and validate code.
+
+Most tools split the work into phases. [Spec Kit](https://github.com/github/spec-kit) runs as skills in your agent's chat. In GitHub Copilot's syntax they're `/speckit-constitution`, `/speckit-specify`, `/speckit-plan`, `/speckit-tasks` and `/speckit-implement`. [Kiro](https://kiro.dev/docs/specs/) generates three files for each spec: `requirements.md`, `design.md` and `tasks.md`. Its requirements use EARS notation, like "WHEN [condition/event] THE SYSTEM SHALL [expected behavior]."
+
+Claude Code has a lighter version built into its advice. Anthropic's [best practices](https://code.claude.com/docs/en/best-practices) suggest asking Claude to interview you "until you could write the spec, then write it to SPEC.md." Then "start a fresh session to build from it," so the build starts with "a written definition of done."
+
+## When does a spec help, and when does it slow you down?
+
+A spec helps when the cost of a wrong guess is high. GitHub's post says spec-driven development is "most powerful" for feature work in existing systems, and also lists greenfield projects and legacy modernization.
+
+It slows you down on small work. Birgitta Böckeler tried three tools for her October 2025 article on [martinfowler.com](https://www.martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html). When she asked Kiro to fix a small bug, the workflow was "like using a sledgehammer to crack a nut." She also wrote: "I'd rather review code than all these markdown files."
+
+Both can be true. A spec is a tool for work that needs one. The trouble starts when every task gets the same heavy template.
+
+## What comes before the spec?
+
+Agreement on the intent. Before anyone writes requirements, you and the agent need to agree on the goal, who it's for and what done looks like. Get that wrong and a perfect spec describes the wrong thing.
+
+That's the job of a brief. Pepper Me: skills that give your agent the context it needs. The [pepper-me skill](/skills/pepper-me) asks about the gaps it can't fill from the repo, then writes a brief you approve before any code. On small work, the brief is the whole spec. On big work, it's the first page of one, and a spec tool can take it from there.
+
+For how a brief compares to planning inside the agent, see [plan mode vs a brief](/articles/plan-mode-vs-brief).
+
+## How big should a spec for an AI agent be?
+
+As big as the risk, and no bigger. Pepper Me's briefs come in four sizes, and with `size: auto` the skill picks one from the heat of the run:
+
+| Size | Contains | A task it fits |
+|---|---|---|
+| `line` | Goal and what done looks like, in one sentence | Rename a config key and update its readers |
+| `card` | Goal, audience, done, constraints, assumptions | Add a CSV export to one report |
+| `page` | Card plus out of scope, conflicts, open questions | A new settings page that touches billing |
+| `full` | Page plus risks, decision log, stakeholders, milestones, follow-ups | Moving auth to a new provider |
+
+The sizes and their contents are from the skill's README. The example tasks are ours. Per its `SKILL.md`, a mild run gets a line or card, medium a card or page, and hot a page or full. Any section with nothing in it is dropped.
+
+A `card` for the CSV task might look like this:
+
+```md
+# Brief: CSV export for the reports page
+
+**Goal:** Let admins download any report as CSV.
+**Audience:** Admins on the reports page.
+**Done looks like:** A download button on each report, with tests for empty and large reports.
+
+## Constraints
+- No new dependencies
+
+## Assumptions
+- Exports respect the report's current filters (low-risk)
+```
+
+The format follows `SKILL.md`, and the frontmatter is left out. The contents are made up for the example. For copyable versions of all four sizes, see the [task brief templates](/articles/task-brief-templates).
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add CSV export to the reports page.' },
+    {
+      from: 'agent',
+      lines: ['Should exports respect the filters on screen?'],
+      chips: [{ label: 'Yes, current filters (Recommended)' }, { label: 'No, the full report' }],
+    },
+  ]}
+/>
+
+That exchange is constructed to show the question behind the card's one assumption. In other agents the options can arrive as a lettered list you answer in text.
+
+More on briefing agents is in the [topic hub](/topics/briefing-agents). To size briefs automatically, [install Pepper Me](/#install).
+
+## FAQ
+
+### Is a brief the same as a spec?
+
+A brief is the short end of the same scale. It holds the intent: goal, audience, done and constraints. A full spec adds requirements, design and tasks. Small work needs only the brief.
+
+### Do spec tools like Spec Kit replace a brief?
+
+They pick up where a brief stops. Spec Kit and Kiro turn intent into requirements, plans and tasks. A brief makes sure the intent is right before those steps start.
+
+### Who should write the spec, me or the agent?
+
+The agent can draft it, and you approve it. Anthropic suggests having Claude interview you and write `SPEC.md`. Either way, the decisions in it should come from you.
