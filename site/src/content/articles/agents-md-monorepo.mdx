@@ -1,0 +1,77 @@
+In an AGENTS.md monorepo setup, put rules that hold everywhere in one root file and each package's commands in an AGENTS.md inside that package. Most agents read the file nearest the code they're editing, but each one merges levels its own way. Keep every rule at one level so the files never disagree.
+
+## How does AGENTS.md work in a monorepo?
+
+You add one file per level that needs its own rules. The [agents.md site](https://agents.md) (checked December 27, 2026) says it directly for large monorepos: "Place another AGENTS.md inside each package." It adds that "Agents automatically read the nearest file in the directory tree, so the closest one takes precedence." Its example is OpenAI's own main repo, which "has 88 AGENTS.md files."
+
+A typical layout looks like this:
+
+```text
+repo/
+├── AGENTS.md              # shared rules, repo-wide commands
+├── apps/
+│   └── web/
+│       └── AGENTS.md      # web build, test and deploy commands
+└── packages/
+    └── billing/
+        └── AGENTS.md      # billing rules, its own test command
+```
+
+## Which AGENTS.md wins when there are several?
+
+The closest one, in most agents. The agents.md FAQ says "The closest AGENTS.md to the edited file wins; explicit user chat prompts override everything." How each agent gets there differs, so check the one you use:
+
+| Agent | What it reads | How levels combine |
+|---|---|---|
+| Codex | Global file, then one file per folder from the project root down to where you started | Joined root first. "Files closer to your current directory override earlier guidance because they appear later" |
+| Claude Code | CLAUDE.md in your working folder and every folder above it, plus subfolder files once it touches a file there | "All discovered files are concatenated into context rather than overriding each other" |
+| Grok Build (Agents Window) | AGENTS.md at the root and in subfolders | "Combined with parent directories, with more specific instructions taking precedence" |
+| Muse Code | The first of AGENTS.md, CLAUDE.md and two dot-folder variants at each level | One file per level |
+
+Sources are the [Codex AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md), the [Claude Code memory docs](https://code.claude.com/docs/en/memory) and the [Grok Build rules page](https://docs.grok.com/build/agents-window/rules), all checked December 27, 2026. The Muse Code row is from Pepper Me's agent notes in `references/muse-tools.md`.
+
+Two details matter in big repos. Codex "stops adding files once the combined size reaches the limit defined by `project_doc_max_bytes` (32 KiB by default)." Claude Code lets you skip other teams' files with `claudeMdExcludes`.
+
+## What goes at the root and what goes in each package?
+
+The root holds what's true everywhere. Each package holds what's true only there.
+
+- **Root:** how the repo is laid out, the package manager, branch and commit habits, and rules no package may break.
+- **Package:** that package's build, test and run commands, its stack, and conventions that differ from the rest.
+
+A package file shouldn't repeat the root. Repeating a rule means two copies to keep in sync, and the stale copy is the one an agent ends up reading. For what belongs in a file at all, see the [AGENTS.md guide](/articles/agents-md-guide).
+
+## How do you stop root and package rules from conflicting?
+
+Give every rule one home. If a package truly needs a different rule, say so in the package file and name the root rule it replaces. An agent that combines both files then sees the exception and the reason for it.
+
+Pepper Me: skills that give your agent the context it needs. The [pepper-me skill](/skills/pepper-me) runs a conflict check after every round of questions. It compares your answers against the repo's docs and CLAUDE.md, and asks right away when two sources can't both be true:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me add a staging deploy for billing' },
+    {
+      from: 'agent',
+      lines: ['You said billing deploys on every merge.', 'AGENTS.md says billing deploys are manual. Which wins?'],
+      chips: [{ label: 'New answer wins' }, { label: 'Earlier wins (AGENTS.md)' }, { label: 'Both, I\u2019ll explain' }, { label: 'The repo is out of date' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format, using the conflict options the skill defines. In other agents the options can arrive as a lettered list you answer in text.
+
+For a monorepo, `pepper-me-init` scans the root and each package manifest, then asks which scope the PROJECT.md it writes should cover. See the [pepper-me-init skill page](/skills/pepper-me-init). For which file each agent reads at the root, see [CLAUDE.md vs AGENTS.md vs GEMINI.md](/articles/claude-md-vs-agents-md-vs-gemini-md). More in the [context files hub](/topics/context-files), or install Pepper Me from the [install section](/#install).
+
+## FAQ
+
+### Does every package need its own AGENTS.md?
+
+No. Add one only where a package has its own commands or rules. A package that follows the root rules can rely on the root file.
+
+### What happens if the root and a package disagree?
+
+In most agents the closer file wins, but some combine both and leave the model to sort it out. Keep each rule in one place, and write any exception in the package file with the rule it replaces.
+
+### Do nested files work the same for CLAUDE.md?
+
+Not quite. Claude Code loads CLAUDE.md files above your working folder at launch and loads subfolder files once it touches a file there. It joins them all instead of letting one override another.
