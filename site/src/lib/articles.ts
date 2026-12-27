@@ -677,6 +677,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-agent-skills-every-agent.mdx'),
   },
+  {
+    slug: 'context-engineering-vs-prompt-engineering',
+    title: "Context engineering vs prompt engineering",
+    description:
+      "Context engineering vs prompt engineering: a prompt is the ask, context is what the agent knows when it reads it. A side-by-side example and when each matters.",
+    topic: 'context-engineering',
+    kind: 'comparison',
+    query: "context engineering vs prompt engineering",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "Is prompt engineering dead?",
+        a: "No. You still need a clear ask. What's faded is the idea that wording alone fixes an agent that lacks project context. Once the context lives in files and briefs, the prompt can be short and plain.",
+      },
+      {
+        q: "Can a long prompt do the job of context files?",
+        a: "For one task, partly. But you'd retype it every session, and it can drift from the repo. Files the agent reads every session stay put, and you fix them once when something changes.",
+      },
+      {
+        q: "Which should I fix first if my agent keeps getting it wrong?",
+        a: "Look at what it got wrong. If it misread what you asked, fix the prompt. If it guessed a project fact, such as the audience or a constraint, fix the context.",
+      },
+    ],
+    body: () => import('@/content/articles/context-engineering-vs-prompt-engineering.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

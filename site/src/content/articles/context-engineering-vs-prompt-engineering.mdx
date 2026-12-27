@@ -1,0 +1,103 @@
+The difference between context engineering and prompt engineering is scope. Prompt engineering is how you phrase one request. Context engineering is what the agent already knows when it reads that request: project files, earlier decisions, constraints and what done looks like. A well-phrased prompt still misses when the agent lacks that context, so the context does most of the work.
+
+| Part | Prompt engineering | Context engineering |
+|---|---|---|
+| What it controls | The wording of one request | Everything the model sees with the request |
+| When it's written | Each time you ask | Once, then kept up to date |
+| Who writes it | You, in the moment | You and the agent, in files and briefs |
+| How long it lasts | One task | Every session, until it changes |
+| What fails without it | The agent misreads the ask | The agent guesses your constraints |
+
+## What is the difference between prompt engineering and context engineering?
+
+A prompt is the ask. Context is everything around the ask: the repo, the project's rules, what you decided last week, and the brief for this task. The same prompt lands differently depending on what the agent knows when it reads it.
+
+The term took off in June 2025. Shopify's CEO Tobi Lütke said he preferred "context engineering" over prompt engineering, and Andrej Karpathy replied "+1 for 'context engineering' over 'prompt engineering'" ([Simon Willison, June 27, 2025](https://simonwillison.net/2025/Jun/27/context-engineering/)). Karpathy's point was that people hear "prompt" and think of a short task description, while real apps fill the model's view with much more.
+
+Anthropic's engineering team later described context engineering as curating and maintaining the best set of tokens during inference, including everything outside the prompt ([Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), September 29, 2025). For the full definition and what a coding agent reads, see [what is context engineering](/articles/what-is-context-engineering).
+
+## What does the same task look like done both ways?
+
+Here's one request from Pepper Me's README, first on its own and then with the brief the agent wrote and you approved.
+
+The prompt alone:
+
+```text
+I need a pricing page for the new plan.
+```
+
+The agent has to guess the goal, who the page is for, what done means and whether annual pricing ships. Each guess is a chance to build the wrong page.
+
+The same prompt with context. This is the card brief from the README, saved to `.pepper-me/brief.md`:
+
+```md
+# Brief: Pricing page for the Pro plan
+
+**Goal:** Convert free users to Pro.
+**Audience:** Existing free users arriving from the upgrade banner.
+**Done looks like:** Page live and linked from the banner.
+
+## Constraints
+- Monthly pricing only at launch
+- No discount messaging
+
+## Assumptions
+- Reuse the current marketing layout (low-risk)
+```
+
+The prompt didn't get longer or cleverer. The agent now knows the audience, the finish line and two constraints it would otherwise have guessed. One of those constraints came from a conflict the agent caught while it read the repo:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: ['Conflict. Earlier you said "no discount messaging".', 'README.md says "20% off annual".'],
+      chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
+    },
+  ]}
+/>
+
+The agent found that by reading the README, which no rewording of the prompt would do. The exchange is from the transcript in Pepper Me's README.
+
+## Is context engineering replacing prompt engineering?
+
+No. It moves most of the effort out of the prompt. Once the project facts live in files and each task has a brief, the prompt can be one plain sentence.
+
+You still need a clear ask. "Fix it" with perfect context is still vague about which "it". What changes is that you stop packing the whole project into every message. For writing the ask itself, see [how to write a prompt for a coding agent](/articles/how-to-write-a-task-prompt-for-a-coding-agent).
+
+## When is a better prompt enough?
+
+A better prompt is enough when the agent can see everything it needs in the message itself. That's usually a one-off task, a question with no project history behind it, or a change small enough that a wrong guess costs one edit.
+
+Reach for context when any of these are true:
+
+- The task depends on decisions made outside this chat.
+- The agent keeps asking, or guessing, the same project facts each session.
+- A wrong guess would cost more than a few minutes to undo.
+- More than one person, or more than one agent, works on the project.
+
+## Where should you start with context engineering?
+
+Start with one short project file the agent reads every session, then add a brief per task. Point to it from `CLAUDE.md` in Claude Code, or `AGENTS.md` in most other agents. See [how to give Claude Code more context about your project](/articles/give-claude-code-more-context).
+
+Pepper Me: skills that give your agent the context it needs. It works on the context side of this table:
+
+- `pepper me init` reads your repo, asks only what it can't find, and writes `PROJECT.md` with a source for every fact. See the [pepper-me-init skill page](/skills/pepper-me-init).
+- `pepper me` runs a kickoff for one task and ends with a brief you approve, like the one above. See the [pepper-me skill page](/skills/pepper-me).
+
+Install it from the [install section](/#install). More on this topic is in [Context engineering](/topics/context-engineering).
+
+## FAQ
+
+### Is prompt engineering dead?
+
+No. You still need a clear ask. What's faded is the idea that wording alone fixes an agent that lacks project context. Once the context lives in files and briefs, the prompt can be short and plain.
+
+### Can a long prompt do the job of context files?
+
+For one task, partly. But you'd retype it every session, and it can drift from the repo. Files the agent reads every session stay put, and you fix them once when something changes.
+
+### Which should I fix first if my agent keeps getting it wrong?
+
+Look at what it got wrong. If it misread what you asked, fix the prompt. If it guessed a project fact, such as the audience or a constraint, fix the context.
