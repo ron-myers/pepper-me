@@ -249,6 +249,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/give-claude-code-more-context.mdx'),
   },
+  {
+    slug: 'agent-is-a-new-hire-every-session',
+    title: 'Why does Claude forget between sessions? Give it a first day',
+    description:
+      'Why does Claude forget between sessions? Each one starts with a fresh context window. Write the first-day conversation into one file and keep it current.',
+    topic: 'context-files',
+    kind: 'guide',
+    query: 'why does claude forget between sessions',
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: 'Why does my AI coding agent forget my project between sessions?',
+        a: "Each session starts with no memory of earlier ones, unless context is loaded from a file such as CLAUDE.md or AGENTS.md, or from a memory feature. Writing the project's purpose, commands, rules and open questions into a context file gives every session the same starting point.",
+      },
+      {
+        q: 'What should a project context file for an agent include?',
+        a: "Why the project exists, who it's for, the commands, the conventions, what never to do, how work gets checked and what's still unresolved. Keep it to what holds for every task.",
+      },
+      {
+        q: 'How often should I update CLAUDE.md or AGENTS.md?',
+        a: 'Whenever a decision changes: a new command, a new branch rule, a new audience. Re-running `pepper me init` asks only about what changed, so a check after each big change stays short.',
+      },
+    ],
+    body: () => import('@/content/articles/agent-is-a-new-hire-every-session.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
