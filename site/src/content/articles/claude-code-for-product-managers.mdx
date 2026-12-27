@@ -1,0 +1,82 @@
+Claude Code for product managers starts with the skill you already have, the kickoff. Keep the goal, the audience and what done looks like. Then change three things for an agent. State every constraint outright, list what's out of scope and write down your assumptions, so the agent doesn't fill gaps with confident guesses.
+
+| What you write for a team | What the agent brief calls it | What changes for an agent |
+|---|---|---|
+| Problem statement | Goal | One sentence. The agent can't ask you in the hallway later. |
+| Users or personas | Audience | Name the main one. "Everyone" gives it nothing to choose by. |
+| Success criteria | Done looks like | Something you can check without reading code. |
+| Requirements | Constraints | Spell out the stack, the limits and what not to touch. |
+| Non-goals | Out of scope | Write them down. An agent can read silence as permission. |
+| Open assumptions | Assumptions | Listed so you can veto them before work starts. |
+| Risks | Risks | Worth adding for bigger work. |
+
+The right-hand names are the sections of a Pepper Me brief, from its `SKILL.md`.
+
+## Can a product manager use Claude Code?
+
+Yes, and the hard part is the part you're already good at. Claude Code writes the code. Your job is to say what it should build, for whom, and how you'll know it's done.
+
+An Anthropic PM has written about this. In [Product development in the agentic era](https://claude.com/blog/product-management-on-the-ai-exponential) (April 29, 2026, checked December 2026), Jess Yan warns that "A spec that reads elegantly in a doc can fall apart the first time you try to build against it." An agent is a fast way to find out.
+
+If the terminal puts you off, Claude Desktop has a Code tab. See [how to add skills to the Claude Desktop Code tab](/articles/claude-desktop-code-tab-skills).
+
+## What changes when the reader is an agent?
+
+An agent often won't push back the way an engineer would. A person reads a thin spec, notices the gap and asks. An agent reads the same spec and fills the gap with a plausible guess, then builds on it.
+
+So three habits matter more than usual:
+
+1. **State constraints outright.** "Use the existing design system" or "don't touch billing" belongs in the brief, even when the team would know it.
+2. **List what's out of scope.** Non-goals stop the agent from tidying up things you didn't ask about.
+3. **Write down assumptions.** If you're assuming a feature flag exists, say so. The agent can then check it instead of inventing one.
+
+For the general version of this, see [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent).
+
+## What does a PM's brief look like for an agent?
+
+Short. A Pepper Me `card` brief holds the goal, audience, done looks like, constraints and assumptions. The `page` size adds out of scope, conflicts and open questions. The `full` size adds risks, a decision log, stakeholders, milestones and follow-ups.
+
+Pepper Me: skills that give your agent the context it needs. Instead of writing the brief cold, you type `pepper me` and the agent interviews you, recommended answer first, then writes the brief for you to approve. If you'd rather the questions sound like a leadership review, add a tone. The `exec` tone is "board-meeting style. Decisions and tradeoffs only," per `shared.md`.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me exec. Prototype the new onboarding checklist for the beta.' },
+    {
+      from: 'agent',
+      lines: ['Speed or polish? Pick one.'],
+      chips: [{ label: 'Speed: a clickable prototype (Recommended)' }, { label: 'Polish: ready to ship' }],
+    },
+  ]}
+/>
+
+That exchange is constructed, not recorded. The question is the `exec` example line from `shared.md`. Tone changes the wording only. It never changes how hard the agent presses on an answer. In other agents the options can arrive as a lettered list you answer in text.
+
+Ready-to-copy briefs are in [task brief templates](/articles/task-brief-templates).
+
+## How do you check the work against the brief?
+
+Hold it to the "Done looks like" line. That's why it has to be something you can see: a page that loads, a test order that arrives, a report with the right columns. If you can't check it without reading code, rewrite it before the agent starts.
+
+Then ask the agent to show you. "Run it and walk me through the checklist flow" is a fair request. Anything that ships to customers still goes through your team's normal review. More on writing a checkable finish line is in [definition of done for AI tasks](/articles/definition-of-done-ai-tasks).
+
+## What about work that isn't code?
+
+Decks, research briefs and decision memos need a kickoff too. In chat apps and always-on personal agents, `pepper-me-chat` runs a short kickoff with no project folder. For campaigns, research briefs, decks, hires, purchases and decision memos, it asks a few type-specific questions first. A deck, for example, gets "Who is in the room, and how long do they have?"
+
+See the [pepper-me-chat skill page](/skills/pepper-me-chat) and the [pepper-me skill page](/skills/pepper-me). More guides for people outside engineering are in the [topic hub](/topics/beyond-code).
+
+To run a kickoff before your next prototype, [install Pepper Me](/#install).
+
+## FAQ
+
+### Do I need to read the code?
+
+No. Judge the result against the brief's "Done looks like" line, and ask the agent to show it working. Anything that ships to customers still needs your team's review.
+
+### What is the exec tone?
+
+A Pepper Me tone in board-meeting style, with decisions and tradeoffs only. It changes the wording of the questions, never how hard the agent presses.
+
+### Can Pepper Me help with decks or research briefs?
+
+Yes. In chat apps, pepper-me-chat asks type-specific questions first for campaigns, research briefs, decks, hires, purchases and decision memos.

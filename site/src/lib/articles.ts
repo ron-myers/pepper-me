@@ -1436,6 +1436,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/vibe-coding-without-the-hangover.mdx'),
   },
+  {
+    slug: 'claude-code-for-product-managers',
+    title: "Claude Code for product managers: brief it like a kickoff",
+    description:
+      "Claude Code for product managers: map your usual brief to an agent brief, state constraints and non-goals outright and check work against what done looks like.",
+    topic: 'beyond-code',
+    kind: 'guide',
+    query: "claude code for product managers",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Do I need to read the code?",
+        a: "No. Judge the result against the brief's \"Done looks like\" line, and ask the agent to show it working. Anything that ships to customers still needs your team's review.",
+      },
+      {
+        q: "What is the exec tone?",
+        a: "A Pepper Me tone in board-meeting style, with decisions and tradeoffs only. It changes the wording of the questions, never how hard the agent presses.",
+      },
+      {
+        q: "Can Pepper Me help with decks or research briefs?",
+        a: "Yes. In chat apps, pepper-me-chat asks type-specific questions first for campaigns, research briefs, decks, hires, purchases and decision memos.",
+      },
+    ],
+    body: () => import('@/content/articles/claude-code-for-product-managers.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
