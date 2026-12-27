@@ -1256,6 +1256,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/ai-agent-asks-too-many-questions.mdx'),
   },
+  {
+    slug: 'get-ai-agent-to-push-back',
+    title: "How to make Claude push back on your ideas",
+    description:
+      "How to make Claude push back: why AI agents agree so easily, five lines to paste, and how to set the pressure from gentle to relentless without nagging.",
+    topic: 'briefing-agents',
+    kind: 'guide',
+    query: "make claude push back",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Won't pushback slow me down?",
+        a: "A little, up front. You trade a few questions now for less rework later. And you can stop it anytime: \"you decide\", \"go\", \"enough\" or \"write it\" ends the pressure at every rigor level in Pepper Me.",
+      },
+      {
+        q: "How do I make ChatGPT disagree with me?",
+        a: "Put a pushback line in your custom instructions, such as \"Before agreeing, name the weakest part of my idea and what would make it wrong.\" In ChatGPT that's under Settings, then Personalization (checked December 2026).",
+      },
+      {
+        q: "What does relentless rigor add?",
+        a: "It tests the goal in round 1, asks for numbers or evidence, asks \"What would make this the wrong call?\" for each high-risk decision, and re-asks a vague answer up to 3 times. Then it logs an assumption and moves on.",
+      },
+    ],
+    body: () => import('@/content/articles/get-ai-agent-to-push-back.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
