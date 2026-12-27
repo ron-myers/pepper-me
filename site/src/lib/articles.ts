@@ -997,6 +997,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/prompt-make-ai-ask-clarifying-questions.mdx'),
   },
+  {
+    slug: 'fix-a-vague-prompt',
+    title: "How to improve your prompts for AI: fix the one guess",
+    description:
+      "How to improve your prompts for AI: find the one guess that changes the answer most and answer it in a line. Vague signs, fixes and before and after examples.",
+    topic: 'prompting',
+    kind: 'guide',
+    query: "how to improve my prompts for ai",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Why is my AI answer so generic?",
+        a: "Often because the prompt left the goal or audience open, so the model filled the gap with the most common case. Add one line that says what the answer is for and who it's for, and the reply has something specific to aim at.",
+      },
+      {
+        q: "How specific should a prompt be?",
+        a: "Specific enough that a wrong guess can't waste the work. A short prompt that names exactly what to do is fine. A long prompt that never says what done looks like is still vague.",
+      },
+      {
+        q: "Should I rewrite a vague prompt from scratch?",
+        a: "Rarely. Keep what you wrote and add the one line that answers the biggest guess. It's faster, and your original wording keeps the details you already got right.",
+      },
+    ],
+    body: () => import('@/content/articles/fix-a-vague-prompt.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

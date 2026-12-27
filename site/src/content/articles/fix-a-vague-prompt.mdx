@@ -1,0 +1,99 @@
+To improve your prompts for AI, find the one guess the model would have to make that changes the answer most, and answer it before you send. Usually that's the goal, who it's for, what done looks like or the scope. One added line often does more than rewriting the whole prompt. Swap vague words for specifics.
+
+## How do you improve a prompt for AI in 30 seconds?
+
+Ask what a capable colleague would have to stop and ask before starting. Pick the biggest gap, answer it in one line, and send.
+
+1. **Read the prompt as a stranger would.** Imagine handing it to someone smart who knows nothing about your situation.
+2. **Name the guesses.** What would they have to assume about the goal, the audience, what done looks like or the scope?
+3. **Pick the one that changes the answer most.** If a wrong guess there would waste the work, that's the one.
+4. **Answer it in one line.** Add it to the end of the prompt. Keep the rest as you wrote it.
+
+That definition of vague, and the focus on one gap, come from the instructions Pepper Me's prompt check gives its model in [`hooks/prompt-check/classify.mts`](https://github.com/ron-myers/pepper-me/blob/stable/hooks/prompt-check/classify.mts). It's told to ask about the biggest gap only: goal, audience, done, scope or problem.
+
+## What makes a prompt vague?
+
+A prompt is vague when a wrong guess would waste the work. A short prompt can be fine. "Rename getUser to fetchUser everywhere" is five words and needs nothing more, because it names exactly what to do.
+
+The prompt check's local rules in [`hooks/prompt-check/screen.mts`](https://github.com/ron-myers/pepper-me/blob/stable/hooks/prompt-check/screen.mts) score a prompt before any model sees it. Here are the signs they count, and how to fix each one:
+
+| Vague sign | Fix |
+|---|---|
+| Starting with a broad verb like "build", "make" or "fix" | Name the thing and the change |
+| A broad noun like "app", "dashboard" or "landing page" | Say what it shows or does, and for whom |
+| Filler like "stuff" or "something" | Replace it with the actual item |
+| A quality word like "better", "cleaner" or "modern" | Say better at what, by how much |
+| "It" or "this" with nothing to point to | Paste the thing, or name the file |
+
+The same rules treat some things as signs of a specific prompt. Those are a number, a quoted phrase, a code name like `userId`, a proper noun, or constraint words like "without", "only" or "so that". Adding one of those is often the quickest fix.
+
+## What does a fixed prompt look like?
+
+The fix is one line on the end. Your original words stay.
+
+```text
+Before:  make a dashboard
+After:   make a dashboard
+         What should the dashboard show? Sales and revenue numbers
+```
+
+```text
+Before:  make the landing page better
+After:   make the landing page better
+         Goal: more free-trial signups from people arriving from our ads
+```
+
+```text
+Before:  fix the export
+After:   fix the export
+         Done means the CSV opens in Excel with dates in one column
+```
+
+Each added line answers the guess that mattered most. The first settles what it's for, the second the goal and audience, the third what done looks like.
+
+## Can a tool ask the question for you?
+
+Yes. In Claude Code, Pepper Me's prompt check reads your prompt when you press Enter. If it looks vague, it asks the one question that matters most before the prompt is sent. Pepper Me: skills that give your agent the context it needs. Here's the example from its README:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'make a dashboard' },
+    {
+      from: 'agent',
+      lines: ['Pepper Me: What should the dashboard show?'],
+      chips: [
+        { label: 'Sales and revenue numbers' },
+        { label: 'Website or app usage stats' },
+        { label: 'Tasks or project progress' },
+        { label: 'Send anyway' },
+        { label: 'Pepper me' },
+      ],
+    },
+  ]}
+/>
+
+Pick an answer and it adds one line to the end of your prompt, then sends it. "Send anyway" sends it as typed. "Pepper me" starts a full kickoff, which asks the rest of the questions and ends in a brief you approve.
+
+The prompt check works only in Claude Code, and only with the Claude Code plugin install, since skills.sh installs the skills alone. For how it scores prompts and what it never interrupts, see [how to improve prompts before sending them in Claude Code](/articles/prompt-check-claude-code).
+
+## When is one line not enough?
+
+When more than one guess would waste the work. A new feature with an unnamed audience, a deadline and a constraint only you know about needs more than a line.
+
+For those, write the prompt in layers, starting with intent. [How to write a prompt for a coding agent](/articles/how-to-write-a-task-prompt-for-a-coding-agent) covers that. Or let the AI interview you first. [Prompt vs skill for clarifying questions](/articles/clarifying-questions-prompt-vs-skill) compares the ways to set that up. For what a vague request costs when you skip this, see [the cost of a vague request](/articles/cost-of-a-vague-request).
+
+Install Pepper Me from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me), or browse the [prompting hub](/topics/prompting).
+
+## FAQ
+
+### Why is my AI answer so generic?
+
+Often because the prompt left the goal or audience open, so the model filled the gap with the most common case. Add one line that says what the answer is for and who it's for, and the reply has something specific to aim at.
+
+### How specific should a prompt be?
+
+Specific enough that a wrong guess can't waste the work. A short prompt that names exactly what to do is fine. A long prompt that never says what done looks like is still vague.
+
+### Should I rewrite a vague prompt from scratch?
+
+Rarely. Keep what you wrote and add the one line that answers the biggest guess. It's faster, and your original wording keeps the details you already got right.
