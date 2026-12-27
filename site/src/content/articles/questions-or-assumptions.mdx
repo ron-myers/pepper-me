@@ -18,7 +18,7 @@ Give every unknown two numbers and multiply them. The first is the cost of a wro
 
 **Uncertainty** is how sure you are of the guess today. If the README says it plainly, you're fairly sure. If nothing anywhere mentions it, you're guessing.
 
-The product puts the right unknowns on top. A high cost with a sure guess scores low. So does a wild guess about something you can change in one edit.
+Multiplying puts the right unknowns on top. A high cost with a sure guess scores lower. So does a wild guess about something you can change in one edit.
 
 ## What does a scored list of unknowns look like?
 
@@ -32,7 +32,7 @@ Take the task "Build a pricing page for the new plan." Here are five unknowns, s
 | Reuse the current layout | 1 | 1 | 1 | Assumption |
 | Button color | 1 | 2 | 2 | Assumption |
 
-The two top scorers become questions. The discount line is a special case. Two sources say different things, so it gets a conflict card that quotes both sides. The low scorers go into the brief as assumptions.
+Three unknowns tie at 6. Two of them become questions. The discount line is a special case. Two sources say different things, so it gets a conflict card that quotes both sides. The low scorers go into the brief as assumptions.
 
 This is the same task as the transcript in Pepper Me's README. The agent reads the audience back for you to confirm and names annual pricing as the biggest unknown. The discount clash gets its own card, with both quotes:
 
@@ -88,7 +88,7 @@ In Pepper Me, a setting called heat sets how deep the interview goes:
 
 - **mild:** 1 round. Intent plus the single riskiest unknown.
 - **medium:** up to 3 rounds. Intent, scope and key constraints.
-- **hot:** up to 8 rounds, until every high-risk unknown has an answer or a logged assumption.
+- **hot:** up to 8 rounds. All five layers, until every high-risk unknown has an answer or a logged assumption, no hard conflicts are open and intent is settled.
 
 Say `go` at any point and it stops asking and writes the brief from what it has. The [guide to making Claude ask before it codes](/articles/make-ai-agent-ask-questions-before-coding) shows the prompt line and the CLAUDE.md rule for agents without a skill.
 
