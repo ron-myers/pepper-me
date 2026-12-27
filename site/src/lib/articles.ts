@@ -377,6 +377,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/how-to-write-a-skill-md.mdx'),
   },
+  {
+    slug: 'interview-me-first-prompt',
+    title: "How to ask AI to interview you before starting",
+    description:
+      "Ask AI to interview you before starting with one line, then add the rules that make it work: small rounds, best guess first, a stop point and a brief.",
+    topic: 'prompting',
+    kind: 'guide',
+    query: 'ask ai to interview me before starting',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "What do I type to make ChatGPT or Claude interview me?",
+        a: "End your request with \"Before you start, interview me.\" Add rules for how many questions per round, when to stop and what to write at the end. The full prompt above works in both.",
+      },
+      {
+        q: "How many questions should the AI ask?",
+        a: "As few as it takes to settle the goal, who it's for and what done looks like. Ask in rounds of up to 3, best guess first, and turn small gaps into stated assumptions instead of questions.",
+      },
+      {
+        q: "What is reverse prompting?",
+        a: "It's asking the AI to question you before it does the task, instead of writing a complete prompt yourself. The \"interview me first\" prompt is the common form of it.",
+      },
+    ],
+    body: () => import('@/content/articles/interview-me-first-prompt.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
