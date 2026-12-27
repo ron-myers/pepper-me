@@ -1,0 +1,69 @@
+A clarifying question is a question you ask to understand a request before acting on it. It targets a gap or an ambiguity, such as who the work is for or what done looks like. Good ones are specific and quick to answer. For AI agents, the useful ones cover the costliest wrong guesses.
+
+## What is a clarifying question, with examples?
+
+It's a question about the request itself, asked so you don't build the wrong thing. Its job is to pin down what was meant.
+
+| Vague request | Clarifying question |
+|---|---|
+| "Make the report better." | "Better for who, the board or the team that uses it daily?" |
+| "Add login." | "Email and password, or sign in with Google?" |
+| "Fix the slow page." | "Which page, and how fast does it need to be?" |
+| "Write a launch post." | "Is this for existing customers or new visitors?" |
+
+Each one turns a guess into a choice the person can make in a few seconds.
+
+## What makes a clarifying question good?
+
+Three things. It's specific enough to answer in a word or a pick. It's about something that changes the work. And the context doesn't already answer it.
+
+That last rule is in Pepper Me's `pepper-me` skill as "Never ask a question the context already answers." The agent reads the repo, the chat and memory first, then asks only about what's left.
+
+## How should an AI agent decide which questions to ask?
+
+By cost. The `pepper-me` skill says to "Score each unknown by cost of a wrong guess times how unsure you are." High scorers become questions. Low scorers become stated assumptions in the brief, so you can still see and correct them. For more on that trade-off, see [questions or assumptions](/articles/questions-or-assumptions).
+
+The skill also works in layers and finishes intent before details. Intent covers why, who and what done looks like. Then come scope, constraints, risks and preferences.
+
+## What's the difference between clarifying and probing questions?
+
+A clarifying question asks what you meant. A probing question presses on an answer you already gave, asking for a number, an example or the reason behind it. In Pepper Me, probing is the rigor setting. At `relentless`, a vague success criterion gets a follow-up asking for a number, an example or evidence.
+
+## How does Pepper Me ask clarifying questions?
+
+In rounds of up to four questions, each with 2 to 4 options. By default its best guess comes first, marked as recommended. When a guess comes from a file or an earlier session, the option says so. One question from a round looks like this:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Write the launch post for the new plan.' },
+    {
+      from: 'agent',
+      lines: ['Who is the post for?'],
+      chips: [
+        { label: 'Existing free users', recommended: true },
+        { label: 'New visitors' },
+        { label: 'Both' },
+      ],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+Saying "go" or "write it" ends the questions and the skill writes the brief. To make other agents ask first, see [how to make an AI agent ask questions before coding](/articles/make-ai-agent-ask-questions-before-coding).
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [briefing agents hub](/topics/briefing-agents).
+
+## FAQ
+
+### How many clarifying questions should an AI ask?
+
+As few as cover the costly unknowns. Pepper Me's default depth allows up to three rounds and its mild setting allows one. Then it turns what's left into stated assumptions.
+
+### Is asking clarifying questions a sign the AI is less capable?
+
+No. A question about a real gap saves a wrong first draft. Asking about what the repo or chat already says is the habit to avoid.
+
+### Can I stop an AI from asking too many questions?
+
+Yes. In Pepper Me, say "go", "enough" or "write it" and it writes the brief right away. You can also cap the total with the max_questions setting.

@@ -2042,6 +2042,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-a-task-brief.mdx'),
   },
+  {
+    slug: 'what-is-a-clarifying-question',
+    title: "What is a clarifying question? Examples for people and AI",
+    description:
+      "A clarifying question pins down what a request means before work starts. Examples, what makes one good, how it differs from probing and how AI should ask.",
+    topic: 'briefing-agents',
+    kind: 'glossary',
+    query: "what is a clarifying question",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "How many clarifying questions should an AI ask?",
+        a: "As few as cover the costly unknowns. Pepper Me's default depth allows up to three rounds and its mild setting allows one. Then it turns what's left into stated assumptions.",
+      },
+      {
+        q: "Is asking clarifying questions a sign the AI is less capable?",
+        a: "No. A question about a real gap saves a wrong first draft. Asking about what the repo or chat already says is the habit to avoid.",
+      },
+      {
+        q: "Can I stop an AI from asking too many questions?",
+        a: "Yes. In Pepper Me, say \"go\", \"enough\" or \"write it\" and it writes the brief right away. You can also cap the total with the max_questions setting.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-a-clarifying-question.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
