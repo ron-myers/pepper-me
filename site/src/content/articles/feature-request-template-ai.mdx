@@ -1,0 +1,95 @@
+This feature request template is written for an AI coding agent to act on. Its six parts cover the goal, who it's for, what done looks like, constraints, what's out of scope and your assumptions. Paste it into Claude Code, Codex or Cursor, fill the brackets and send. The agent reads the repo for the rest.
+
+The shape follows the card and page brief sizes in Pepper Me's `pepper-me` skill.
+
+## What does the feature request template look like?
+
+```md
+# Feature: <name>
+
+**Goal:** <What this lets someone do, and why it matters now>
+**For:** <Who uses it, and in what situation>
+**Done looks like:** <What you can check when it's finished>
+
+## Constraints
+- <Limit, with the reason>
+
+## Out of scope
+- <What to leave alone>
+
+## Assumptions
+- <Something you believe but haven't confirmed>
+```
+
+## What goes in each section?
+
+- **Goal.** The outcome, plus the reason. "Let finance export reports as CSV, because they rebuild them in spreadsheets every month" tells the agent what to optimize for.
+- **For.** The person who'll use it. An agent builds a different screen for the finance team than for customers.
+- **Done looks like.** Something you or a reviewer can check. "Totals in the export match the screen" can be tested. "Export works" can't.
+- **Constraints.** Deadlines, systems you can't touch and style rules, each with its reason so the agent can spot near misses.
+- **Out of scope.** What the agent should leave alone. This keeps a small feature from growing into a redesign.
+- **Assumptions.** What you think is true but haven't checked. The agent can confirm these in the code before relying on them.
+
+Leave out implementation details unless they're a real constraint. The agent can read the codebase. It can't read your customer calls.
+
+## What does a filled-in feature request look like?
+
+A made-up example:
+
+```md
+# Feature: CSV export for reports
+
+**Goal:** Let finance download any report as CSV, so they stop retyping numbers into spreadsheets
+**For:** The finance team, at month end
+**Done looks like:** An Export button on every report. The CSV totals match the on-screen totals.
+
+## Constraints
+- No new dependencies. Security review takes two weeks.
+
+## Out of scope
+- PDF export
+- Scheduled or emailed reports
+
+## Assumptions
+- The largest report is small enough to export in one request
+```
+
+## Can the agent ask for what's missing instead?
+
+Yes. Type `pepper me` with a one-line request and it reads back what it thinks you want, then asks only what the repo and chat can't answer:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Finance wants CSV export on reports.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: let finance download reports as CSV',
+        'For: the finance team, at month end',
+        'Biggest unknown: whether every report needs it or just the monthly ones',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+It ends with a brief you approve before any code changes. For more on working this way as a PM, see [Claude Code for product managers](/articles/claude-code-for-product-managers). For smaller and larger brief shapes, see [task brief templates](/articles/task-brief-templates).
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [beyond code hub](/topics/beyond-code).
+
+## FAQ
+
+### How is this different from a user story?
+
+A user story says who wants what and why, in one sentence. This template keeps that and adds what done looks like, constraints and what's out of scope, which an agent needs before it starts changing code.
+
+### Should I include technical details?
+
+Only when they're constraints, such as a system you can't touch. The agent reads the codebase, so describe the outcome and let it work out the approach.
+
+### Can I use this template with any AI coding agent?
+
+Yes. It's plain Markdown. Paste it into Claude Code, Codex, Cursor or any agent that reads your project.
