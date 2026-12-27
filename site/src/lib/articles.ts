@@ -327,6 +327,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/claude-md-best-practices.mdx'),
   },
+  {
+    slug: 'questions-or-assumptions',
+    title: 'When should AI ask questions vs make assumptions?',
+    description:
+      "AI should ask when a wrong guess is costly and unclear. Score each unknown by the cost of a wrong guess times how unsure you are. Assume the rest, in writing.",
+    topic: 'briefing-agents',
+    kind: 'guide',
+    query: 'when should ai ask questions vs make assumptions',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "How do you decide whether an agent should ask a question or make an assumption?",
+        a: "Score the unknown by the cost of a wrong guess times how unsure the agent is. Ask about the high scorers. Turn the low scorers into written assumptions you can veto before work starts.",
+      },
+      {
+        q: "Should my AI agent ask more questions or fewer?",
+        a: "Fewer, better ones. Rank the unknowns and ask only the top few. Everything else becomes an assumption in the brief, so nothing is hidden and you spend your attention where a wrong guess costs the most.",
+      },
+      {
+        q: "When is it fine to tell the agent \"you decide\"?",
+        a: "When a wrong call is cheap to undo, such as something you could change in one edit. Ask the agent to log what it picked with a one-line reason, so you can veto it later.",
+      },
+    ],
+    body: () => import('@/content/articles/questions-or-assumptions.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

@@ -1,0 +1,144 @@
+AI should ask questions when a wrong guess would be costly and it's unsure, and make assumptions everywhere else. Score each unknown by the cost of a wrong guess times how unsure you are. Ask about the high scorers. Write the low scorers into the brief as assumptions you can veto before work starts.
+
+An agent that asks too few questions guesses wrong. An agent that asks too many turns into a form you fill in before anything happens. Both waste your time, and the fix for both is the same ranking.
+
+## When should AI ask questions vs make assumptions?
+
+Ask when the guess is both expensive to get wrong and unclear. Assume when either one is low. A cheap mistake can be fixed later, and a guess you're nearly sure of will usually hold.
+
+Agents find this hard. The [Ambig-SWE study](https://arxiv.org/abs/2502.13069) (Vijayvargiya et al., revised February 2026) found that models struggle to tell well-specified instructions from underspecified ones. When the models did ask, they got the missing details and did much better, up to 74% over runs with no interaction. Asking pays off. Knowing when to ask is the weak part.
+
+It works like packing for a trip. You check the weather before a week somewhere new. You skip it for a walk to the corner store.
+
+## How do you score an unknown?
+
+Give every unknown two numbers and multiply them. The first is the cost of a wrong guess. The second is how unsure you are right now.
+
+**Cost of a wrong guess** is how painful it would be to find out later. Picking the wrong audience for a page means rewriting the page. Picking the wrong button color means changing one line.
+
+**Uncertainty** is how sure you are of the guess today. If the README says it plainly, you're fairly sure. If nothing anywhere mentions it, you're guessing.
+
+The product puts the right unknowns on top. A high cost with a sure guess scores low. So does a wild guess about something you can change in one edit.
+
+## What does a scored list of unknowns look like?
+
+Take the task "Build a pricing page for the new plan." Here are five unknowns, scored by hand on a 1 to 3 scale. The scale and the numbers are ours, for illustration. Use any scale you like. The order matters more than the numbers.
+
+| Unknown | Cost if wrong | Uncertainty | Score | Becomes |
+|---|---|---|---|---|
+| Who the page is for | 3 (rewrite the page) | 2 | 6 | Question |
+| Annual pricing at launch | 3 (rework the pricing) | 2 (README says "annual in Q2") | 6 | Question |
+| Discount messaging | 2 | 3 (two sources disagree) | 6 | Conflict card |
+| Reuse the current layout | 1 | 1 | 1 | Assumption |
+| Button color | 1 | 2 | 2 | Assumption |
+
+The two top scorers become questions. The discount line is a special case. Two sources say different things, so it gets a conflict card that quotes both sides. The low scorers go into the brief as assumptions.
+
+This is the same task as the transcript in Pepper Me's README. The agent reads the audience back for you to confirm and names annual pricing as the biggest unknown. The discount clash gets its own card, with both quotes:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Conflict. Earlier you said "no discount messaging".', 'README.md says "20% off annual".'],
+      chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
+    },
+  ]}
+/>
+
+## What's the difference between an assumption and a guess?
+
+An assumption is a guess the agent wrote down where you'll see it before work starts. A plain guess stays hidden until you find it in the output.
+
+That difference is the whole point. Writing it down lets the agent move fast on low-risk details without hiding anything. You read the line when you approve the brief, and you veto it if it's wrong. A wrong assumption costs you a line of reading. A wrong hidden guess costs you a round of rework.
+
+In a Pepper Me brief, each assumption carries a tag that says where it came from: `skipped`, `delegated` or `low-risk`. For the pricing page, the section might read:
+
+```md
+## Assumptions
+- Reuse the current marketing layout (low-risk)
+- Keep the existing button color (low-risk)
+```
+
+## What should "you decide" mean?
+
+"You decide" should mean the agent makes the call and tells you what it picked and why. Pepper Me logs it as a delegated decision with one line of reasoning, so you can veto it before more work builds on it.
+
+It also helps to limit when "you decide" is on the table. Pepper Me offers it as an option when a wrong answer can be changed in one edit. If a mistake would cost real rework, you should be the one choosing.
+
+You can also type it yourself on any question. At every rigor level, it settles that question at once. The agent stops pressing and moves on.
+
+## How do you stop an agent asking too many questions?
+
+Cap the depth and give yourself an exit. A ranked list does most of the work, because the low scorers never become questions in the first place.
+
+In Pepper Me, a setting called heat sets how deep the interview goes:
+
+- **mild:** 1 round. Intent plus the single riskiest unknown.
+- **medium:** up to 3 rounds. Intent, scope and key constraints.
+- **hot:** up to 8 rounds, until every high-risk unknown has an answer or a logged assumption.
+
+Say `go` at any point and it stops asking and writes the brief from what it has. The [guide to making Claude ask before it codes](/articles/make-ai-agent-ask-questions-before-coding) shows the prompt line and the CLAUDE.md rule for agents without a skill.
+
+## What if the agent scores an unknown wrong?
+
+It will, sometimes. The scores are the agent's judgment, and it can be confidently wrong about how unsure it should be. A stale README can make it feel sure and skip a question it needed.
+
+Pepper Me gives you three chances to catch a bad score:
+
+1. It reflects back what it thinks you want before it asks anything, so a wrong premise shows up early.
+2. Every assumption appears in the brief for you to veto.
+3. It ends the interview with one open question: "Before I write the brief: anything missing or risky?"
+
+None of these is perfect, but each one comes before any work starts.
+
+## How do you rank unknowns without any tools?
+
+You can do this by hand in the request you write. It works for briefing people too.
+
+1. List what's unclear about the task.
+2. Mark each item by the cost of a wrong guess and how unsure you are.
+3. Answer the top two or three yourself, in the request.
+4. Write the rest as "Assume X unless you see a reason not to."
+
+For the full shape of a request, see [how to write a task prompt for a coding agent](/articles/how-to-write-a-task-prompt-for-a-coding-agent). For the kickoff that wraps this ranking in an interview and a brief, see [how to brief an AI coding agent](/articles/how-to-brief-an-ai-coding-agent). More on this topic is in the [briefing agents hub](/topics/briefing-agents).
+
+## How does Pepper Me use this?
+
+Pepper Me: skills that give your agent the context it needs. The interview skill does the listing and scoring for you. Its rule is one line: score each unknown by the cost of a wrong guess times how unsure you are, ask the high scorers, and turn the low scorers into stated assumptions.
+
+It asks in layers. Intent comes first (why, who it's for, what done looks like), then scope, constraints, risks and preferences. The goal changes which details matter, so it settles the goal before the details. The full behavior is on the [pepper-me skill page](/skills/pepper-me).
+
+Install it with one command, then type `pepper me` before your next task:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+Other ways to install are on the [install section](/#install).
+
+## FAQ
+
+### How do you decide whether an agent should ask a question or make an assumption?
+
+Score the unknown by the cost of a wrong guess times how unsure the agent is. Ask about the high scorers. Turn the low scorers into written assumptions you can veto before work starts.
+
+### Should my AI agent ask more questions or fewer?
+
+Fewer, better ones. Rank the unknowns and ask only the top few. Everything else becomes an assumption in the brief, so nothing is hidden and you spend your attention where a wrong guess costs the most.
+
+### When is it fine to tell the agent "you decide"?
+
+When a wrong call is cheap to undo, such as something you could change in one edit. Ask the agent to log what it picked with a one-line reason, so you can veto it later.
