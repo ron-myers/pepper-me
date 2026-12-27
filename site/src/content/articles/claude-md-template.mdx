@@ -1,0 +1,130 @@
+This CLAUDE.md template is short on purpose. It holds a one-line summary, exact commands, the rules you'd correct in review, a short never-do list and how to check work. Everything longer gets a pointer to another file. Copy it, fill it from your repo, and delete the lines that don't apply.
+
+The limits here are from Anthropic's [Claude Code memory docs](https://code.claude.com/docs/en/memory) and [best practices](https://code.claude.com/docs/en/best-practices), checked December 2026.
+
+## What is a good CLAUDE.md template?
+
+One that fits on a screen and points elsewhere for depth. Anthropic's memory docs say to target under 200 lines, because longer files use more context and reduce adherence. This template starts at about 30.
+
+```md
+# <Project name>
+
+<One line: what this is and who it's for.>
+
+## Commands
+| Task | Command |
+|---|---|
+| Install | `...` |
+| Dev | `...` |
+| Test | `...` |
+| Build | `...` |
+
+## Conventions
+- <Rule you'd correct in review>
+- <One rule per bullet>
+
+## Never do
+- <Action that costs money or trust, with the reason>
+
+## Before you say it's done
+- <Command that must pass>
+- <What to check by hand>
+
+## Where to look
+- Project context, open questions and decisions: `PROJECT.md`
+- <Deploy steps or other long doc>: `<path>`
+```
+
+## What goes in each section?
+
+- **The one-liner.** What the project is and who it's for. Claude can read the stack from your files, so skip it here.
+- **Commands.** The exact command you'd type, with the folder and anything it needs. A described command gets guessed at.
+- **Conventions.** Only rules a new teammate would break. The memory docs give "Use 2-space indentation" over "Format code properly", because Claude can check the first one.
+- **Never do.** A handful at most. If a rule truly can't be broken, back it with a hook too. The best-practices docs say a line Claude keeps missing belongs in a hook.
+- **Before you say it's done.** What has to pass. Without it, "done" means whatever Claude decides.
+- **Where to look.** Plain pointers to longer docs. Claude reads them when the task needs them.
+
+## Should you link docs or import them?
+
+Link them. An `@path` import loads the whole file into every session, so it doesn't save context. A pointer line like the ones under "Where to look" tells Claude the file exists and leaves it unread until it matters.
+
+Use an import when the file really should load every time. The common case is AGENTS.md. Claude Code reads AGENTS.md only when there's no CLAUDE.md, so if your repo has both, put `@AGENTS.md` at the top of CLAUDE.md. For the full rules, see [CLAUDE.md vs AGENTS.md vs GEMINI.md](/articles/claude-md-vs-agents-md-vs-gemini-md).
+
+## What does a CLAUDE.md for a Next.js project look like?
+
+Here's the template filled in for this repo's own Next.js site. The commands and rules come from our `PROJECT.md`:
+
+```md
+# Pepper Me site
+
+Marketing site for the Pepper Me skills. Next.js 16 App Router, MDX, static export.
+
+## Commands
+| Task | Command |
+|---|---|
+| Install | `cd site && npm install` (npm only) |
+| Dev | `cd site && npm run dev` |
+| Build | `cd site && npm run build` (static export to `site/out`) |
+| Preview | `cd site && npm start` (serves `out/`; build first) |
+
+## Never do
+- Push to `stable` directly. Work on a branch and open a PR.
+
+## Before you say it's done
+- `cd site && npm run build` passes
+- Check changed pages at 360px and desktop, in light and dark
+- Run `scripts/lighthouse.sh <paths>` on changed pages
+
+## Where to look
+- Project context, open questions and decisions: `PROJECT.md`
+- Next.js docs for the installed version: `site/node_modules/next/dist/docs/`
+```
+
+That last line matters for Next.js. In this repo, `next dev` writes a block into `site/AGENTS.md` telling agents to read the docs bundled with the installed version, because the APIs may differ from what a model learned. Claude Code reads AGENTS.md only when there's no CLAUDE.md, so the pointer keeps that instruction in front of Claude either way.
+
+## How do you link PROJECT.md from CLAUDE.md?
+
+Add a short pointer and keep the detail in `PROJECT.md`. Pepper Me: skills that give your agent the context it needs. `pepper me init` writes `PROJECT.md` from your repo and an interview, then, with your OK, adds this block to CLAUDE.md or AGENTS.md. It's the one in this repo's AGENTS.md:
+
+```md
+<!-- pepper-me-init:start -->
+Read `PROJECT.md` before starting work. It holds this project's purpose, commands, conventions and open questions. Items under "Open items" are unresolved: ask the user instead of guessing.
+<!-- pepper-me-init:end -->
+```
+
+The markers let it update its own block and leave the rest of your file alone. It starts by reading the project back to you:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me init' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I read about this project:",
+        'Purpose: agent skills that give an agent context before it works',
+        'Users: developers starting a task with vague intent',
+        'Stack: Markdown skills, plus a Next.js site in site/',
+        'Biggest unknown: PRODUCT.md and PROJECT.md disagree on SKILL.md edits',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly, fix it in the questions' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+That read-back is built from this repo's `PROJECT.md`, with the options the skill offers. For a longer, sectioned file, see the [AGENTS.md template](/articles/agents-md-template). For the reasoning behind each rule, see [CLAUDE.md best practices](/articles/claude-md-best-practices).
+
+Install it from the [install section](/#install), read the [pepper-me-init skill page](/skills/pepper-me-init), or browse the [context files hub](/topics/context-files).
+
+## FAQ
+
+### How long should a CLAUDE.md be?
+
+Under 200 lines, per Anthropic's memory docs, since longer files use more context and reduce adherence. Start shorter. Move folder-specific rules into `.claude/rules/` and long docs behind pointer lines.
+
+### Should I use /init or a template?
+
+Both work. Claude Code's `/init` reads your codebase and drafts commands and conventions it finds. A template gives you the shape. Either way, add what the code can't show, such as never-do rules and how to check work.
+
+### Where does CLAUDE.md go?
+
+At the repo root as `CLAUDE.md` or `.claude/CLAUDE.md`, so your team shares it. For personal rules across every project, use `~/.claude/CLAUDE.md`.

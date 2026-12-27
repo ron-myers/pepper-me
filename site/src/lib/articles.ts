@@ -946,6 +946,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/task-brief-templates.mdx'),
   },
+  {
+    slug: 'claude-md-template',
+    title: "CLAUDE.md template: a short file that links out",
+    description:
+      "A short CLAUDE.md template to copy, with notes on each section, a filled-in Next.js example, and how to link PROJECT.md and AGENTS.md instead of copying.",
+    topic: 'context-files',
+    kind: 'template',
+    query: "claude.md template",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "How long should a CLAUDE.md be?",
+        a: "Under 200 lines, per Anthropic's memory docs, since longer files use more context and reduce adherence. Start shorter. Move folder-specific rules into `.claude/rules/` and long docs behind pointer lines.",
+      },
+      {
+        q: "Should I use /init or a template?",
+        a: "Both work. Claude Code's `/init` reads your codebase and drafts commands and conventions it finds. A template gives you the shape. Either way, add what the code can't show, such as never-do rules and how to check work.",
+      },
+      {
+        q: "Where does CLAUDE.md go?",
+        a: "At the repo root as `CLAUDE.md` or `.claude/CLAUDE.md`, so your team shares it. For personal rules across every project, use `~/.claude/CLAUDE.md`.",
+      },
+    ],
+    body: () => import('@/content/articles/claude-md-template.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
