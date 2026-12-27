@@ -1230,6 +1230,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-didnt-i-ask.mdx'),
   },
+  {
+    slug: 'ai-agent-asks-too-many-questions',
+    title: "Stop Claude asking so many questions: two dials to turn",
+    description:
+      "How to stop Claude asking so many questions: tell permission prompts from clarifying questions, then lower depth and pressure separately, with exact settings.",
+    topic: 'briefing-agents',
+    kind: 'guide',
+    query: "stop claude asking so many questions",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "How do I make Claude just do it without asking?",
+        a: "Say what it may decide on its own: \"For anything you can find in the repo, decide and state your assumption.\" For tool prompts, switch the permission mode with `Shift+Tab` or add allow rules with `/permissions`.",
+      },
+      {
+        q: "Why does my AI agent keep asking the same question?",
+        a: "Often because your answer read as vague. In Pepper Me, an answer that picks no option and gives no checkable fact counts as vague, and firm or relentless rigor asks again. Pick an option or give one concrete fact, or lower the rigor so it logs an assumption instead.",
+      },
+      {
+        q: "What is the quick preset in Pepper Me?",
+        a: "A preset for the shortest interview. It sets mild heat, gentle rigor and light research, turns off the reflection and skips the closing card. Run it with `pepper me quick`.",
+      },
+    ],
+    body: () => import('@/content/articles/ai-agent-asks-too-many-questions.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
