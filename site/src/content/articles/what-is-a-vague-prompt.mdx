@@ -1,0 +1,73 @@
+A vague prompt is one that leaves the AI to guess something that changes the answer, such as the goal, who the work is for, what done looks like or how far to go. Length isn't the test. "Fix the bug" is vague, while "Rename getUser to fetchUser everywhere" is short and clear.
+
+## What is a vague prompt?
+
+One that skips a detail only you can supply. Pepper Me's prompt check calls a prompt vague "when a capable colleague would have to stop and ask before starting, because the goal, the audience, what done looks like, or the scope is missing and a wrong guess would waste the work."
+
+The last part matters. If the agent can find the missing detail in your project, the prompt is fine. If only you know it, the prompt is vague.
+
+## What are examples of vague prompts?
+
+These come from the prompt check's test set, which we wrote for testing. Each vague prompt is paired with the one question that would fix it.
+
+| Vague prompt | The question it leaves open |
+|---|---|
+| "build an app" | What should the app do? |
+| "make the site better" | What does better mean for the site? |
+| "add auth" | How should people sign in? |
+| "clean up the code" | How far should the cleanup go? |
+| "make a dashboard" | Who is the dashboard for and what should it show? |
+
+## How is a specific prompt different from a vague one?
+
+It names the thing to do and what done looks like, even in a few words. These short prompts from the same test set are fine:
+
+- "Rename getUser to fetchUser everywhere in the repo"
+- "Add a dark mode toggle to the navbar that remembers the choice in localStorage"
+- "Make the signup form show an error under the email field when the address is already taken"
+
+The prompt check also never interrupts a slash command, an error message, a prompt with a file reference, a link or code, or a short reply in the middle of a task.
+
+## Why do vague prompts fail?
+
+Because the agent fills the gap with a guess and keeps going. A coding agent can chain many steps on that guess before you see the result, so a wrong guess costs a whole draft. Fixing it usually takes one line. Answer the open question and add it to the prompt. See [how to improve your prompts for AI](/articles/fix-a-vague-prompt).
+
+## Can a tool catch a vague prompt for you?
+
+In Claude Code, yes. Pepper Me's prompt check runs when you press Enter. If the prompt looks vague, it asks one question with 2 to 4 answers and adds your pick to the prompt as one line:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'make the site better' },
+    {
+      from: 'agent',
+      lines: ['What does better mean for the site?'],
+      chips: [
+        { label: 'Faster to load' },
+        { label: 'Looks more polished' },
+        { label: 'Easier to find things' },
+        { label: 'More signups or sales' },
+      ],
+    },
+  ]}
+/>
+
+That question and its answers come from the prompt check's test set.
+
+The prompt check works only with the Claude Code plugin install. In other agents, type `pepper me` before a task for the full kickoff. For how the check decides, see [the prompt check in Claude Code](/articles/prompt-check-claude-code).
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [prompting hub](/topics/prompting).
+
+## FAQ
+
+### Is a short prompt always vague?
+
+No. A short prompt is fine when it names a specific thing to do. "Rename getUser to fetchUser everywhere" is five words and clear. "Fix the bug" is three words and leaves the agent to guess which bug.
+
+### What's the difference between a vague prompt and an ambiguous one?
+
+They overlap. An ambiguous prompt has two or more readings. A vague prompt is missing a detail the AI needs. The fix for both is to answer the open question in the prompt.
+
+### Does the prompt check rewrite my prompt?
+
+No. It asks one question and adds your answer to the prompt as a single line. The rest of your prompt stays as you typed it.
