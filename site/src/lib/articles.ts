@@ -2092,6 +2092,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-a-claude-code-plugin-marketplace.mdx'),
   },
+  {
+    slug: 'what-are-claude-code-hooks',
+    title: "What are Claude Code hooks? Definition and main events",
+    description:
+      "Claude Code hooks are commands that run at set points in a session, like before a tool call or when Claude stops. The main events, where they go and blocking.",
+    topic: 'agent-skills',
+    kind: 'glossary',
+    query: "what are claude code hooks",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "What is the difference between a hook and a CLAUDE.md instruction?",
+        a: "The model reads CLAUDE.md and decides how to follow it. A hook runs every time its event fires, so use one for anything that must always happen.",
+      },
+      {
+        q: "Can a hook stop Claude from running a command?",
+        a: "Yes. A PreToolUse hook that exits with code 2 blocks the tool call, and its error output tells Claude why.",
+      },
+      {
+        q: "How do I see which hooks are active?",
+        a: "Type /hooks in a Claude Code terminal session. It opens a read-only list that shows what each hook runs and which settings file or plugin defined it.",
+      },
+    ],
+    body: () => import('@/content/articles/what-are-claude-code-hooks.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
