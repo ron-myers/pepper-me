@@ -452,6 +452,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-claude-code-plugins.mdx'),
   },
+  {
+    slug: 'add-skills-to-claude-desktop',
+    title: "How to add skills to Claude Desktop",
+    description:
+      "How to add skills to Claude Desktop: turn on code execution, zip the skill folder the right way, upload it from Plugins, then check it runs or fix the upload.",
+    topic: 'install',
+    kind: 'install',
+    query: 'how to add skills to claude desktop',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Can I add custom skills to Claude Desktop?",
+        a: "Yes. Turn on code execution, zip the skill folder, and upload the ZIP from **Plugins > Add > Upload plugin**. In older layouts, use **Customize > Skills** instead. Skills are on the Free, Pro, Max, Ultra, Team and Enterprise plans.",
+      },
+      {
+        q: "How do I zip a skill for Claude?",
+        a: "Zip the skill folder itself, so the folder sits at the root of the ZIP and its files sit inside it. The folder name must match the skill's name.",
+      },
+      {
+        q: "Do skills I upload in Claude Desktop work on claude.ai?",
+        a: "Yes. Anthropic gives one set of upload steps for both, and uploaded skills sit in your account's skills list, which Cowork uses too. The Code tab reads skill folders from your disk instead.",
+      },
+    ],
+    body: () => import('@/content/articles/add-skills-to-claude-desktop.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

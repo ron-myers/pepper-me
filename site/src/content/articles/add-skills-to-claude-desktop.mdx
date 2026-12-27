@@ -1,0 +1,126 @@
+To add skills to Claude Desktop, turn on code execution, zip the skill folder, and upload the ZIP. Turn on **Code execution and file creation** in **Settings > Capabilities**. Then click **Plugins** in the sidebar, click **Add**, choose **Upload plugin** and pick the ZIP. Older layouts use **Customize > Skills** instead.
+
+The steps below are from Anthropic's help pages [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) and [Creating custom skills](https://support.claude.com/en/articles/12512198-creating-custom-skills), checked December 2026. Pepper Me is the example.
+
+## Which part of Claude Desktop does this cover?
+
+This guide covers the chat side of Claude Desktop, which uses the skills on your Claude account. Anthropic's help page gives one set of upload steps for the app and for claude.ai in a browser.
+
+The **Code** tab is different. It runs Claude Code, which reads skill folders from your disk and installs plugins the Claude Code way. For that, see [how to install skills in Claude Code](/articles/install-skills-claude-code) and the Code tab steps in the [desktop install guide](/install/desktop#claude-desktop-code-tab).
+
+## What do you need before you add a skill?
+
+You need a plan that includes skills, code execution turned on, and the skill folder on your computer.
+
+Anthropic's help page lists skills on the Free, Pro, Max, Ultra, Team and Enterprise plans. On Team and Enterprise, an owner controls whether skills are on for the organization, so check with them if the options below are missing.
+
+To turn on code execution on a personal plan:
+
+1. Open **Settings > Capabilities**.
+2. Turn on **Code execution and file creation**. Newer layouts call it **Create and edit files**.
+
+On Team and Enterprise, an owner turns on both **Code execution and file creation** and **Skills** in **Organization settings > Plugins & skills**, on the **Policy** tab.
+
+## How do you zip a skill for Claude?
+
+Zip the folder itself, with the folder at the root of the ZIP. The folder name must match the skill's name.
+
+Anthropic's packaging rule is specific. The ZIP should hold the skill folder as its root, and the skill's files go inside that folder. A ZIP with the files loose at its root is the wrong structure.
+
+```text
+pepper-me.zip
+└── pepper-me/
+    ├── SKILL.md
+    ├── config.example.json
+    └── references/
+```
+
+For Pepper Me:
+
+1. Get the files. Open [the repo](https://github.com/ron-myers/pepper-me), choose **Code**, then **Download ZIP**, and unzip it. Or clone it with git.
+2. Find the `skills` folder inside. Each skill is a folder in it.
+3. Zip the `pepper-me` folder. In Finder or File Explorer, right-click the folder and compress it. From a terminal:
+
+   ```sh
+   git clone https://github.com/ron-myers/pepper-me.git
+   cd pepper-me/skills
+   zip -r pepper-me.zip pepper-me
+   ```
+
+Zip each skill on its own. Pepper Me keeps `pepper-me-init` in its own folder, so it gets its own ZIP.
+
+## How do you upload a skill to Claude Desktop?
+
+Upload the ZIP from the **Plugins** page. The skill then appears in your list, where you can turn it on or off.
+
+1. Click **Plugins** in the sidebar, or go to claude.ai/plugins.
+2. Click **Add**, then choose **Upload plugin**.
+3. Pick your ZIP. The skill shows up under **Your plugins**.
+4. Make sure it's turned on.
+
+If your sidebar still shows **Customize**, the path is different. Go to **Customize > Skills**, click **+**, then **+ Create skill**, then **Upload a skill**, and pick the ZIP.
+
+Repeat for each skill you zipped.
+
+## How to check it worked
+
+Open your skills list and confirm the skill is there and turned on. Then start a new chat and say the words its description lists.
+
+For Pepper Me, type `pepper me` with a task. If Claude reads your request back before it asks anything, the skill is running. This exchange is the opening of the transcript in Pepper Me's README:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+Anthropic's page also suggests trying several prompts that should trigger the skill, to see whether its description picks them up.
+
+## Why won't my skill upload or show up?
+
+Check these in order:
+
+1. **The ZIP structure is wrong.** If you zipped the folder's contents instead of the folder, the files sit loose at the root. Zip the folder itself.
+2. **The folder name doesn't match.** The folder name must match the skill's name. For Pepper Me, keep it as `pepper-me`.
+3. **Code execution is off.** Skills need it. Turn it on in **Settings > Capabilities**.
+4. **Your organization blocks it.** On Team and Enterprise, an owner can turn skills off in the organization settings. Ask them to check the **Policy** tab.
+5. **The skill is off.** An uploaded skill can be toggled off in your list. Turn it on and start a new chat.
+
+If the skill is on but never starts by itself, its description may not match how you ask. See [how to write a SKILL.md agents follow](/articles/how-to-write-a-skill-md).
+
+## Can other people on your team use a skill you upload?
+
+Not until you share it. Skills you upload are private to you. On Team and Enterprise plans, you can share one with colleagues from the three-dot menu next to it in your skills list, or publish it for the whole organization. An owner can also add skills for everyone.
+
+Skills on your account also reach Cowork, and the Claude for Excel, PowerPoint, Word and Outlook add-ins, per the same help page.
+
+## What can you do after Pepper Me is installed?
+
+Pepper Me: skills that give your agent the context it needs. In Claude Desktop chat, type `pepper me` with your next task. It reads back what it thinks you want, asks in rounds, and writes a brief you approve before it starts. See the [pepper-me skill page](/skills/pepper-me).
+
+For a closer look at the kickoff, see [how to ask AI to interview you before starting](/articles/interview-me-first-prompt). For ChatGPT, Cursor and other apps, see the [desktop install guide](/install/desktop). Every agent's command is in the [install section](/#install), and more guides are in the [install hub](/topics/install).
+
+## FAQ
+
+### Can I add custom skills to Claude Desktop?
+
+Yes. Turn on code execution, zip the skill folder, and upload the ZIP from **Plugins > Add > Upload plugin**. In older layouts, use **Customize > Skills** instead. Skills are on the Free, Pro, Max, Ultra, Team and Enterprise plans.
+
+### How do I zip a skill for Claude?
+
+Zip the skill folder itself, so the folder sits at the root of the ZIP and its files sit inside it. The folder name must match the skill's name.
+
+### Do skills I upload in Claude Desktop work on claude.ai?
+
+Yes. Anthropic gives one set of upload steps for both, and uploaded skills sit in your account's skills list, which Cowork uses too. The Code tab reads skill folders from your disk instead.
