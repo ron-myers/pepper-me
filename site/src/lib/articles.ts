@@ -1488,6 +1488,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/coding-agents-for-non-developers.mdx'),
   },
+  {
+    slug: 'prd-to-agent-context',
+    title: "How to use a PRD with Claude Code: split it in two",
+    description:
+      "Use a PRD with Claude Code by splitting it. Project facts go in a context file every session reads, and each task's goal and scope go in a short brief.",
+    topic: 'briefing-agents',
+    kind: 'guide',
+    query: "use a prd with claude code",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Should I paste my whole PRD into Claude Code?",
+        a: "It's better to split it. Lasting facts go in a context file the agent reads every session, and the intent for one task goes in a short brief.",
+      },
+      {
+        q: "Where do the PRD's open questions go?",
+        a: "Project-wide unknowns become open items in PROJECT.md. Questions about one feature go in that task's brief under open questions.",
+      },
+      {
+        q: "Can the agent do the split for me?",
+        a: "Yes. Run pepper me init once for the project file, then pepper me for each task. Both read your repo docs before asking.",
+      },
+    ],
+    body: () => import('@/content/articles/prd-to-agent-context.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

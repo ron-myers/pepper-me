@@ -1,0 +1,120 @@
+To use a PRD with Claude Code, split it instead of pasting it whole. Facts that hold for the whole project, like users, constraints and conventions, go in a context file the agent reads every session. Intent for one task, like the goal, done and out of scope, goes in a short brief.
+
+| PRD section | Where it goes | Which section |
+|---|---|---|
+| Background and vision | Context file | Purpose |
+| Target users | Context file | Users |
+| Technical requirements | Context file | Stack and commands, Constraints |
+| Security, compliance, performance | Context file | Constraints, Never do |
+| Decisions already made | Context file | Decisions |
+| Project-wide unknowns | Context file | Open items |
+| The feature for this task | Brief | Goal, Audience |
+| Acceptance criteria | Brief | Done looks like |
+| Non-goals | Brief | Out of scope |
+| Task-level unknowns | Brief | Open questions |
+| Risks, stakeholders, milestones | Brief | The `full` size |
+| Market research, competitors | Neither | Link it if the agent needs it |
+
+The section names come from Pepper Me's two file formats. `PROJECT.md` is the context file `pepper-me-init` writes. The brief is what `pepper-me` writes for each task.
+
+## Can you use a PRD with Claude Code?
+
+Yes, once it's in the right shape. A PRD is written for people who'll read it once and remember it. An agent starts every session cold. It needs the lasting facts every time and only the slice of intent that fits today's task.
+
+Pasting the whole PRD into one prompt mixes the two. The agent gets the full roadmap when you wanted one feature, and the parts that matter for this task sit among parts that don't.
+
+## Which PRD sections are project context, and which are task intent?
+
+Ask one question of each section: will this still be true for the next task? If yes, it's project context. If it only describes the feature you're building now, it's task intent.
+
+Here's a short PRD excerpt, constructed for this example:
+
+```text
+PRD: Team invites
+Users: small-business owners managing 2 to 20 staff.
+Requirement: invite a teammate by email. Invites expire after 7 days.
+Non-functional: all email goes through our existing email provider.
+Success: an invited user can sign in and see the shared workspace.
+Non-goals: SSO, bulk CSV import.
+Open question: do invites count against seat limits?
+```
+
+The lasting facts go in the context file:
+
+```md
+## Users
+- Small-business owners managing 2 to 20 staff
+
+## Constraints
+- All email goes through the existing email provider
+```
+
+The rest goes in the brief for this task:
+
+```md
+**Goal:** Let an owner invite a teammate by email. Invites expire after 7 days.
+**Done looks like:** An invited user can sign in and see the shared workspace.
+
+## Out of scope
+- SSO
+- Bulk CSV import
+
+## Open questions
+- Do invites count against seat limits?
+```
+
+The context file serves every later task. The brief serves this one, and you write a new one for the next feature.
+
+## What should you leave out?
+
+Anything the agent can't act on. Market sizing, competitor notes and the pitch for why the feature matters to the business rarely change what code gets written. Link the PRD if you want it findable, and keep the context file short. Pepper Me's init skill keeps `PROJECT.md` "under about 150 lines" and links to docs instead of copying them.
+
+For a feature you've already specced in detail, compare this with [spec-driven development](/articles/spec-driven-development-ai-agents), where the spec itself drives each step.
+
+## How does Pepper Me use your PRD?
+
+It reads it before asking anything. Pepper Me: skills that give your agent the context it needs. Per section 1 of the [pepper-me skill](/skills/pepper-me)'s `SKILL.md`, it gathers attachments in the session, `PROJECT.md` first if it exists, and the files in its `conflict_check.repo_files` list, which includes `docs/` by default.
+
+So a PRD saved in `docs/` or attached to the session counts as known context. `SKILL.md` says "Never ask a question the context already answers," and the conflict check flags an answer that contradicts the PRD.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Build team invites from docs/prd-invites.md.' },
+    {
+      from: 'agent',
+      lines: ['The PRD settles the users, the expiry and the non-goals.', 'It leaves one thing open. Do invites count against seat limits?'],
+      chips: [{ label: 'Only once accepted (Recommended)' }, { label: 'Yes, from the moment they are sent' }, { label: 'You decide' }],
+    },
+  ]}
+/>
+
+That exchange is constructed to show the "never ask what the context answers" rule, not recorded. In other agents the options can arrive as a lettered list you answer in text.
+
+The split is two commands:
+
+1. Run `pepper me init` once. It interviews you and writes `PROJECT.md` with purpose, users, stack and commands, conventions, constraints and open items. See the [pepper-me-init skill page](/skills/pepper-me-init).
+2. Run `pepper me` for each task. It asks only what the PRD and `PROJECT.md` leave open, then writes a brief you approve.
+
+## How do you keep the PRD and the agent's files in sync?
+
+Treat the PRD as the source and the context file as a summary that points back to it. When the PRD changes a lasting fact, update `PROJECT.md` too. Running `pepper me init` again updates the file, bumps its version and appends to its Decisions table without rewriting earlier rows.
+
+If an answer during a kickoff contradicts the PRD, the conflict check shows you both quotes and asks which wins. Choosing "The repo is out of date" adds a follow-up to fix the stale file.
+
+For how a PM's usual brief maps to an agent brief, see [Claude Code for product managers](/articles/claude-code-for-product-managers). More on writing briefs is in the [topic hub](/topics/briefing-agents).
+
+To split your next PRD in two commands, [install Pepper Me](/#install).
+
+## FAQ
+
+### Should I paste my whole PRD into Claude Code?
+
+It's better to split it. Lasting facts go in a context file the agent reads every session, and the intent for one task goes in a short brief.
+
+### Where do the PRD's open questions go?
+
+Project-wide unknowns become open items in PROJECT.md. Questions about one feature go in that task's brief under open questions.
+
+### Can the agent do the split for me?
+
+Yes. Run pepper me init once for the project file, then pepper me for each task. Both read your repo docs before asking.
