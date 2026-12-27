@@ -1386,6 +1386,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/context-across-parallel-agents.mdx'),
   },
+  {
+    slug: 'porting-one-skill-to-15-agents',
+    title: "Cross-platform agent skills: porting one skill to 15 agents",
+    description:
+      "Agent skills cross platform: how we ported one skill to 15 agents with one folder, a manifest per agent, tool notes and a plain-text fallback for questions.",
+    topic: 'agent-skills',
+    kind: 'guide',
+    query: "agent skills cross platform",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Do Claude Code skills work in Codex or Cursor?",
+        a: "The same `SKILL.md` can. Pepper Me ships one skills folder to both, with a manifest and a tool note for each. Steps that rely on a Claude Code tool need a fallback.",
+      },
+      {
+        q: "What is the equivalent of AskUserQuestion in other coding agents?",
+        a: "It depends on the agent. Gemini CLI has `ask_user`, Kimi Code has `AskUserQuestion`, Hermes has `clarify` and Muse Code has `request_user_input`. For Codex, Copilot CLI, Cursor and Pi, Pepper Me uses numbered questions with lettered options.",
+      },
+      {
+        q: "Which file does each agent read for project context?",
+        a: "Most read AGENTS.md. Gemini CLI reads GEMINI.md, Qwen Code reads QWEN.md by default and Hermes checks `.hermes.md` first.",
+      },
+    ],
+    body: () => import('@/content/articles/porting-one-skill-to-15-agents.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

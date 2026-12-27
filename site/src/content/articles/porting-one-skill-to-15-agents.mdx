@@ -1,0 +1,121 @@
+Agent skills work cross platform when the `SKILL.md` stays agent-neutral. We ported Pepper Me to 15 agents with one `skills/` folder, a manifest per agent and a short tool note for each agent's differences. The hard part was asking questions, since question tools differ or don't exist. Build the plain-text fallback first, and never hard-code a context file name.
+
+Pepper Me started as a Claude Code skill. Version 0.1.0 shipped on November 27, 2026. By 0.7.1, the next day, it installed on 15 agents: Claude Code, Gemini CLI, GitHub Copilot CLI, Codex, Cursor, Antigravity, Devin CLI, Factory Droid, Grok Build CLI, Kimi Code, OpenCode, Pi, Qwen Code, Hermes Agent and Muse Code. Every fact below comes from the repo's `CHANGELOG.md`, README and tool notes.
+
+## How do you make agent skills work cross platform?
+
+Keep the skill text the same everywhere and put the differences around it. We settled on that pattern early, and it's [recorded as a project decision](https://github.com/ron-myers/pepper-me/blob/stable/PROJECT.md): one `skills/` folder, a manifest per agent, and a `references/<agent>-tools.md` note per agent.
+
+The manifests were the easy part, though no two agree:
+
+- **A plugin folder each.** Codex, Cursor, Grok, Kimi, Devin and Antigravity each get a `.<agent>-plugin/plugin.json`. Factory Droid and Muse Code get a plugin file and a marketplace file in theirs.
+- **Their own file names.** Gemini CLI wants `gemini-extension.json`. Qwen Code wants `qwen-extension.json`.
+- **Existing files.** Pi reads a `pi.skills` entry in `package.json`. Hermes reads a root `plugin.json` in the Agent Plugins v1 format. Copilot CLI installs from the same marketplace file as Claude Code.
+- **No manifest at all.** OpenCode has none for skills. You clone the repo and point the `skills` array in `opencode.json` at the folder.
+
+With that many files, version drift was the real risk. `scripts/bump-version.sh` sets the version in every file listed in `.version-bump.json`, which is 16 files today. Its `--check` mode confirms they all match.
+
+For what a skill is in the first place, see [what are agent skills?](/articles/what-are-agent-skills)
+
+## How does each agent ask the user a question?
+
+Differently, and some don't at all. Pepper Me is an interview, so this mattered most. In Claude Code it asks with the `AskUserQuestion` tool, up to 4 questions per call, each with options and the recommended one first.
+
+Here's what each tool note says:
+
+| Agent | Question tool | What Pepper Me does |
+|---|---|---|
+| Claude Code | `AskUserQuestion`, up to 4 questions | Cards |
+| Gemini CLI | `ask_user` | Cards |
+| Kimi Code | `AskUserQuestion`, 1 to 4 questions, 2 to 4 options, 12-character header | Cards |
+| Hermes Agent | `clarify`, 1 to 5 questions, at most 4 choices because it always adds "Other" | Cards, plain text in subagents |
+| Muse Code | `request_user_input`, 1 to 3 questions | Cards, three per call |
+| Grok Build CLI | `ask_user_question`, schema in the open-source code, not the prose docs | Cards |
+| Qwen Code | `ask_user_question`, input shown only in the SDK README | Cards, plain text in subagents |
+| OpenCode | `question`, field names not documented | Cards if it takes choices, else plain text |
+| Devin CLI, Factory Droid, Antigravity | A question tool exists, no documented option schema | Plain text |
+| Codex, Copilot CLI, Cursor | None named in the tool note | Plain text, or a structured tool if the session has one |
+| Pi | Pi's docs show no built-in question tool | Plain text |
+
+The tool notes were written from each agent's docs, and the table reflects them as of December 2026. Agents change fast, so check the current note in `skills/pepper-me/references/` before relying on a row.
+
+Two lessons came out of it.
+
+**Build the fallback first.** Four agents have no question tool named in their notes, and three more have a tool we couldn't confirm takes options. So the plain-text version had to work as well as the cards: numbered questions, lettered options, the recommended option marked, up to 4 per message.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add CSV export to the reports page.' },
+    {
+      from: 'agent',
+      lines: [
+        '1. Who can export?',
+        '   a) Admins only (Recommended)',
+        '   b) Every signed-in user',
+        '2. Which columns?',
+        '   a) What the table shows (Recommended)',
+        '   b) Every field on the record',
+      ],
+    },
+    { from: 'you', text: '1a 2a' },
+  ]}
+/>
+
+That exchange is constructed to show the plain-text fallback from `shared.md`, not recorded. In Claude Code the same questions arrive as cards. In other agents the options can arrive as a lettered list you answer in text, as above.
+
+**Write to the docs, not to your guess.** Where an agent's docs didn't show an option schema, we didn't assume one. The tool note says what's documented and lets the agent use a richer tool if its session has one. Grok was the one case where we read source code, because its schema lives in `ask_user_question/mod.rs`.
+
+## Which context file does each agent read?
+
+Most read AGENTS.md, but not all, and not in the same order. `pepper-me-init` writes `PROJECT.md` and links it from the agent's own context file, so it has to know which one:
+
+- Codex, Cursor, Grok, Kimi, Devin, Factory Droid, Antigravity, OpenCode and Pi read AGENTS.md. Pi also reads CLAUDE.md, and OpenCode falls back to it.
+- Copilot reads AGENTS.md or `.github/copilot-instructions.md`.
+- Gemini CLI reads GEMINI.md, so init adds that file to its list.
+- Qwen Code reads QWEN.md, and reads AGENTS.md only if `context.fileName` lists it.
+- Hermes checks `.hermes.md`, `AGENTS.override.md`, AGENTS.md, CLAUDE.md, then `.cursorrules`, and loads only the first match.
+- Muse Code reads the first file that exists at each directory level, AGENTS.md before CLAUDE.md.
+
+Hard-coding one file name would have hidden the link on several agents. Each tool note now says which file to use. The full comparison is in [CLAUDE.md vs AGENTS.md vs GEMINI.md](/articles/claude-md-vs-agents-md-vs-gemini-md).
+
+## Which features don't port between agents?
+
+Anything built on one agent's internals. Two Pepper Me features work only in Claude Code:
+
+- **Other-session lookup.** It reads Claude Code's transcript files, which other agents don't have. Every tool note in `pepper-me` and `pepper-me-init` says to leave `other_sessions.enabled` false, or say in one line that the lookup isn't available and carry on with the repo and memory.
+- **The prompt check.** It asks one question when you press Enter on a vague prompt, and it comes only with the Claude Code plugin install.
+
+The README states both limits, so you know before you install which features you'll get.
+
+## Where does this approach fall short?
+
+It's only as accurate as each agent's docs. Several document their tools thinly. When a doc is wrong or changes, our tool note is wrong too, until someone tells us.
+
+Muse Code is the clearest case. Its manifest layout isn't in the official Muse Code docs. We followed the layout of obra/superpowers, and the install command names come from the Muse Code changelog. That works today. It could break without warning.
+
+## What should you do first when porting a skill?
+
+Write the plain-text version of every interactive step. Then:
+
+1. Keep the skill text agent-neutral, and put the differences in one short note per agent.
+2. Never hard-code a context file name.
+3. Say plainly which features are agent-specific, in the skill and in the README.
+4. Script your version bumps before the third manifest, not after the tenth.
+
+For how to write the skill text itself, see [how to write a SKILL.md](/articles/how-to-write-a-skill-md). Install steps for every agent are in [how to install agent skills in every major agent](/articles/install-agent-skills-every-agent), and more on skills is in the [topic hub](/topics/agent-skills).
+
+Pepper Me: skills that give your agent the context it needs. The [pepper-me skill page](/skills/pepper-me) shows the kickoff, and you can [install Pepper Me](/#install) on any of the 15.
+
+## FAQ
+
+### Do Claude Code skills work in Codex or Cursor?
+
+The same `SKILL.md` can. Pepper Me ships one skills folder to both, with a manifest and a tool note for each. Steps that rely on a Claude Code tool need a fallback.
+
+### What is the equivalent of AskUserQuestion in other coding agents?
+
+It depends on the agent. Gemini CLI has `ask_user`, Kimi Code has `AskUserQuestion`, Hermes has `clarify` and Muse Code has `request_user_input`. For Codex, Copilot CLI, Cursor and Pi, Pepper Me uses numbered questions with lettered options.
+
+### Which file does each agent read for project context?
+
+Most read AGENTS.md. Gemini CLI reads GEMINI.md, Qwen Code reads QWEN.md by default and Hermes checks `.hermes.md` first.
