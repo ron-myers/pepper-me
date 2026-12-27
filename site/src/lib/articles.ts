@@ -1816,6 +1816,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/claude-projects-vs-claude-md.mdx'),
   },
+  {
+    slug: 'custom-instructions-vs-skills',
+    title: "Custom instructions vs skills in ChatGPT and Claude",
+    description:
+      "Custom instructions load in every chat. Skills load only when a task needs them. When to use each in ChatGPT and Claude, and how they work together.",
+    topic: 'agent-skills',
+    kind: 'comparison',
+    query: "custom instructions vs skills",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Can I use custom instructions and skills together?",
+        a: "Yes. Put standing preferences in custom instructions and repeatable workflows in skills. The instructions apply to every chat, and a skill adds its steps only when the task needs it.",
+      },
+      {
+        q: "Do skills slow down every chat?",
+        a: "No. At startup the assistant loads only each skill's name and description. It reads the full skill when a task matches, so unused skills cost very little.",
+      },
+      {
+        q: "Where do I set custom instructions in ChatGPT?",
+        a: "On web and desktop, open Settings, select Personalization, then Custom instructions. On iOS and Android, open Settings and select Customize ChatGPT.",
+      },
+    ],
+    body: () => import('@/content/articles/custom-instructions-vs-skills.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
