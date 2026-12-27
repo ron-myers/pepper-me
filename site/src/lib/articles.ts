@@ -121,6 +121,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/prompt-check-claude-code.mdx'),
   },
+  {
+    slug: 'how-to-write-a-task-prompt-for-a-coding-agent',
+    title: 'How to write a prompt for a coding agent: five layers',
+    description:
+      'How to write a prompt for a coding agent: five layers in order, intent first, with a before and after example and a template you can paste into any agent.',
+    topic: 'prompting',
+    kind: 'guide',
+    query: 'how to write a prompt for a coding agent',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: 'Should I write the prompt or let the agent interview me?',
+        a: "For a small task you understand well, write it. For anything where you haven't decided what done looks like, let the agent interview you. It asks about the gaps you didn't notice.",
+      },
+      {
+        q: 'Do the same layers work for Codex, Cursor and Gemini CLI?',
+        a: 'Yes. The layers describe what you want, so they carry over to any agent. Codex, Cursor and Gemini CLI all build better work from the same intent, scope and constraints.',
+      },
+      {
+        q: "What if I don't know the constraints yet?",
+        a: 'Say so in the prompt. "I don\'t know if we can add a library, ask me first" is a constraint too. It tells the agent to stop and check instead of guessing.',
+      },
+    ],
+    body: () => import('@/content/articles/how-to-write-a-task-prompt-for-a-coding-agent.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
