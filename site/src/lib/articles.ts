@@ -2269,6 +2269,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/decision-log-template.mdx'),
   },
+  {
+    slug: 'feature-request-template-ai',
+    title: "Feature request template for AI coding agents",
+    description:
+      "A feature request template a PM can paste into Claude Code, Codex or Cursor, covering goal, audience, done, constraints and scope, plus a filled-in example.",
+    topic: 'beyond-code',
+    kind: 'template',
+    query: "feature request template",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "How is this different from a user story?",
+        a: "A user story says who wants what and why, in one sentence. This template keeps that and adds what done looks like, constraints and what's out of scope, which an agent needs before it starts changing code.",
+      },
+      {
+        q: "Should I include technical details?",
+        a: "Only when they're constraints, such as a system you can't touch. The agent reads the codebase, so describe the outcome and let it work out the approach.",
+      },
+      {
+        q: "Can I use this template with any AI coding agent?",
+        a: "Yes. It's plain Markdown. Paste it into Claude Code, Codex, Cursor or any agent that reads your project.",
+      },
+    ],
+    body: () => import('@/content/articles/feature-request-template-ai.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
