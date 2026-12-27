@@ -402,6 +402,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/interview-me-first-prompt.mdx'),
   },
+  {
+    slug: 'install-skills-claude-code',
+    title: "How to install skills in Claude Code",
+    description:
+      "How to install skills in Claude Code three ways: npx skills add, a plugin, or a manual copy into ~/.claude/skills. Then check it loaded and fix a missing skill.",
+    topic: 'install',
+    kind: 'install',
+    query: 'how to install skills in claude code',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Where are Claude Code skills stored?",
+        a: "Personal skills live in `~/.claude/skills/<skill-name>/SKILL.md` and load in every project. Project skills live in `.claude/skills/<skill-name>/SKILL.md` inside the repo. Plugin skills live inside the plugin's own `skills/` folder.",
+      },
+      {
+        q: "Do I need to restart Claude Code after installing a skill?",
+        a: "Usually not. Claude Code watches the skills folders and picks up changes in the open session. If a new skill doesn't appear, run `/reload-skills`. For a plugin, run `/reload-plugins` or start a new session.",
+      },
+      {
+        q: "Should I use npx skills add or the plugin?",
+        a: "Use `npx skills add` for one command that works across agents. Use the plugin when it carries more than skills. For Pepper Me, only the plugin includes the prompt check.",
+      },
+    ],
+    body: () => import('@/content/articles/install-skills-claude-code.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
