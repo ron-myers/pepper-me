@@ -1,0 +1,114 @@
+When an AI agent drifts off task, stop and run a short check-in on the drift only. Name what changed, check it against the brief, and decide what happens now. Then update the brief, bump its version and keep the earlier decisions in the log, so you and the agent can both see what changed and why.
+
+| What you see | What to do |
+|---|---|
+| The agent is building something you didn't ask for | Re-brief on the drift, and cut or log the extra |
+| You changed your mind about part of the task | Re-brief, and log the new decision as a new entry |
+| The session is long and tangled, and the goal is unchanged | Save the brief and restart. See [restart or compact](/articles/restart-or-compact-a-session) |
+
+The table is our advice. Pepper Me behavior below is from its `SKILL.md` and README.
+
+## Why does an AI agent drift off task?
+
+Because the work teaches both of you things the brief didn't know. The agent finds a messy module and starts tidying it. You see a first draft and realize you want something else. Both are normal when a plan meets the code.
+
+The trouble is drift nobody names. The agent widens the scope a step at a time, or your new idea never gets written down. Then the brief, the chat and the code all say different things, and nobody can tell which one is current.
+
+Long sessions add a second kind of drift, where early decisions fade. That's [context rot](/articles/context-rot), and it needs a different fix.
+
+## Should you re-brief or start over?
+
+Re-brief when the goal still stands. Most drift is one or two things: a scope change, a new constraint, an answer that turned out wrong. Fixing those takes a minute. Starting over throws away everything that was right.
+
+Start over when the goal itself has changed. A new task deserves a new brief. Anthropic's April 2026 [session management post](https://claude.com/blog/using-claude-code-session-management-and-1m-context) puts the rule of thumb plainly: "when you start a new task, you should also start a new session."
+
+## What does a mid-task check-in cover?
+
+Only the drift. Four steps:
+
+1. **Name the drift.** One line: what's happening that the brief didn't plan for.
+2. **Check it against the brief.** Does it conflict with a goal, a constraint or an earlier decision?
+3. **Decide.** Cut it, accept it, or put it in follow-ups for later.
+4. **Write it down.** Update the brief and log the decision, with the reason.
+
+Pepper Me does this when you run `pepper me` again mid-task. Pepper Me: skills that give your agent the context it needs. Per section 11 of the [pepper-me skill](/skills/pepper-me)'s `SKILL.md`, it runs "one mild round on the drift only," checks conflicts against the brief and bumps the version.
+
+<Exchange
+  beats={[
+    { from: 'you', text: "pepper me. It's refactoring the whole reports module." },
+    {
+      from: 'agent',
+      lines: ['The brief scopes this to the CSV export.', 'Keep the refactor, or cut it?'],
+      chips: [{ label: 'Cut it (Recommended)' }, { label: 'Keep it' }, { label: 'Follow-up for later' }],
+    },
+  ]}
+/>
+
+That exchange is constructed to show the section 11 rule, not recorded. In other agents the options can arrive as a lettered list you answer in text.
+
+## How do you keep the history when the brief changes?
+
+Bump the version and append to the decision log. Never rewrite an earlier decision. Per the skill's "Save and version" rules, a re-brief increments `version`, leaves `pepper_brief` (the format version) alone, keeps the old decision log and appends new entries.
+
+Here's a brief before the check-in, trimmed:
+
+```md
+---
+pepper_brief: v1
+version: 1
+size: full
+task: CSV export for the reports page
+status: approved
+---
+
+## Decision log
+| # | Decision | Answer | Source |
+|---|----------|--------|--------|
+| 1 | Who can export? | Admins only | User |
+| 2 | PDF export too? | No, cut from this task | User |
+```
+
+And after it:
+
+```md
+---
+pepper_brief: v1
+version: 2
+size: full
+task: CSV export for the reports page
+status: approved
+---
+
+## Decision log
+| # | Decision | Answer | Source |
+|---|----------|--------|--------|
+| 1 | Who can export? | Admins only | User |
+| 2 | PDF export too? | No, cut from this task | User |
+| 3 | Refactor the reports module? | No. Follow-up for later | User, mid-task check-in |
+```
+
+The format follows `SKILL.md`. The contents are made up for the example. Rows 1 and 2 are untouched, and row 3 says when and why the scope held.
+
+Two more rules from the skill apply. If you set auto start, the bumped brief is approved without a card, shown in chat, and the work continues. And a mid-task check-in never runs the after-task follow-up early. That waits for the end, when the result is checked against "Done looks like."
+
+## How do you get a coding agent back on task?
+
+Interrupt early. Small drift is cheap to fix, and big drift is code you have to throw away. In Claude Code, the [how Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) page says you can press `Esc` twice "to rewind to a previous state, or ask Claude to undo."
+
+Then re-brief on what went wrong, and point the agent at the updated brief. For why agents ignore what you wrote even without drift, see [why your AI agent ignores your instructions](/articles/why-ai-agent-ignores-instructions). More is in the [topic hub](/topics/why-agents-go-wrong).
+
+To re-brief with a versioned decision log, [install Pepper Me](/#install).
+
+## FAQ
+
+### Does a re-brief restart the interview?
+
+No. Pepper Me runs one mild round on the drift only, then checks conflicts against the brief. Everything already settled stays settled.
+
+### Do earlier decisions get lost when the brief changes?
+
+No. The old decision log stays, and new entries are appended. The skill never overwrites an earlier decision without logging the change.
+
+### How do I stop scope creep with an AI coding agent?
+
+Write what's out of scope into the brief before work starts, and check new work against it when the agent widens the task. When something new comes up, decide on the spot: cut it, accept it or log it as a follow-up.
