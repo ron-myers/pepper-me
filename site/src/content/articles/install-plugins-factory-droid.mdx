@@ -1,0 +1,136 @@
+Factory Droid plugins install from a marketplace. Add one with `droid plugin marketplace add`, then install with `droid plugin install` and a `plugin@marketplace` ID. For Pepper Me that's `droid plugin marketplace add ron-myers/pepper-me`, then `droid plugin install pepper-me@pepper-me`. Check it with `/plugins` or `droid plugin list`, and its skills with `/skills`.
+
+The Droid steps below come from Factory's docs: [Plugins](https://docs.factory.com/harness/plugins) and [Skills](https://docs.factory.com/harness/skills), both checked December 2026. The Pepper Me details come from its repo. Pepper Me is the example throughout.
+
+## How do you install Factory Droid plugins?
+
+Register the marketplace, then install plugins from it by ID. Both commands run in a terminal.
+
+1. Add the marketplace. The docs say it "accepts `owner/repo` shorthand, a GitHub URL, any other Git URL, or a local path":
+
+   ```sh
+   droid plugin marketplace add ron-myers/pepper-me
+   ```
+
+2. Install the plugin. The docs say "Plugin IDs use `pluginName@marketplaceName`":
+
+   ```sh
+   droid plugin install pepper-me@pepper-me
+   ```
+
+   Those two lines are the Factory Droid row in Pepper Me's README, word for word.
+3. Start a new Droid session if the skills don't show up yet.
+
+The docs' examples add `--scope user` or `--scope project` to install, list, update and uninstall.
+
+## How do you pin a marketplace to a version?
+
+Add a ref to the source. The docs say to "Append `#<ref>` to follow a branch or tag, or `@<40-character-sha>` to pin an exact commit." A pin changes the marketplace's registered name, so `your-org/plugins#v1.2.0` registers as `plugins@v1.2.0`. Run `droid plugin marketplace list` to see the name Droid gave it before you install.
+
+## Does Droid read Claude Code plugins?
+
+Yes. The docs say "Droid reads `.factory-plugin/marketplace.json` first and falls back to `.claude-plugin/marketplace.json` for Claude Code compatibility." They add that "Claude Code plugin layouts are also supported."
+
+Pepper Me ships both. Its `.factory-plugin/marketplace.json` names the marketplace `pepper-me` and lists one plugin, also `pepper-me`, with the repo root as its source. That's where the `pepper-me@pepper-me` ID comes from.
+
+## What can a Droid plugin contain?
+
+Skills, commands, droids, output styles, hooks and MCP servers. Each has its own place in the plugin folder:
+
+| Part | Where it goes |
+|---|---|
+| Skills | `skills/<name>/SKILL.md` |
+| Slash commands | `commands/<name>.md` |
+| Droids | `droids/<name>.md` |
+| Output styles | `output-styles/<name>.md` |
+| Hooks | `hooks/hooks.json` |
+| MCP servers | `mcp.json` |
+
+The manifest is `.factory-plugin/plugin.json`. The docs note "The only `plugin.json` field Droid reads is `hooks`." Pepper Me keeps its skills in `skills/`.
+
+Factory runs an official marketplace too. The docs say "Factory maintains an official marketplace at `Factory-AI/factory-plugins`." Add it the same way to browse it.
+
+## How to check it worked
+
+Look at plugins first, then skills.
+
+1. In a session, run `/plugins` and open the **Installed** tab. From the terminal, `droid plugin list --scope user` shows the same.
+2. Check that `pepper-me` is listed and enabled.
+3. Run `/skills`. The docs say it shows "the skills Droid discovered and the version that is active," with a **Plugins** tab for plugin skills.
+4. Type `pepper me` and a task. Pepper Me should start its kickoff questions.
+
+If two skills share a name, `/diagnostics` reports the duplicate.
+
+## Can you install Droid skills without a plugin?
+
+Yes. Copy the skill folder, the one with `SKILL.md`, into a skills folder:
+
+| Scope | Folder |
+|---|---|
+| Project | `<repo>/.factory/skills/<skill-name>/` |
+| Personal | `~/.factory/skills/<skill-name>/` |
+| Also read, project | `<repo>/.agents/skills/` |
+| Also read, personal | `~/.agents/skills/` |
+
+The frontmatter needs `name` and `description`. The docs say "The skill entry point must be named `SKILL.md`," and names "Use lowercase letters, numbers, and hyphens." For every agent's folders in one place, see [how to install agent skills in every major agent](/articles/install-agent-skills-every-agent).
+
+## How does Droid run a skill?
+
+Two ways. The docs say "Droid compares the user request to the available skill descriptions" and picks one when it fits. A skill also "appears as `/skill-name`" unless it sets `user-invocable: false`. Set `disable-model-invocation: true` to stop Droid picking it on its own.
+
+Pepper Me: skills that give your agent the context it needs. Droid has an `AskUser` tool, but its docs give no options schema, so Pepper Me's Droid note says to ask numbered questions with lettered options:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add a CSV export to the reports page.' },
+    {
+      from: 'agent',
+      lines: [
+        '1. Who can export?',
+        '   a) Admins only (Recommended)',
+        '   b) Every signed-in user',
+        '2. Which columns?',
+        '   a) What the table shows (Recommended)',
+        '   b) Every field on the record',
+      ],
+    },
+    { from: 'you', text: '1a 2a' },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as cards you tap. If `AskUser` takes options in your session, Pepper Me may use it with the same options.
+
+More from the note: `pepper-me-init` links `PROJECT.md` from `AGENTS.md`, and subagents run through the `Task` tool. Other-session lookup reads Claude Code transcripts, so it works in Claude Code only, and on Droid the skills use the repo and memory instead. The [pepper-me skill page](/skills/pepper-me) shows the full kickoff. For the Factory App on desktop, see the [desktop install page](/install/desktop#factory-app).
+
+## How do you update or remove Droid plugins?
+
+Each action has a `droid plugin` command.
+
+| Action | Command |
+|---|---|
+| List plugins | `droid plugin list --scope user` |
+| Update a plugin | `droid plugin update [plugin@marketplace] --scope project` |
+| Uninstall | `droid plugin uninstall <plugin@marketplace> --scope project` |
+| List marketplaces | `droid plugin marketplace list` |
+| Refresh a marketplace | `droid plugin marketplace update [name]` |
+| Remove a marketplace | `droid plugin marketplace remove <name>` |
+
+The docs say "There is no `droid plugin enable` or `disable` command." To turn a plugin off without removing it, press Space on it in the **Installed** tab of `/plugins`.
+
+Organizations can lock this down. Per the docs, "Use `strictKnownMarketplaces` in managed settings when an organization wants to restrict marketplace sources to an approved list." If a marketplace won't add on a work machine, ask your admin.
+
+For other agents, see [how to install Copilot CLI plugins](/articles/install-plugins-copilot-cli) and [how to install Antigravity skills](/articles/install-skills-antigravity). More guides are in the [install topic hub](/topics/install), and every agent's one-line command is in the [install section](/#install).
+
+## FAQ
+
+### What is the official Factory Droid plugin marketplace?
+
+Factory-AI/factory-plugins. Factory maintains it. Add it with droid plugin marketplace add Factory-AI/factory-plugins, then browse it in /plugins.
+
+### Can Factory Droid install Claude Code plugins?
+
+Yes. Droid reads .factory-plugin/marketplace.json first and falls back to .claude-plugin/marketplace.json, and its docs say Claude Code plugin layouts are supported.
+
+### How do I disable a Droid plugin without uninstalling it?
+
+Open /plugins, go to the Installed tab and press Space on the plugin. Droid has no enable or disable command, and you can also set the plugin to false under enabledPlugins in settings.

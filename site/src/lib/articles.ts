@@ -1690,6 +1690,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-skills-antigravity.mdx'),
   },
+  {
+    slug: 'install-plugins-factory-droid',
+    title: "Factory Droid plugins: add a marketplace and install",
+    description:
+      "Install Factory Droid plugins by adding a marketplace and then the plugin by ID. Check it loaded, add skills without a plugin and update or remove plugins.",
+    topic: 'install',
+    kind: 'install',
+    query: "factory droid plugins",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "What is the official Factory Droid plugin marketplace?",
+        a: "Factory-AI/factory-plugins. Factory maintains it. Add it with droid plugin marketplace add Factory-AI/factory-plugins, then browse it in /plugins.",
+      },
+      {
+        q: "Can Factory Droid install Claude Code plugins?",
+        a: "Yes. Droid reads .factory-plugin/marketplace.json first and falls back to .claude-plugin/marketplace.json, and its docs say Claude Code plugin layouts are supported.",
+      },
+      {
+        q: "How do I disable a Droid plugin without uninstalling it?",
+        a: "Open /plugins, go to the Installed tab and press Space on the plugin. Droid has no enable or disable command, and you can also set the plugin to false under enabledPlugins in settings.",
+      },
+    ],
+    body: () => import('@/content/articles/install-plugins-factory-droid.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
