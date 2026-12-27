@@ -197,6 +197,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/why-ai-agent-ignores-instructions.mdx'),
   },
+  {
+    slug: 'what-is-context-engineering',
+    title: 'What is context engineering? A guide for coding agents',
+    description:
+      'What is context engineering? Deciding what an AI agent knows before it reads your request: the session, repo docs, memory and other sessions, in that order.',
+    topic: 'context-engineering',
+    kind: 'guide',
+    query: 'what is context engineering',
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: 'Is context engineering only for developers?',
+        a: 'No. Anyone who works with an agent across more than one session does it, whether they call it that or not. A saved style guide for a writing assistant is context engineering too.',
+      },
+      {
+        q: 'Does a bigger context window remove the need for context engineering?',
+        a: 'No. A bigger window lets you load more, but the model still has a limited attention budget. The goal stays the same: the smallest set of information that gets the result you want.',
+      },
+      {
+        q: 'Where should I start if I have no context files yet?',
+        a: 'Write one short project file and point your agent at it from CLAUDE.md or AGENTS.md. `pepper me init` writes that file for you by reading your repo and asking only about the gaps.',
+      },
+    ],
+    body: () => import('@/content/articles/what-is-context-engineering.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
