@@ -1,0 +1,136 @@
+Brief an AI coding agent the way you'd kick off a new teammate. Before work starts, let it read the repo, reflect back what it thinks you want, ask about the high-risk gaps (why, who it's for, what done looks like) and check your answers against your docs. End with a short written brief you approve.
+
+Think about the best first day you've had on a new project. Someone told you why the work mattered, who it was for and what good looked like. Then they let you ask questions until you ran out. Now think about how most agent tasks start: "Add a pricing page for the new plan." One line, and we walk away.
+
+## Why does a one-line ticket fail with an agent?
+
+A one-line ticket leaves the agent to guess everything you didn't say. Each guess sounds reasonable, and some are wrong. You find out after the work is done.
+
+The agent will build a pricing page. It will also decide who the page is for, whether annual pricing ships at launch and whether to mention a discount. A new hire handed the same ticket would do the same, with one difference. Most people push back and ask. Most agents don't unless you make room for it.
+
+So the gaps get filled without anyone noticing. You read the result, spot the wrong guess, explain what you meant and wait for another pass. Every round trip costs your time and some of the agent's context window.
+
+## How do you brief an AI coding agent?
+
+Hold a kickoff before the work starts. A **kickoff** is a short conversation where the one doing the work asks until they know what you want. A good one does five things:
+
+1. **It reads the room first.** It checks the repo, the docs and the chat so far, and never asks what they already answer.
+2. **It reflects back.** "Here's what I think you want." Correcting a draft is faster than describing something from scratch.
+3. **It asks what's missing.** Why this matters, who it's for, what done looks like, what could go wrong. Intent first, details after.
+4. **It catches conflicts.** If today's answer contradicts something you said earlier, or something in the repo, it shows both and asks which wins.
+5. **It ends with something written down.** A short brief you both agree on, saved where the next session can find it.
+
+With a person, that's a meeting. With an agent, it takes a few minutes.
+
+Most guides on this topic tell you to write the spec yourself. That works, and it's worth doing for big projects. The catch is that you forget the parts you didn't think about, and those are the parts the agent guesses at.
+
+## What does an agent kickoff look like?
+
+It's a handful of questions, each with the agent's best guess first, ending in a brief you approve. Here's the pricing page task again, run through Pepper Me. Pepper Me: skills that give your agent the context it needs.
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Annual pricing at launch?'],
+      chips: [{ label: 'Monthly only', recommended: true }, { label: 'Both' }, { label: 'You decide' }],
+      note: 'From README.md: "annual in Q2"',
+    },
+    {
+      from: 'agent',
+      lines: ['Conflict. Earlier you said "no discount messaging".', 'README.md says "20% off annual".'],
+      chips: [{ label: 'Skip discounts' }, { label: 'README is out of date' }],
+    },
+    {
+      from: 'agent',
+      lines: ['Approve and start?', 'Goal: convert free users to Pro', 'Done: page live, linked from the banner', 'Top constraint: monthly pricing only'],
+      chips: [{ label: 'Approve and start', recommended: true }, { label: 'Edit something' }, { label: 'Pepper me more' }],
+    },
+  ]}
+/>
+
+Most answers were one tap, because the agent put its best guess first and said where the guess came from. The discount conflict surfaced before any code was written.
+
+The brief it saves to `.pepper-me/brief.md` is short:
+
+```md
+# Brief: Pricing page for the Pro plan
+
+**Goal:** Convert free users to Pro.
+**Audience:** Existing free users arriving from the upgrade banner.
+**Done looks like:** Page live and linked from the banner.
+
+## Constraints
+- Monthly pricing only at launch
+- No discount messaging
+
+## Assumptions
+- Reuse the current marketing layout (low-risk)
+```
+
+Because it's a file, it outlasts the session. The next agent, or you next week, reads the same intent.
+
+## Why should the agent run the kickoff instead of you?
+
+The agent can read the repo before it asks, so it only asks about real gaps. And it knows which of its own guesses it's unsure about. You don't.
+
+That second point matters more than it sounds. Not every unknown deserves a question, and a kickoff that asks about everything turns into a form. Pepper Me scores each unknown by the cost of a wrong guess times how unsure it is. It asks the high scorers. The rest become assumptions, written into the brief where you can veto them, like the layout line above.
+
+If you'd rather start with a prompt line or a CLAUDE.md rule, [how to make Claude ask clarifying questions before it codes](/articles/make-ai-agent-ask-questions-before-coding) covers all three methods and where each breaks.
+
+## How is a kickoff different from plan mode?
+
+Plan mode designs the solution. A kickoff captures the intent the plan should be built on. Run the kickoff first, then plan.
+
+A plan built on a wrong guess about the audience is a good plan for the wrong page. The kickoff settles the audience, then the plan settles the files.
+
+## When is a kickoff overkill?
+
+For a typo fix, almost always. A kickoff adds a step, and on a one-line change that step costs more than a wrong guess would.
+
+- `pepper me mild` runs one round: your intent plus the single riskiest unknown.
+- Say `go` at any point and it stops asking and writes the brief from what it has.
+- "You decide" hands one question back to the agent, and it logs the call it made.
+
+The brief is also only as good as your answers. Say "you decide" to everything and you get the agent's guesses, written down and labeled as delegated. That beats guesses you can't see, but it won't tell you what you want.
+
+And work still drifts. A brief agreed at the start won't cover what you learn halfway through. If the work drifts from the brief, or you run `pepper me` again mid-task, it asks one short round on the drift only and bumps the brief's version.
+
+## How do you try it?
+
+Install Pepper Me in Claude Code:
+
+```sh
+/plugin marketplace add ron-myers/pepper-me
+/plugin install pepper-me@pepper-me
+```
+
+For Codex, Cursor and other agents, run `npx skills add ron-myers/pepper-me`. Desktop apps are on the [desktop install page](/install/desktop), and everything else is under [Install](/#install). Then type `pepper me` before your next task. By default, work starts only after you approve the brief.
+
+More on this topic in [Briefing agents](/topics/briefing-agents).
+
+## FAQ
+
+### What is an agent kickoff?
+
+An agent kickoff is a short interview the agent runs before it starts a task. It reads the context it already has, reflects back what it thinks you want, asks only about high-risk gaps, checks your answers against your repo, and writes a brief you approve before work begins.
+
+### How is this different from plan mode?
+
+Plan mode designs the solution. A kickoff captures the intent the plan should be built on. Run the kickoff first, then plan.
+
+### Isn't this more work for me?
+
+At the lightest setting, `pepper me mild`, it's one round of questions, and most answers are one tap. Fixing a wrong guess after the work is done usually costs more.
