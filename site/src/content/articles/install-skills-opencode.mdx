@@ -1,0 +1,137 @@
+OpenCode skills are folders with a `SKILL.md` inside. Put one in `.opencode/skills/` in a project or `~/.config/opencode/skills/` for every project. OpenCode also reads `.agents/skills/` and `.claude/skills/`. Or list a skills folder in the `skills` array in `opencode.json`. The agent loads a skill with its `skill` tool, or you type `@skill-id`.
+
+The OpenCode steps below come from its docs: [Skills](https://opencode.ai/docs/skills/), [Config](https://opencode.ai/docs/config/), [Plugins](https://opencode.ai/docs/plugins/) and [IDE](https://opencode.ai/docs/ide/), all checked December 2026. The Pepper Me details come from its repo. Pepper Me is the example throughout.
+
+## Where does OpenCode look for skills?
+
+In three project folders and three global ones. The skills page lists them:
+
+| Scope | Folder | Also read |
+|---|---|---|
+| Project | `.opencode/skills/` | `.claude/skills/`, `.agents/skills/` |
+| Global | `~/.config/opencode/skills/` | `~/.claude/skills/`, `~/.agents/skills/` |
+| Config | Any folder or URL in the `skills` array | |
+
+For project folders, "OpenCode searches from the current directory to the filesystem root and includes matching directories at every level." So a skill in a parent folder's `.opencode/skills/` counts too. The docs add that "Search stops six directories below the source root."
+
+## How do you install skills in OpenCode?
+
+Pick one of two paths. Pepper Me's README uses the config path, because OpenCode has no plugin manifest that points at a skills folder.
+
+### Point opencode.json at the skills folder
+
+1. Clone the repo:
+
+   ```sh
+   git clone https://github.com/ron-myers/pepper-me.git
+   ```
+
+2. Add its `skills/` folder to the `skills` array in `opencode.json`, with the absolute path of your clone:
+
+   ```json
+   {
+     "skills": ["/path/to/pepper-me/skills"]
+   }
+   ```
+
+   That's the OpenCode row in Pepper Me's README. Use `~/.config/opencode/opencode.json` for every project, or `opencode.json` at a project root for one.
+3. Start a new session.
+
+Why absolute? The docs say a relative path resolves "From the active OpenCode working directory, not the config file." A relative path that works in one folder breaks in the next. A `~/` path works too, since it resolves from your home directory. The docs also say "`skills` arrays are combined rather than replaced," so a project array adds to the global one.
+
+### Copy the folder
+
+1. Get the skill folder. For Pepper Me, clone the repo or download it from [GitHub](https://github.com/ron-myers/pepper-me).
+2. Copy the folder that holds `SKILL.md` into a skills folder:
+
+   ```sh
+   mkdir -p ~/.config/opencode/skills
+   cp -R pepper-me/skills/pepper-me ~/.config/opencode/skills/
+   ```
+
+3. Start a new session.
+
+The config path keeps you on the repo's copy, so a `git pull` updates the skills. A copied folder stays as it was until you copy it again.
+
+## What does an OpenCode skill need?
+
+A `SKILL.md` and a description. The docs say "Put a `SKILL.md` file in `.opencode/skills/<skill-id>` and describe when to use it in `description`." Frontmatter is optional at runtime, but "skills without one are not advertised," so without a description the model never sees the skill.
+
+The skill's ID comes from its path, and the frontmatter `name` is only a label. The docs say "IDs are exact and case-sensitive" and recommend "a unique lowercase kebab-case ID of 1–64 characters" that matches the folder name.
+
+## How to check it worked
+
+OpenCode has no documented command that lists skills, so check by use.
+
+1. Start a session in your project.
+2. Type `@pepper-me` and a task. The docs say "To load a skill yourself, mention it in your prompt as `@skill-id`."
+3. Pepper Me should start its kickoff questions. Typing `pepper me` and a task works too, since the agent sees the skill's description.
+
+If nothing happens, work through the docs' troubleshooting list:
+
+- The file is named exactly `SKILL.md`, inside its own folder.
+- You're using the path-derived ID, which is case-sensitive, rather than the frontmatter `name`.
+- The skill has a `description`.
+- No `permissions` rule denies it, and `opencode/autoinvoke` isn't set to false.
+- No later source defines the same ID.
+
+## How does OpenCode load a skill?
+
+On demand. The docs say "At each model step, OpenCode lists permitted skills that have a description," showing only "the ID, name, and description, not the full Markdown body." When a request fits, the agent calls the `skill` tool with the skill's ID and reads the full instructions then. Supporting files load only when the skill asks for them.
+
+Pepper Me: skills that give your agent the context it needs. OpenCode has a `question` tool with a header, a prompt and choices. Pepper Me's OpenCode note says to use it when it takes choices in your session, and numbered questions with lettered options otherwise:
+
+<Exchange
+  beats={[
+    { from: 'you', text: '@pepper-me Add a CSV export to the reports page.' },
+    {
+      from: 'agent',
+      lines: ['Who can export?'],
+      chips: [{ label: 'Admins only (Recommended)' }, { label: 'Every signed-in user' }],
+    },
+    { from: 'you', text: 'Admins only (Recommended)' },
+    {
+      from: 'agent',
+      lines: ['Which columns?'],
+      chips: [{ label: 'What the table shows (Recommended)' }, { label: 'Every field on the record' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+More from the note: `pepper-me-init` links `PROJECT.md` from `AGENTS.md`, and OpenCode falls back to `CLAUDE.md` where a folder has no `AGENTS.md`. Other-session lookup reads Claude Code transcripts, so it works in Claude Code only, and on OpenCode the skills use the repo and memory instead. The [pepper-me skill page](/skills/pepper-me) shows the full kickoff.
+
+## Can you limit which skills OpenCode uses?
+
+Yes, with permission rules. The docs say to "Use the `skill` action and the skill ID as the resource," and that "the last matching rule wins." Each rule takes one of three effects:
+
+| Effect | What it does |
+|---|---|
+| `allow` | Lists the skill and loads it without asking |
+| `ask` | Lists the skill and asks before loading it |
+| `deny` | Hides the skill and refuses to load it |
+
+Put the same rules under `agents.<id>.permissions` to limit one agent. To hide a skill from the model but keep `@skill-id` working, set `disable-model-invocation: true` in its frontmatter.
+
+## Are OpenCode plugins the same as skills?
+
+No. Plugins are code packages. The docs say you "Add published packages, versioned packages, scoped packages, or local plugin directories to `opencode.json(c)`," and `opencode plugin add` installs one from npm. They add tools, hooks and commands. Skills are Markdown instructions in folders. For Pepper Me you only need the skills.
+
+The OpenCode extension for VS Code, Cursor and other editors runs `opencode` in the editor's terminal, so it reads the same skills. Steps are on the [desktop install page](/install/desktop#opencode-ide-extension).
+
+For other agents, see [how to install Antigravity skills](/articles/install-skills-antigravity) and [how to install Factory Droid plugins](/articles/install-plugins-factory-droid). More guides are in the [install topic hub](/topics/install), and every agent's one-line command is in the [install section](/#install).
+
+## FAQ
+
+### Where are OpenCode skills stored?
+
+In .opencode/skills/ in a project or ~/.config/opencode/skills/ for every project. OpenCode also reads .claude/skills/ and .agents/skills/ in both places, plus any folder in the skills array in opencode.json.
+
+### Why isn't my OpenCode skill showing up?
+
+Check that the file is named SKILL.md, that it has a description and that you're using the path-derived ID. Then check permission rules and look for another source with the same ID.
+
+### Can OpenCode use Claude Code skills?
+
+Yes. OpenCode reads .claude/skills/ in a project and ~/.claude/skills/ globally, so skills placed there for Claude Code show up in OpenCode too.

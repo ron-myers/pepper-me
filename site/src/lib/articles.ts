@@ -1715,6 +1715,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-plugins-factory-droid.mdx'),
   },
+  {
+    slug: 'install-skills-opencode',
+    title: "OpenCode skills: where they live and how to install",
+    description:
+      "OpenCode skills live in .opencode/skills/ or ~/.config/opencode/skills/, or any folder in opencode.json. Install one, check it loads and fix it when it won't.",
+    topic: 'install',
+    kind: 'install',
+    query: "opencode skills",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Where are OpenCode skills stored?",
+        a: "In .opencode/skills/ in a project or ~/.config/opencode/skills/ for every project. OpenCode also reads .claude/skills/ and .agents/skills/ in both places, plus any folder in the skills array in opencode.json.",
+      },
+      {
+        q: "Why isn't my OpenCode skill showing up?",
+        a: "Check that the file is named SKILL.md, that it has a description and that you're using the path-derived ID. Then check permission rules and look for another source with the same ID.",
+      },
+      {
+        q: "Can OpenCode use Claude Code skills?",
+        a: "Yes. OpenCode reads .claude/skills/ in a project and ~/.claude/skills/ globally, so skills placed there for Claude Code show up in OpenCode too.",
+      },
+    ],
+    body: () => import('@/content/articles/install-skills-opencode.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
