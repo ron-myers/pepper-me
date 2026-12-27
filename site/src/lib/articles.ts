@@ -1204,6 +1204,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/definition-of-done-ai-tasks.mdx'),
   },
+  {
+    slug: 'what-didnt-i-ask',
+    title: "What didn't I ask? The last question before an AI starts",
+    description:
+      "What questions should AI ask before starting a task? Intent, done and the riskiest gap, then one open question that catches what you forgot to say.",
+    topic: 'briefing-agents',
+    kind: 'guide',
+    query: "what questions should ai ask before starting a task",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "What is the \"What didn't I ask?\" question?",
+        a: "It's an open closing question at the end of an agent interview. It gives you a chance to add context the structured questions missed, such as a deadline, a past failure or a stakeholder's preference. In Pepper Me it's on by default and takes one tap to skip.",
+      },
+      {
+        q: "What should I ask an AI agent before it starts a task?",
+        a: "Ask it to restate the goal and what done looks like, then ask: \"Before you start: is there anything I didn't tell you that you'd need to know?\" Read its answer before it writes anything.",
+      },
+      {
+        q: "How do I make Pepper Me ask it after every round?",
+        a: "Set `ask_what_i_missed` to `every_round` in your config, or run the `audit` preset with `pepper me audit`.",
+      },
+    ],
+    body: () => import('@/content/articles/what-didnt-i-ask.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
