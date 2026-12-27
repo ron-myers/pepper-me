@@ -106,8 +106,9 @@ function jsonLd(article: Article) {
       '@type': 'FAQPage',
       mainEntity: article.faq.map((f) => ({
         '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
+        // FAQ text mirrors the MDX, so drop inline-code backticks that would show raw in results.
+        name: f.q.replace(/`/g, ''),
+        acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/`/g, '') },
       })),
     })
   }
