@@ -1,0 +1,65 @@
+A slash command is something you type after a `/` to tell your agent exactly what to run. In Claude Code, slash commands are either built-in controls like `/clear` or skills you call by name. Custom commands in `.claude/commands/` still work, but they've been merged into skills, so new ones should be written as skills.
+
+## What are Claude Code slash commands?
+
+They're the commands you start by typing `/`. Claude Code's [commands reference](https://code.claude.com/docs/en/commands) (checked December 27, 2026) opens with "Commands control Claude Code from inside a session," and says to "Type `/` to see the commands available to you, or type `/` followed by letters to filter."
+
+There are two kinds. "Most are built-in commands whose behavior is coded into the CLI," such as `/clear`, `/compact` and `/context`. The rest are bundled skills, which work "like skills you write yourself: a prompt handed to Claude."
+
+## What is the difference between a slash command and a skill?
+
+In Claude Code there's barely one left. The [skills docs](https://code.claude.com/docs/en/skills) say "Custom commands have been merged into skills. Your existing `.claude/commands/` files keep working." A skill can be called the same way, since "you can invoke one directly with `/skill-name`."
+
+What's left is packaging. A command is one file. A skill is a folder, and it can also load on its own when your request matches its description. If a skill and a command share a name, the skill wins. For the full comparison with subagents and hooks, see [skills vs slash commands vs subagents vs hooks](/articles/skills-vs-slash-commands-vs-subagents-vs-hooks).
+
+## How do you make a custom slash command?
+
+Write a Markdown file with a short description at the top and the instructions below. The file name becomes the command. This repo has one at `.claude/commands/content-next.md`:
+
+```md
+---
+description: Build and publish the next piece from the Pepper Me content plan in Linear. Run it on its own, or as `/loop /content-next` to work through the whole queue.
+---
+
+# Next content piece
+```
+
+Typing `/content-next` runs it. For new work the docs point you to a skill instead, which is a folder with a `SKILL.md` and room for supporting files. See [how to write a SKILL.md](/articles/how-to-write-a-skill-md).
+
+Text you type after the command name is passed to it as arguments. The skills docs cover the placeholder syntax.
+
+## Why do plugin commands have a colon in them?
+
+Plugins keep their skills apart from yours. The skills docs say plugin skills load "as `/plugin-name:skill-name`." So our [desktop install page](/install/desktop) lists Pepper Me as `/pepper-me`, or `/pepper-me:pepper-me` for the plugin.
+
+## Can you use slash commands with Pepper Me?
+
+Yes. Pepper Me: skills that give your agent the context it needs. In Windsurf, now Devin Desktop, you type `/pepper-me` in a chat or describe a task that matches the skill, per our [Windsurf install guide](/articles/install-skills-windsurf). In Claude Code, saying `pepper me` works too:
+
+<Exchange
+  beats={[
+    { from: 'you', text: '/pepper-me add CSV export to the reports page' },
+    {
+      from: 'agent',
+      lines: ['Goal: let admins download any report as CSV.', 'A few questions before I write the brief.'],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format.
+
+In the Claude Code plugin, Pepper Me's optional prompt check stays out of the way here. Per the README, it never interrupts slash commands. Read the [pepper-me skill page](/skills/pepper-me), browse the [agent skills hub](/topics/agent-skills) or install it from the [install section](/#install).
+
+## FAQ
+
+### Are slash commands and skills the same thing in Claude Code?
+
+Nearly. Custom commands were merged into skills, and both can be started by typing a slash and the name. A skill can also load on its own when your request matches its description.
+
+### Where do custom slash commands live?
+
+The older format lives in .claude/commands/ as one Markdown file per command. New ones should be skills, each in its own folder with a SKILL.md.
+
+### How do I see every slash command I can use?
+
+Type a slash in Claude Code to see the list, then keep typing letters to filter it.

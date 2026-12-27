@@ -2416,6 +2416,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-a-subagent.mdx'),
   },
+  {
+    slug: 'what-is-a-slash-command',
+    title: "Claude Code slash commands: what they are",
+    description:
+      "Claude Code slash commands are built-in controls or skills you start by typing a slash. See how they differ from skills and how to write a custom one.",
+    topic: 'agent-skills',
+    kind: 'glossary',
+    query: "claude code slash commands",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Are slash commands and skills the same thing in Claude Code?",
+        a: "Nearly. Custom commands were merged into skills, and both can be started by typing a slash and the name. A skill can also load on its own when your request matches its description.",
+      },
+      {
+        q: "Where do custom slash commands live?",
+        a: "The older format lives in .claude/commands/ as one Markdown file per command. New ones should be skills, each in its own folder with a SKILL.md.",
+      },
+      {
+        q: "How do I see every slash command I can use?",
+        a: "Type a slash in Claude Code to see the list, then keep typing letters to filter it.",
+      },
+    ],
+    body: () => import('@/content/articles/what-is-a-slash-command.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
