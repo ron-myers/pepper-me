@@ -2218,6 +2218,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/project-md-template.mdx'),
   },
+  {
+    slug: 'task-brief-questions-checklist',
+    title: "7 questions to ask before starting a project with AI",
+    description:
+      "Seven questions to ask before starting a project with an AI agent, from why it matters to what you haven't mentioned. A copyable checklist mapped to a brief.",
+    topic: 'briefing-agents',
+    kind: 'template',
+    query: "questions to ask before starting a project",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Do small tasks need all seven questions?",
+        a: "No. A small task needs the goal and what done looks like, often in one sentence. Add the others as the task gets bigger or riskier.",
+      },
+      {
+        q: "Which of the seven questions matter most?",
+        a: "Why, who and done. Pepper Me settles those three before anything else, because every later answer depends on them.",
+      },
+      {
+        q: "Can an AI ask these questions for me?",
+        a: "Yes. Typing pepper me before a task starts an interview that asks only what the repo and chat don't already answer, ranked by the cost of a wrong guess.",
+      },
+    ],
+    body: () => import('@/content/articles/task-brief-questions-checklist.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

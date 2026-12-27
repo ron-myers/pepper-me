@@ -1,0 +1,68 @@
+Before starting a project with an AI agent, answer seven questions. Why does this matter? Who is it for? What does done look like? What's out of scope? What are the constraints? What could go wrong? What haven't I mentioned? The first three set the intent. Leave any of them open and the agent fills the gap with a guess.
+
+## What are the seven questions to ask before starting a project?
+
+Copy this checklist into your prompt, a brief or a project kickoff doc:
+
+```text
+1. Why does this matter?          -> Goal
+2. Who is it for?                 -> Audience
+3. What does done look like?      -> Done looks like
+4. What's out of scope?           -> Out of scope
+5. What are the constraints?      -> Constraints
+6. What could go wrong?           -> Risks
+7. What haven't I mentioned?      -> Anything missing or risky
+```
+
+Each answer fills one section of a brief. The list follows the layers Pepper Me's `pepper-me` skill works through, intent first, then scope, constraints and risks, plus the closing question it asks before writing.
+
+## What does each question cover?
+
+1. **Why does this matter?** The reason behind the task. "Customers keep asking for CSV export" beats "add CSV export," because it tells the agent what to optimize for.
+2. **Who is it for?** The person who'll use the result. A dashboard for the board and one for the support team are different builds.
+3. **What does done look like?** Something you can check. "Export matches the on-screen totals for every report" can be tested. "Export works" can't.
+4. **What's out of scope?** What the agent should leave alone. This stops a small fix from turning into a refactor.
+5. **What are the constraints?** Deadlines, tools, style rules and people to consult. Give the reason, so the agent can spot near misses.
+6. **What could go wrong?** What would make this fail, and what's been tried before.
+7. **What haven't I mentioned?** The catch-all. The first six only cover what someone thought to ask. See [what didn't I ask?](/articles/what-didnt-i-ask) for why the last one earns its place.
+
+## Which questions matter most?
+
+Why, who and done. They're the intent layer, and Pepper Me's skill finishes intent before it moves to details. Its stop test requires why, who and done to be settled. The rest depend on the task. A one-line fix rarely needs a risks answer.
+
+## How do you scale the checklist to the task?
+
+Start small. A one-sentence brief covers the goal and what done looks like. Scale up as the task gets riskier. [Task brief templates](/articles/task-brief-templates) has copyable versions for each size, from one line to a full page.
+
+## Can an AI agent ask these questions for you?
+
+Yes. `pepper me` reads the repo and chat first, then asks only what they don't answer. It ranks each gap by the cost of a wrong guess, so a low-risk task gets fewer questions. Before writing the brief, it asks the seventh question:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add CSV export to the reports page.' },
+    {
+      from: 'agent',
+      lines: ['Before I write the brief: anything missing or risky?'],
+      chips: [{ label: 'No, write the brief', recommended: true }, { label: 'Yes' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format, using the closing question from the `pepper-me` skill. In other agents the options can arrive as a lettered list you answer in text.
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me skill page](/skills/pepper-me) or browse the [briefing agents hub](/topics/briefing-agents).
+
+## FAQ
+
+### Do small tasks need all seven questions?
+
+No. A small task needs the goal and what done looks like, often in one sentence. Add the others as the task gets bigger or riskier.
+
+### Which of the seven questions matter most?
+
+Why, who and done. Pepper Me settles those three before anything else, because every later answer depends on them.
+
+### Can an AI ask these questions for me?
+
+Yes. Typing pepper me before a task starts an interview that asks only what the repo and chat don't already answer, ranked by the cost of a wrong guess.
