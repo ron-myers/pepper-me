@@ -1,0 +1,108 @@
+Windsurf skills load from a folder that holds a `SKILL.md`. Windsurf is now called Devin Desktop. It reads `.devin/skills/` or `.agents/skills/` in a workspace, and `~/.config/devin/skills/` or `~/.agents/skills/` for every project. Copy the skill folder there, or install it as a plugin with the Devin CLI, then check the Customize page.
+
+Every step below is from Devin's docs: [Devin Local Customizations](https://docs.devin.ai/desktop/devin-local/customizations), the [Devin Desktop FAQ](https://docs.devin.ai/desktop/devin-desktop-faq) and [Devin CLI Plugins](https://docs.devin.ai/cli/extensibility/plugins/overview), all checked December 2026. Pepper Me is the example throughout.
+
+## Is Windsurf the same as Devin Desktop?
+
+Yes. The FAQ says "Devin Desktop is the new name for Windsurf," and that the change happened on June 2, 2026. It adds that "Only the name and branding are changing." So a guide to Windsurf skills is a guide to Devin Desktop skills.
+
+## Where does Windsurf look for skills?
+
+In one of two scopes, plus inside installed plugins. From the Customizations page:
+
+| Scope | Main folder | Also read |
+|---|---|---|
+| Workspace | `.devin/skills/<name>/` | `.agents/skills/`, and the legacy `.windsurf/skills/` |
+| Global | `~/.config/devin/skills/<name>/` | `~/.agents/skills/` |
+| Plugin | Inside an installed plugin | |
+
+The FAQ lists a different global folder, `~/.codeium/windsurf/skills/`. Since the docs disagree, `~/.agents/skills/` is the safe choice. The Customizations page says it's read globally, and other agents use it too.
+
+## How do you install skills in Windsurf?
+
+Pick one of two paths.
+
+### Install as a plugin with the Devin CLI
+
+1. Sign in, if you aren't already. The plugins page says "Managing plugins requires being signed in (`devin auth login`)."
+2. Run the install command with the skill's repo:
+
+   ```sh
+   devin plugins install ron-myers/pepper-me
+   ```
+
+3. Start a new session in Devin Desktop.
+
+By default the plugin is recorded in your Devin Cloud manifest, "so the same plugins load on every machine you sign in to." Pass `--local` to install on this machine only. A plugin's skills run as `/<plugin>:<skill>`, so Pepper Me becomes `/pepper-me:pepper-me`.
+
+### Copy the folder by hand
+
+1. Get the skill folder. For Pepper Me, clone the repo or download it from [GitHub](https://github.com/ron-myers/pepper-me).
+2. Copy the folder that holds `SKILL.md` into one of the paths above:
+
+   ```sh
+   mkdir -p ~/.agents/skills
+   cp -R pepper-me/skills/pepper-me ~/.agents/skills/
+   ```
+
+   For one project only, copy it into `.agents/skills/` or `.devin/skills/` in that workspace.
+3. Start a new session so the agent loads it.
+
+## How to check it worked
+
+Open the Customize page. The docs say you can open it "by clicking **Customize** in the agent sidebar," and it "has tabs for **Plugins**, **Skills**, **MCPs**, **Hooks**, **Rules**, and **Subagents**."
+
+1. Click **Customize** in the agent sidebar.
+2. Open the **Skills** tab for a copied folder, or the **Plugins** tab for a plugin.
+3. Check that `pepper-me` is listed.
+4. In a chat, type `/pepper-me` or describe a task that matches the skill.
+
+If it's missing, check that the folder name matches the skill's `name` and that `SKILL.md` sits directly inside it. From the terminal, `devin plugins list` shows plugins installed on this machine.
+
+## How do you run a skill in Windsurf?
+
+Two ways. Per the docs, "When your request matches a skill's description, the agent invokes the skill automatically." You can also type `/skill-name` "to make sure it is used."
+
+Pepper Me: skills that give your agent the context it needs. With it installed, `pepper me` and a task runs a short kickoff before the agent writes code. Where an agent has no documented question cards, Pepper Me asks numbered questions with lettered options instead:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add a CSV export to the reports page.' },
+    {
+      from: 'agent',
+      lines: [
+        '1. Who can export?',
+        '   a) Admins only (Recommended)',
+        '   b) Every signed-in user',
+        '2. Which columns?',
+        '   a) What the table shows (Recommended)',
+        '   b) Every field on the record',
+      ],
+    },
+    { from: 'you', text: '1a 2a' },
+  ]}
+/>
+
+That exchange is constructed to show the plain-text format, not recorded. In other agents the options can arrive as cards you tap.
+
+The [desktop install page](/install/desktop#windsurf-devin-desktop) has Pepper Me's steps for Devin Desktop alongside other apps, and the [pepper-me skill page](/skills/pepper-me) shows the full kickoff.
+
+## Can an admin block skills or plugins?
+
+Yes, for plugins. The plugins page says "an enterprise can disable CLI plugins for its members, in which case installed plugins aren't applied." The FAQ also says "Enterprise admins can deploy rules, skills, and hooks system-wide." If a plugin doesn't load on a work machine, ask your admin, or try the folder copy.
+
+For other agents, see [how to install skills in Cursor](/articles/install-skills-cursor) and [how to install agent skills in every major agent](/articles/install-agent-skills-every-agent). More install guides are in the [topic hub](/topics/install), and the one-line commands are in the [install section](/#install).
+
+## FAQ
+
+### Where are Windsurf skills stored?
+
+In .devin/skills/ or .agents/skills/ inside a workspace, or ~/.config/devin/skills/ or ~/.agents/skills/ for every project. Windsurf still reads the legacy .windsurf/skills/ folder in a workspace.
+
+### Do Windsurf skills still work after the Devin Desktop rename?
+
+Devin's FAQ says only the name and branding changed. The legacy .windsurf/skills/ workspace folder is still read.
+
+### How do I invoke a skill in Windsurf?
+
+Describe a task that matches the skill's description and the agent invokes it, or type /skill-name to make sure it's used. Plugin skills run as /plugin:skill.
