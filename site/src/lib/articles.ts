@@ -1308,6 +1308,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/request-contradicts-readme.mdx'),
   },
+  {
+    slug: 'rebrief-when-work-drifts',
+    title: "AI agent drifts off task? Run a short re-brief",
+    description:
+      "When an AI agent drifts off task, re-brief on the drift only: name it, check it against the brief, decide, and log it as a new version of the brief.",
+    topic: 'why-agents-go-wrong',
+    kind: 'guide',
+    query: "ai agent drifts off task",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Does a re-brief restart the interview?",
+        a: "No. Pepper Me runs one mild round on the drift only, then checks conflicts against the brief. Everything already settled stays settled.",
+      },
+      {
+        q: "Do earlier decisions get lost when the brief changes?",
+        a: "No. The old decision log stays, and new entries are appended. The skill never overwrites an earlier decision without logging the change.",
+      },
+      {
+        q: "How do I stop scope creep with an AI coding agent?",
+        a: "Write what's out of scope into the brief before work starts, and check new work against it when the agent widens the task. When something new comes up, decide on the spot: cut it, accept it or log it as a follow-up.",
+      },
+    ],
+    body: () => import('@/content/articles/rebrief-when-work-drifts.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
