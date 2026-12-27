@@ -1152,6 +1152,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/stale-context.mdx'),
   },
+  {
+    slug: 'spec-driven-development-ai-agents',
+    title: "Spec-driven development with AI: when it's worth it",
+    description:
+      "Spec-driven development with AI: what it is, the tools like Spec Kit and Kiro, when a spec slows you down, and how to size it from one line to a full spec.",
+    topic: 'briefing-agents',
+    kind: 'guide',
+    query: "spec driven development ai",
+    date: '2026-12-27',
+    skill: 'pepper-me',
+    faq: [
+      {
+        q: "Is a brief the same as a spec?",
+        a: "A brief is the short end of the same scale. It holds the intent: goal, audience, done and constraints. A full spec adds requirements, design and tasks. Small work needs only the brief.",
+      },
+      {
+        q: "Do spec tools like Spec Kit replace a brief?",
+        a: "They pick up where a brief stops. Spec Kit and Kiro turn intent into requirements, plans and tasks. A brief makes sure the intent is right before those steps start.",
+      },
+      {
+        q: "Who should write the spec, me or the agent?",
+        a: "The agent can draft it, and you approve it. Anthropic suggests having Claude interview you and write `SPEC.md`. Either way, the decisions in it should come from you.",
+      },
+    ],
+    body: () => import('@/content/articles/spec-driven-development-ai-agents.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
