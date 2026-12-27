@@ -1665,6 +1665,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-plugins-copilot-cli.mdx'),
   },
+  {
+    slug: 'install-skills-antigravity',
+    title: "Antigravity skills: where they live and how to install",
+    description:
+      "Antigravity skills live in .agents/skills/ or ~/.gemini/config/skills/. Copy a folder there or run agy plugin install, then check that the skill loaded.",
+    topic: 'install',
+    kind: 'install',
+    query: "antigravity skills",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Where are Antigravity skills stored?",
+        a: "In .agents/skills/ at the workspace root for one project. For every project, use ~/.gemini/config/skills/ or ~/.agents/skills/. The first wins when both hold a skill with the same name.",
+      },
+      {
+        q: "Do I need to restart Antigravity after adding a skill?",
+        a: "No. Antigravity rereads rules and skills before each turn, so a new skill applies to your next message. In the CLI, /skills reload refreshes the list.",
+      },
+      {
+        q: "What is agy?",
+        a: "The Antigravity CLI command. agy plugin install adds a plugin from the marketplace, a GitHub URL or a local folder, and agy plugin list shows what's installed.",
+      },
+    ],
+    body: () => import('@/content/articles/install-skills-antigravity.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

@@ -1,0 +1,124 @@
+Antigravity skills are folders with a `SKILL.md` inside. Put one in `.agents/skills/` in a workspace, or in `~/.gemini/config/skills/` or `~/.agents/skills/` for every project. Or install a plugin that bundles skills with `agy plugin install` and a GitHub URL. Antigravity picks a skill when your request matches its description, or you type `/skill-name`.
+
+The Antigravity steps below come from Google's docs: [Agent skills](https://antigravity.google/docs/skills), [Plugins](https://antigravity.google/docs/plugins), [Customization discovery](https://antigravity.google/docs/customization-discovery) and [Marketplace](https://antigravity.google/docs/marketplace), all checked December 2026. The Pepper Me details come from its repo. Pepper Me is the example throughout.
+
+## Where does Antigravity look for skills?
+
+In a workspace folder and two global folders. The skills page lists these for the Antigravity App and CLI:
+
+| Scope | Folder |
+|---|---|
+| Workspace | `<workspace-root>/.agents/skills/<skill-folder>/` |
+| Global | `~/.gemini/config/skills/<skill-folder>/` |
+| Global, shared with other tools | `~/.agents/skills/<skill-folder>/` |
+| From a plugin | Inside the installed plugin's `skills/` folder |
+
+The docs say `~/.gemini/config/skills/` "takes precedence over `~/.agents/skills/`" when both hold a skill. Antigravity still reads the older `.agent/skills` folder in a workspace. Each skill folder "must sit directly inside `skills/`," so nesting it one level deeper hides it.
+
+## What goes in an Antigravity skill?
+
+A folder with a `SKILL.md` file. The docs call skills "directory bundles containing a required `SKILL.md` file," with optional `references/`, `scripts/`, `examples/` and `resources/` folders. In the frontmatter, `description` is required. `name` is optional and "Defaults to the folder name if not provided."
+
+Write the description for the agent. It's what Antigravity reads to decide when the skill applies.
+
+## How do you install skills in Antigravity?
+
+Pick one of two paths. Both work in the Antigravity IDE and the Antigravity App.
+
+### Install as a plugin with agy
+
+1. Run the install command in a terminal with the repo URL:
+
+   ```sh
+   agy plugin install https://github.com/ron-myers/pepper-me
+   ```
+
+   That line is the Antigravity row in Pepper Me's README, word for word.
+2. Start a new conversation.
+
+`agy plugin install` takes a plugin name from the marketplace, a GitHub URL or a local folder. Marketplace installs need "an active `agy` sign-in session." The CLI stages plugins in `~/.gemini/config/plugins/<plugin_name>/`.
+
+Pepper Me's manifest sits in `.antigravity-plugin/plugin.json`, one of the places the docs say Antigravity looks. It names the plugin `pepper-me` and suggests two prompts, `pepper me` and `pepper me init`.
+
+### Copy the folder by hand
+
+1. Get the skill folder. For Pepper Me, clone the repo or download it from [GitHub](https://github.com/ron-myers/pepper-me).
+2. Copy the folder that holds `SKILL.md` into one of the skills folders:
+
+   ```sh
+   mkdir -p ~/.gemini/config/skills
+   cp -R pepper-me/skills/pepper-me ~/.gemini/config/skills/
+   ```
+
+   For one workspace only, copy it into `.agents/skills/` at the workspace root.
+3. Send your next message. The docs say "Antigravity rereads your rules and skills before each turn, so a new or edited file applies to your next message without a restart."
+
+## How to check it worked
+
+Look for the skill in the app or the CLI.
+
+1. In the Antigravity App, open **Settings > Projects > Customizations**. The docs say it shows "lists of **Skills**, **Rules**, **Plugins**, and **Custom Agents**."
+2. Check that `pepper-me` is listed.
+3. In the CLI, run `agy plugin list` for plugins, or type `/skills` in a session. The docs say `/skills` lists "the available skills, grouped by where they came from."
+4. Type `pepper me` and a task. Pepper Me should start its kickoff questions.
+
+If a skill you just edited doesn't show up in the CLI, run `/skills reload` or start a new conversation. If a skill in a repo stays blocked, check workspace trust. The docs say executable customizations in a repo "stay blocked in Restricted Mode until you trust every folder in the project."
+
+## How do you run a skill in Antigravity?
+
+Two ways. The docs say "You don't need to explicitly tell the agent to use a skill—it decides based on context." You can also "Type `/<skill-name>` in the message box to explicitly invoke a skill." The CLI turns each skill into a slash command unless the skill sets `disable-slash-command: true`.
+
+Pepper Me: skills that give your agent the context it needs. Antigravity's SDK lists an `ask_question` tool but documents no options schema, so Pepper Me's Antigravity note says to ask numbered questions with lettered options:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add a CSV export to the reports page.' },
+    {
+      from: 'agent',
+      lines: [
+        '1. Who can export?',
+        '   a) Admins only (Recommended)',
+        '   b) Every signed-in user',
+        '2. Which columns?',
+        '   a) What the table shows (Recommended)',
+        '   b) Every field on the record',
+      ],
+    },
+    { from: 'you', text: '1a 2a' },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as cards you tap. If a session does expose a structured question tool with options, Pepper Me may use it with the same options.
+
+Two more Antigravity details from the note. When `pepper-me-init` links `PROJECT.md`, it uses `AGENTS.md` in the workspace. Subagents run through `invoke_subagent`. Other-session lookup reads Claude Code transcripts, so it works in Claude Code only, and on Antigravity the skills use the repo and memory instead. The [pepper-me skill page](/skills/pepper-me) shows the full kickoff, and the [desktop install page](/install/desktop#antigravity) has Pepper Me's Antigravity steps alongside other apps.
+
+## What can an Antigravity plugin contain?
+
+More than skills. The plugins page says "A single plugin can bundle any combination of customization components." Those are skills, MCP servers, custom agents and subagents, rules, lifecycle hooks and, in the App, sidecars. A plugin is "a self-contained directory defined by a `plugin.json` manifest (or `.antigravity-plugin/plugin.json`)."
+
+To manage plugins from the terminal:
+
+| Action | Command |
+|---|---|
+| List | `agy plugin list` |
+| Turn off | `agy plugin disable <plugin_name>` |
+| Turn on | `agy plugin enable <plugin_name>` |
+| Uninstall | `agy plugin uninstall <plugin_name>` |
+
+In the App, **Plugins > Marketplace** lists published plugins, and you "Click **Add** to install the plugin." The docs say plugins installed in the App "automatically sync and appear in the Antigravity CLI's **Installed** tab."
+
+For other agents, see [how to install Gemini CLI extensions](/articles/install-extensions-gemini-cli) and [how to install Copilot CLI plugins](/articles/install-plugins-copilot-cli). More guides are in the [install topic hub](/topics/install), and every agent's one-line command is in the [install section](/#install).
+
+## FAQ
+
+### Where are Antigravity skills stored?
+
+In .agents/skills/ at the workspace root for one project. For every project, use ~/.gemini/config/skills/ or ~/.agents/skills/. The first wins when both hold a skill with the same name.
+
+### Do I need to restart Antigravity after adding a skill?
+
+No. Antigravity rereads rules and skills before each turn, so a new skill applies to your next message. In the CLI, /skills reload refreshes the list.
+
+### What is agy?
+
+The Antigravity CLI command. agy plugin install adds a plugin from the marketplace, a GitHub URL or a local folder, and agy plugin list shows what's installed.
