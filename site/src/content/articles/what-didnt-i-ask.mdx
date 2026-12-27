@@ -1,0 +1,83 @@
+The questions an AI should ask before starting a task cover why it matters, who it's for, what done looks like and the riskiest gap. Then comes one open question: "Is there anything I didn't ask that matters?" The structured ones only cover what the agent knew to ask. The last one catches what you know and didn't say.
+
+Use this line at the end of any request, with any agent:
+
+> Before you start: is there anything I didn't tell you that you'd need to know?
+
+Read the answer before the work starts.
+
+## What questions should AI ask before starting a task?
+
+Start with intent, then the gaps. A good pre-task interview covers:
+
+1. **Why it matters.** The goal behind the request.
+2. **Who it's for.** The audience, and what they'll do with the result.
+3. **What done looks like.** One line the agent can check.
+4. **The riskiest unknown.** The thing that costs the most if guessed wrong.
+5. **One open question at the end.** Anything missing or risky that the rest didn't cover.
+
+The first four match how Pepper Me's skill starts, with intent first. A mild run covers "Intent only plus the single riskiest unknown." The fifth is the subject of this piece. For how to get an agent to ask at all, see [how to make an AI agent ask questions before coding](/articles/make-ai-agent-ask-questions-before-coding).
+
+## Why isn't a structured interview enough?
+
+Because it only finds what it thought to look for. Structure keeps the agent from forgetting the audience or the done line. But the questions come from the agent's model of the task, and that model comes from what it can read.
+
+Some of what matters isn't written anywhere. A stakeholder hates carousels. The same feature shipped last year and got pulled. The demo is Thursday, not next month. You know those things, and they feel too obvious to mention, so you don't, until the result comes back wrong.
+
+It's the same reason a doctor ends with "Is there anything else?" The checklist covers the common cases. The open question covers yours.
+
+## What does the closing question look like?
+
+In Pepper Me it's one card after the last round. Pepper Me: skills that give your agent the context it needs. Per the [pepper-me skill](/skills/pepper-me)'s `SKILL.md`, it asks "Before I write the brief: anything missing or risky?" with two options:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Build the signup flow for the demo.' },
+    {
+      from: 'agent',
+      lines: ['Before I write the brief: anything missing or risky?'],
+      chips: [{ label: 'No, write the brief (Recommended)' }, { label: 'Yes' }],
+    },
+    { from: 'you', text: 'Yes. The demo is Thursday, not next month.' },
+  ]}
+/>
+
+The card's question and options are verbatim from `SKILL.md`. Your lines are constructed, and the rounds before the card are left out. Per the skill, a risk you name goes under Risks in the brief, and anything else goes where it fits. In other agents the options can arrive as a lettered list you answer in text.
+
+Two details make it work. The card comes last, after you've seen every question the agent did ask, so a gap stands out by contrast. And "No" is the recommended answer, so skipping it is one tap.
+
+`pepper me init` asks its own version before writing `PROJECT.md`: "Before I write it: anything missing or risky a new teammate should know?"
+
+## Should the agent ask it every round?
+
+Only when a wrong premise would be expensive. The `ask_what_i_missed` setting has three values, per the README:
+
+- **`end`** asks the closing card once, at any heat and rigor. It's the default, and the `standard` and `deep` presets use it.
+- **`every_round`** also asks "Anything I didn't ask that matters?" after each round except the last. The `audit` preset uses it.
+- **`off`** skips both. The `quick` preset uses it.
+
+Asking every round costs one tap per round. In return, a missing piece surfaces before the next round builds on it. If you say "go," "enough" or "write it," the skill skips the closing card and every catch-all card.
+
+## What can't a closing question find?
+
+What nobody knows. If neither you nor the agent knows a constraint exists, no question will surface it. The closing question helps with what you know and forgot to say.
+
+A one-tap "No" is also easy to tap without thinking. That's a deliberate trade. A closing question that forced an answer every time would get resented and switched off. Some people will skip it when they shouldn't.
+
+For when the agent should ask versus assume, see [questions or assumptions](/articles/questions-or-assumptions). For the done line the interview settles, see [definition of done for AI agent tasks](/articles/definition-of-done-ai-tasks). More on briefing is in the [topic hub](/topics/briefing-agents).
+
+To get the closing card in every brief, [install Pepper Me](/#install).
+
+## FAQ
+
+### What is the "What didn't I ask?" question?
+
+It's an open closing question at the end of an agent interview. It gives you a chance to add context the structured questions missed, such as a deadline, a past failure or a stakeholder's preference. In Pepper Me it's on by default and takes one tap to skip.
+
+### What should I ask an AI agent before it starts a task?
+
+Ask it to restate the goal and what done looks like, then ask: "Before you start: is there anything I didn't tell you that you'd need to know?" Read its answer before it writes anything.
+
+### How do I make Pepper Me ask it after every round?
+
+Set `ask_what_i_missed` to `every_round` in your config, or run the `audit` preset with `pepper me audit`.
