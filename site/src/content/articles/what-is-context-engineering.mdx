@@ -1,0 +1,97 @@
+Context engineering is deciding what an AI agent knows before it reads your request. That covers the current conversation, repo files such as README, AGENTS.md or CLAUDE.md, stored memory and earlier sessions. Prompt engineering shapes one message. Context engineering shapes everything around it, so the agent works from your real constraints instead of guessing them.
+
+This guide stays practical. It shows what a coding agent reads, in what order, and how to set that up in your own repo in an afternoon.
+
+## What is context engineering?
+
+It's the work of choosing what goes into the model's view, and what stays out. Anthropic's engineering team describes it as the set of strategies for curating and maintaining the best set of tokens during inference, including everything outside the prompt itself ([Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), Anthropic, September 29, 2025).
+
+The same post makes the key point: a model has a limited attention budget. So good context engineering means finding the smallest set of high-signal information that makes the outcome you want likely. The right context is usually less than you'd think.
+
+In plain terms, think of a new contractor on their first day. Hand them the whole filing cabinet and they'll miss the one memo that matters. Hand them the three pages that matter and they'll start in the right place.
+
+## What does a coding agent read before it starts a task?
+
+Four layers, from closest to furthest. Each one answers a different question about your work.
+
+| Layer | What it holds | Example |
+|---|---|---|
+| This session | What you've said so far, attachments and the task | "pepper me. I need a pricing page for the new plan." |
+| Repo docs | README, AGENTS.md, CLAUDE.md, PROJECT.md, manifests | AGENTS.md says to read PROJECT.md before starting work |
+| Memory | Stored facts about you, your projects and preferences | A saved preference for blunt code review |
+| Other sessions | Your recent messages in other chats | The decision you made in yesterday's session |
+
+The session tells the agent what you want now. The repo tells it how this project works. Memory tells it how you like to work. Other sessions fill in decisions you made somewhere else.
+
+Coding agents also pull files as they go instead of loading everything up front. Anthropic's post calls this a "just in time" approach. The agent keeps lightweight pointers, like file paths, and reads a file when it needs it.
+
+## In what order should an agent read its context?
+
+Closest and most settled first. Pepper Me follows this order before it asks you anything:
+
+1. **This session.** Everything you've said, plus the task.
+2. **PROJECT.md**, if it exists. Its settled facts count as known, and its open items become candidate questions.
+3. **Repo files.** The README, manifests and any files listed in the config.
+4. **Memory.** Stored context about you and your projects.
+5. **Other sessions,** if you turn them on. These arrive from the second round of questions on.
+
+The rule behind the order: never ask a question the context already answers. If PROJECT.md says the audience is existing customers, the agent shouldn't ask who the page is for.
+
+Other-session lookup reads Claude Code transcripts, so it works only in Claude Code. It's off by default and reads your messages only, never the agent's replies.
+
+## How is context engineering different from prompt engineering?
+
+Prompt engineering is how you phrase one request. Context engineering is what the agent already knows when that request arrives.
+
+| What | Prompt engineering | Context engineering |
+|---|---|---|
+| Scope | One message | Everything the model sees |
+| Lasts | One task | Every session, until you change it |
+| Lives in | Your prompt | Files, memory, tools, history |
+| Fixes | A vague request | An agent that starts cold every time |
+
+You need both. A sharp prompt on top of a stale CLAUDE.md still gets you work aimed at last month's project. For the prompt side, see [how to write a prompt for a coding agent](/articles/how-to-write-a-task-prompt-for-a-coding-agent).
+
+## Is context engineering the same as RAG?
+
+RAG is one technique inside it. Retrieval-augmented generation fetches documents and adds them to the model's view. Context engineering also decides which instructions load every session, what gets saved to memory, what to drop from a long conversation and when to start fresh.
+
+Coding agents lean on a lighter kind of retrieval. Instead of a vector search over everything, they read files by path when a task needs them.
+
+## How do you start doing context engineering on your own repo?
+
+Start with one file the agent reads every session, keep it short and make every line true. Then build out from there.
+
+1. **Write a project file.** One page: what the project is for, the commands, the conventions, what never to do. `pepper me init` writes it for you as `PROJECT.md` by reading your repo and asking only what it can't find. Every fact keeps its source.
+2. **Point your agent at it.** Add a line to CLAUDE.md or AGENTS.md telling the agent to read it. That's what this repo's AGENTS.md does.
+3. **Keep it short.** The Claude Code docs suggest under 200 lines per CLAUDE.md, because longer files reduce adherence ([Claude Code memory docs](https://code.claude.com/docs/en/memory), checked December 2026).
+4. **Remove contradictions.** Two files that disagree make the agent pick one. See [why Claude ignores your instructions](/articles/why-ai-agent-ignores-instructions).
+5. **Brief each task.** The project file covers what's always true. A short brief covers what's true for this task. `pepper me` runs that conversation and saves the brief.
+
+Pepper Me: skills that give your agent the context it needs. `pepper me init` handles the project layer once. `pepper me` handles the task layer each time. See the [pepper-me-init skill page](/skills/pepper-me-init) for what it reads and writes.
+
+## How do you try it?
+
+One command installs the skills in Claude Code, Codex, Cursor and other agents:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+The Claude Code plugin, other agents and desktop apps are under [Install](/#install). Then run `pepper me init` in your repo.
+
+More on this topic in [Context engineering](/topics/context-engineering).
+
+## FAQ
+
+### Is context engineering only for developers?
+
+No. Anyone who works with an agent across more than one session does it, whether they call it that or not. A saved style guide for a writing assistant is context engineering too.
+
+### Does a bigger context window remove the need for context engineering?
+
+No. A bigger window lets you load more, but the model still has a limited attention budget. The goal stays the same: the smallest set of information that gets the result you want.
+
+### Where should I start if I have no context files yet?
+
+Write one short project file and point your agent at it from CLAUDE.md or AGENTS.md. `pepper me init` writes that file for you by reading your repo and asking only about the gaps.
