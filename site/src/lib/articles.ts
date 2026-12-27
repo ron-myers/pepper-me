@@ -2192,6 +2192,32 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/what-is-a-vague-prompt.mdx'),
   },
+  {
+    slug: 'project-md-template',
+    title: "PROJECT.md template for AI agents, sections explained",
+    description:
+      "A copyable PROJECT.md template for AI agents with purpose, commands, rules, open items and decisions, plus the version header, pointer block and an example.",
+    topic: 'context-files',
+    kind: 'template',
+    query: "project.md template",
+    date: '2026-12-27',
+    skill: 'pepper-me-init',
+    faq: [
+      {
+        q: "Do I need every section in the template?",
+        a: "No. Delete any section you can't fill. An empty heading tells the agent nothing, and the pepper-me-init skill drops them too.",
+      },
+      {
+        q: "Can I use this template without Pepper Me?",
+        a: "Yes. It's plain Markdown. Fill it by hand and add the pointer block to AGENTS.md or CLAUDE.md yourself.",
+      },
+      {
+        q: "How often should I update PROJECT.md?",
+        a: "Whenever something is decided or changes. Add a Decisions row, bump the version and date, and move answered open items out of the list.",
+      },
+    ],
+    body: () => import('@/content/articles/project-md-template.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

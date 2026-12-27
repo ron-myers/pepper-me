@@ -1,0 +1,138 @@
+This PROJECT.md template gives an AI agent your project's purpose, commands, rules, open questions and decisions in one file. Copy the block below into `PROJECT.md` at your repo root, fill each section and delete any that stay empty. Then add a three-line pointer to AGENTS.md or CLAUDE.md so agents read it. `pepper me init` can write it for you.
+
+The format is the one Pepper Me's `pepper-me-init` skill writes, including its version header.
+
+## What does the PROJECT.md template look like?
+
+```md
+---
+pepper_context: v1
+version: 1
+created: 2026-12-27
+updated: 2026-12-27
+heat: medium
+status: draft
+---
+
+# <Project name>
+
+## Purpose
+<What this is for and what winning looks like, in 2 to 4 lines.>
+
+## Users
+- <Who, and in what situation>
+
+## Stack and commands
+| Task | Command |
+|---|---|
+| Install | `...` |
+| Dev | `...` |
+| Build | `...` |
+| Test | `...` |
+| Lint | `...` |
+
+## Conventions
+- <Rule a new teammate would otherwise break>
+
+## Constraints
+- <Hard limit, with the reason>
+
+## Never do
+- <Thing agents must not do, with the reason>
+
+## Verification
+<What "done" means here. Which command proves it.>
+
+## Working agreements
+- <When to ask, scope of changes, commit and PR habits>
+
+## Unconfirmed
+- <Fact you believe but haven't checked> (source: <file>)
+
+## Open items
+- [ ] <Unknown or conflict> (open since <date>, source: <file or "asked, skipped">)
+
+## Decisions
+| # | Date | Decision | Answer | Source |
+|---|------|----------|--------|--------|
+```
+
+## What goes in each section?
+
+Write for an agent starting cold. Prefer exact commands, paths and names over description, and keep the file under about 150 lines.
+
+- **Header.** `pepper_context` is the format version, so leave it alone. Bump `version` and `updated` each time you revise the file. `status` turns to `approved` once you've signed off.
+- **Purpose and Users.** The few lines an agent uses to break ties. Say who it's for and what winning means.
+- **Stack and commands.** Real commands, since agents run what they find here.
+- **Conventions, Constraints and Never do.** Only the rules you'd catch in review, each with its reason, so the agent can spot near misses.
+- **Verification and Working agreements.** What has to pass before the agent calls it done, and when it should stop and ask.
+- **Unconfirmed.** Things you think are true but haven't checked, each with a source. Agents should verify these before relying on them.
+- **Open items.** What nobody has decided yet. The pointer below tells agents to ask instead of guessing.
+- **Decisions.** A dated log. When an open item gets answered, remove its checkbox and add a row. Never rewrite an old row. If an answer changes, add a new row that says "changed from #N".
+
+For more on each section, see the [AGENTS.md template](/articles/agents-md-template), which uses the same sections without the header.
+
+## How do agents find PROJECT.md?
+
+Through a pointer. Agents load AGENTS.md, CLAUDE.md or GEMINI.md on their own. Add this block to the end of whichever your agents read:
+
+```md
+<!-- pepper-me-init:start -->
+Read `PROJECT.md` before starting work. It holds this project's purpose, commands, conventions and open questions. Items under "Open items" are unresolved: ask the user instead of guessing.
+<!-- pepper-me-init:end -->
+```
+
+For when to split context this way, see [PROJECT.md vs AGENTS.md](/articles/project-md-vs-agents-md).
+
+## What does a filled-in PROJECT.md look like?
+
+Here are a few real lines from this repo's own PROJECT.md:
+
+```md
+## Never do
+- Push to `stable` directly. Work on a branch and open a PR.
+- Edit any `SKILL.md` without asking first, whatever the task. Skill wording is the product.
+
+## Decisions
+| # | Date | Decision | Answer | Source |
+|---|------|----------|--------|--------|
+| 1 | 2026-11-27 | What winning means | Adoption by other developers | asked |
+| 2 | 2026-11-27 | Target platforms | Claude Code | asked |
+```
+
+## Can an agent write PROJECT.md for you?
+
+Yes. `pepper me init` reads the repo first, asks only what the repo can't answer, shows you the file and writes it after you approve. Then it offers to add the pointer:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me init' },
+    {
+      from: 'agent',
+      lines: ['PROJECT.md is written.'],
+      chips: [
+        { label: 'Add a pointer to PROJECT.md in AGENTS.md', recommended: true },
+        { label: 'No, I\u2019ll do it' },
+        { label: 'Never ask again' },
+      ],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format, using the pointer options the skill defines. In other agents the options can arrive as a lettered list you answer in text.
+
+Pepper Me: skills that give your agent the context it needs. Install it from the [install section](/#install), read the [pepper-me-init skill page](/skills/pepper-me-init) or browse the [context files hub](/topics/context-files).
+
+## FAQ
+
+### Do I need every section in the template?
+
+No. Delete any section you can't fill. An empty heading tells the agent nothing, and the pepper-me-init skill drops them too.
+
+### Can I use this template without Pepper Me?
+
+Yes. It's plain Markdown. Fill it by hand and add the pointer block to AGENTS.md or CLAUDE.md yourself.
+
+### How often should I update PROJECT.md?
+
+Whenever something is decided or changes. Add a Decisions row, bump the version and date, and move answered open items out of the list.
