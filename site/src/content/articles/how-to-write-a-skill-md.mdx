@@ -1,0 +1,167 @@
+To write a SKILL.md agents follow, start with two frontmatter fields, `name` and `description`, and put the triggers in the description. Then write the body as short bullets, one behavior each. Give every option a default. Swap judgment words for conditions the agent can check. Add a red-flags table for the shortcuts it will try.
+
+Every rule here comes from a change we made to Pepper Me's own skills, with the release that shipped it. The before and after text is from the git history.
+
+## What goes in a SKILL.md file?
+
+A SKILL.md is a Markdown file with YAML frontmatter on top and instructions below. The [Agent Skills specification](https://agentskills.io/specification) (checked December 2026) requires two fields. `name` is up to 64 lowercase letters, numbers and hyphens, and must match the folder name. `description` is up to 1,024 characters and says what the skill does and when to use it.
+
+The body is plain Markdown with no required structure. Supporting files go next to it, in folders such as `references/` or `scripts/`.
+
+In Claude Code, a project skill lives at `.claude/skills/<skill-name>/SKILL.md`, and the folder name, or the `name` field when you set one, becomes the command you type ([Claude Code skills docs](https://code.claude.com/docs/en/skills), checked December 2026). The same docs say the description helps Claude decide when to load the skill on its own.
+
+## What should a SKILL.md description say?
+
+Say when to use the skill, in the words a user would type. The spec asks for what the skill does and when to use it. A few words of what are fine. Keep the steps of the workflow out of it. The description is loaded for every skill at startup, and the body is loaded only when the skill runs, per the spec's section on progressive disclosure.
+
+We learned this in release 0.2.1. Our description used to summarize the workflow:
+
+```text
+Pepper the user with clarifying questions through AskUserQuestion to capture intent and context before work starts, then write a scalable brief. Use when the user says "pepper me", ...
+```
+
+We cut it to triggers only:
+
+```text
+Use when the user says "pepper me", asks to be interviewed before a task, or wants to clarify intent first. Not for "pepper me init" or "pepper init", which belong to the pepper-me-init skill.
+```
+
+The changelog gives the reason: "so agents read the skill body instead of a workflow summary." A summary in the description is a shortcut. An agent that has read it may act on it and skip the real steps.
+
+The "Not for" line matters when skills sit side by side. Pepper Me ships four skills, and three of their triggers start with "pepper me". The pepper-me description names the triggers that belong to its siblings, so the agent picks the right one.
+
+## How long should a SKILL.md be?
+
+Short enough that every line gets read. The spec recommends keeping the main file under 500 lines and the body under about 5,000 tokens. Move detailed reference material into separate files the skill reads when it needs them.
+
+Our two largest skills are 259 and 288 lines. Defaults, tones, round mechanics and red flags that both skills use sit in `references/shared.md`, and each SKILL.md tells the agent to read it first. Agent-specific notes sit in files such as `references/codex-tools.md`, read only by that agent.
+
+## Why do agents skip parts of a skill?
+
+A common cause is a bullet that holds several rules. The agent may follow the first and drop the rest. A paragraph of nuance has the same problem, because the agent can take the gist and move on.
+
+Our [CONTRIBUTING.md](https://github.com/ron-myers/pepper-me/blob/stable/CONTRIBUTING.md) has a three-line style list for every skill change:
+
+```text
+- Plain language, short sentences
+- One behavior per bullet
+- Every option has a default
+```
+
+One behavior per bullet gives each rule its own line to obey or break. When a run goes wrong, you can point at the line it broke. The same style works in context files, as the [CLAUDE.md best practices](/articles/claude-md-best-practices) piece shows, and it helps with [why agents ignore instructions](/articles/why-ai-agent-ignores-instructions) in general.
+
+## How do you word instructions an agent can check?
+
+Replace every judgment word with a condition the agent can observe. "Low stakes", "minor" and "skim" each ask the agent to judge. A condition gives it a test with a yes or no answer.
+
+Release 0.2.3 did this across both skills. Each row below is a real before and after:
+
+| Before (judgment) | After (condition) |
+|---|---|
+| Offer "You decide" on low-stakes calls. | Offer "You decide" when a wrong answer can be changed in one edit. |
+| Skim. Do not read the whole repo. | Read only the sources listed above. Read nothing else unless the user names it. |
+| **Soft:** tension, ambiguity, or a minor mismatch. | **Soft:** tension, ambiguity, or a mismatch that does not change the work. |
+| Versions only when they matter. | Versions only when a manifest or lockfile pins one. |
+| Don't block on slow lookups. | Build the reflection and ask round 1 from this session, the repo and memory only. |
+
+The test for a good condition: two different agents reading the same session would reach the same answer.
+
+## Should every option in a skill have a default?
+
+Yes. An option with no default leaves the agent to pick one, and it may pick differently each run. A default makes the skill behave the same way until someone changes a setting on purpose.
+
+Pepper Me's interview skill lists its own defaults in the step that loads config, and the shared ones in `references/shared.md`. Each line names the value and what the other values do:
+
+```text
+- hooks.ask_mode: nudge (`block` holds the first question per session)
+- hooks.stop: true (`false` turns the Stop hook off)
+```
+
+Our contributing rules also say a new option goes in three places at once: `config.example.json`, the defaults list and the README.
+
+## What is a red-flags table, and why add one?
+
+A red-flags table lists the excuses an agent will tell itself to skip a step, each paired with the rule that answers it. It catches shortcuts before they happen, in the agent's own words.
+
+We added one in release 0.2.2, with a hard gate above it: do not start the task until the brief has `status: approved`. Three rows from the current table:
+
+| Thought | Reality |
+|---|---|
+| "The task is small, skip the interview." | Task size does not decide whether to ask. Run a mild round. |
+| "The user sounds impatient, I'll start." | Only "go", "enough" or "write it" stops the questions. |
+| "This conflict is minor, I'll pick one." | Hard conflicts get a card. Soft ones get logged. Never pick silently. |
+
+Write each row from a real slip you saw in a session. Then the table covers the shortcuts your agent actually takes.
+
+## How do you test a skill before you ship it?
+
+Run it in a real session and keep the transcript. Our contributing guide asks for a short transcript or brief in every pull request that changes a skill.
+
+For the file format, the spec points to a reference validator:
+
+```sh
+skills-ref validate ./my-skill
+```
+
+It checks the frontmatter and naming rules. It can't tell you whether the agent follows the body. Only a session can.
+
+## What does a starter SKILL.md look like?
+
+Here's a skeleton that follows every rule above. Replace the angle brackets.
+
+```md
+---
+name: <skill-name>
+description: Use when the user says "<trigger>", or asks to <job>. Not for "<other trigger>", which belongs to <other-skill>.
+---
+
+# <Skill name>
+
+<One sentence on what this skill does and where it ends.>
+
+## 0. Load settings
+- Read `.<skill-name>/config.json` if it exists.
+- If it doesn't, use these defaults:
+  - <option>: <default> (`<other value>` does <what>)
+
+## 1. <First step>
+- <One behavior.>
+- <One behavior, with a condition the agent can check.>
+
+## 2. <Next step>
+- <One behavior.>
+
+## Red flags
+
+Do not <final action> until <observable gate>.
+
+| Thought | Reality |
+|---|---|
+| "<shortcut the agent will try>" | <the rule that answers it> |
+```
+
+## Where can you see these rules in a real skill?
+
+Pepper Me: skills that give your agent the context it needs. Its interview skill, pepper-me, follows every rule above. You can read how it behaves on the [pepper-me skill page](/skills/pepper-me) or read the file in the repo. The [agent skills hub](/topics/agent-skills) collects more on writing and choosing skills.
+
+To install them and see how they behave in a session:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+Other ways to install are in the [install section](/#install).
+
+## FAQ
+
+### Should a SKILL.md description summarize the workflow?
+
+No. Put the triggers in it and keep the steps in the body. In release 0.2.1 we cut our descriptions to triggers only, so agents read the skill body instead of acting on a summary.
+
+### How long should a SKILL.md be?
+
+The Agent Skills spec recommends under 500 lines and about 5,000 tokens for the body. Move reference material into separate files the skill reads when it needs them.
+
+### Can a skill have settings?
+
+Yes. Give every option a default and list the defaults in the skill, so it behaves the same way until someone changes a setting on purpose.

@@ -352,6 +352,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/questions-or-assumptions.mdx'),
   },
+  {
+    slug: 'how-to-write-a-skill-md',
+    title: 'How to write a SKILL.md agents actually follow',
+    description:
+      "How to write a SKILL.md agents follow: triggers in the description, one behavior per bullet, a default for every option and a red-flags table for shortcuts.",
+    topic: 'agent-skills',
+    kind: 'guide',
+    query: 'how to write a SKILL.md',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Should a SKILL.md description summarize the workflow?",
+        a: "No. Put the triggers in it and keep the steps in the body. In release 0.2.1 we cut our descriptions to triggers only, so agents read the skill body instead of acting on a summary.",
+      },
+      {
+        q: "How long should a SKILL.md be?",
+        a: "The Agent Skills spec recommends under 500 lines and about 5,000 tokens for the body. Move reference material into separate files the skill reads when it needs them.",
+      },
+      {
+        q: "Can a skill have settings?",
+        a: "Yes. Give every option a default and list the defaults in the skill, so it behaves the same way until someone changes a setting on purpose.",
+      },
+    ],
+    body: () => import('@/content/articles/how-to-write-a-skill-md.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
