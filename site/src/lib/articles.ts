@@ -502,6 +502,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/claude-desktop-code-tab-skills.mdx'),
   },
+  {
+    slug: 'add-skills-to-chatgpt',
+    title: "How to add skills to ChatGPT",
+    description:
+      "How to add skills to ChatGPT: upload from Plugins > Skills, wait for the scan, then use the skill with @. Covers plan limits, admin settings and Codex.",
+    topic: 'install',
+    kind: 'install',
+    query: 'how to add skills to chatgpt',
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Can I add custom skills to ChatGPT?",
+        a: "Yes, on eligible ChatGPT Business, Enterprise, Healthcare and Edu plans. Go to **Plugins**, open the **Skills** tab, select **Add**, then **Upload from your computer**. ChatGPT scans the skill before it becomes available.",
+      },
+      {
+        q: "Does ChatGPT Plus have skills?",
+        a: "OpenAI's help page lists skills for Business, Enterprise, Healthcare and Edu users and doesn't mention Plus or Free. Codex in the ChatGPT desktop app reads skill folders from your disk, and OpenAI's Codex skills docs don't tie that to a plan.",
+      },
+      {
+        q: "How do I use a skill in ChatGPT?",
+        a: "Type `@` in a chat and pick the skill, or describe a task that matches the skill's description and ChatGPT can choose it on its own.",
+      },
+    ],
+    body: () => import('@/content/articles/add-skills-to-chatgpt.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
