@@ -1,0 +1,148 @@
+There are three ways to install skills in Claude Code. Run `npx skills add <owner/repo>` from your project. Add a plugin from inside a session with `/plugin marketplace add` and `/plugin install`. Or copy a skill folder into `~/.claude/skills/` yourself. Then run `/skills` in a session to check it loaded.
+
+Every step below is from Anthropic's [Claude Code skills docs](https://code.claude.com/docs/en/skills) and [plugin docs](https://code.claude.com/docs/en/discover-plugins), and the [skills CLI README](https://github.com/vercel-labs/skills), all checked December 2026. Pepper Me is the example throughout.
+
+## Which install method should you use?
+
+Pick by where you want the skill and what else you need. The skills CLI is the fastest. A plugin can bring more than skills. A manual copy needs no tools at all.
+
+| Method | Where the skill lands | Pick it when |
+|---|---|---|
+| `npx skills add` | The project's `.claude/skills/`, or `~/.claude/skills/` with `-g` | You want one command that also works for other agents |
+| Plugin | Every project, at user scope by default | The skill ships as a plugin with hooks or extra parts |
+| Manual copy | Wherever you copy it | You want to read the files first, or can't run Node |
+
+For Pepper Me, the plugin adds one thing the other two don't: the prompt check, which asks one question when you press Enter on a vague prompt. It runs only in Claude Code. See [how the prompt check works](/articles/prompt-check-claude-code).
+
+## Where does Claude Code look for skills?
+
+Claude Code loads a skill from a folder that holds a `SKILL.md`. Where the folder sits decides which sessions see it.
+
+| Location | Path | Loads in |
+|---|---|---|
+| Personal | `~/.claude/skills/<skill-name>/SKILL.md` | All your projects on this machine |
+| Project | `.claude/skills/<skill-name>/SKILL.md` | Sessions in this repository. Commit it to share with your team |
+| Plugin | `<plugin>/skills/<skill-name>/SKILL.md` | Wherever the plugin is enabled, as `/plugin-name:skill-name` |
+
+The docs list more locations, such as enterprise skills and skills in nested folders. If the same name exists in two places, the personal skill wins over the project one.
+
+## How do you install a skill with npx skills add?
+
+The skills CLI needs Node.js 22.20 or later. It installs to the current project by default.
+
+1. Open a terminal in your project folder.
+2. Run the add command with the skill's repo:
+
+   ```sh
+   npx skills add ron-myers/pepper-me
+   ```
+
+3. Answer its prompts. The default run is interactive.
+4. Start Claude Code in the same folder.
+
+To install for every project on your machine instead, pass `-g`:
+
+```sh
+npx skills add ron-myers/pepper-me -g
+```
+
+For Claude Code, the CLI puts project skills in `.claude/skills/` and user-wide skills in `~/.claude/skills/`. Later, `npx skills update` updates them and `npx skills remove` takes them out.
+
+## How do you install a skill as a Claude Code plugin?
+
+Add the marketplace once, then install the plugin from it. Both are slash commands you type in a Claude Code session. From your shell, `claude plugin marketplace add` and `claude plugin install` do the same.
+
+1. Start Claude Code with `claude`.
+2. Add the marketplace:
+
+   ```text
+   /plugin marketplace add ron-myers/pepper-me
+   ```
+
+3. Install the plugin:
+
+   ```text
+   /plugin install pepper-me@pepper-me
+   ```
+
+4. Start a new session, or run `/reload-plugins` in the open one.
+
+Plugins install at user scope by default, so you get them in every project. Plugin skills are namespaced. Pepper Me's interview skill runs as `/pepper-me:pepper-me`. In a local session, the terminal, the desktop app and the VS Code extension read the same settings, so a plugin installed at user scope in one is there in the others.
+
+## How do you install a skill manually?
+
+Copy the skill's whole folder into a skills directory. Keep the folder intact, because a skill can read files next to its `SKILL.md`. Pepper Me's interview skill reads `references/shared.md` from its own folder, for example.
+
+1. Clone the repo, or download it.
+2. Copy the folder you want into `~/.claude/skills/` for every project, or `.claude/skills/` for one:
+
+   ```sh
+   git clone https://github.com/ron-myers/pepper-me.git
+   mkdir -p ~/.claude/skills
+   cp -r pepper-me/skills/pepper-me ~/.claude/skills/
+   ```
+
+3. Repeat for each skill you want. Pepper Me keeps each one in its own folder under `skills/`.
+
+Claude Code watches these folders, so it picks up a new skill in the session you have open.
+
+## How to check it worked
+
+Run `/skills` in a Claude Code session. Your skill should be in the list. The list leaves out the skills that come with Claude Code, so anything there came from you or a plugin.
+
+Then use the skill. You can type its command, such as `/pepper-me`, or say the words its description lists. For Pepper Me, type `pepper me` with a task:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+If the agent reads your request back like this before it asks anything, the skill is running. This exchange is the opening of the transcript in Pepper Me's README.
+
+## Why isn't my skill showing in Claude Code?
+
+Check these in order:
+
+1. **The session hasn't seen it yet.** Run `/reload-skills`. For a plugin, run `/reload-plugins` or start a new session.
+2. **It's in another project.** `npx skills add` installs to the current project unless you pass `-g`. Run it from the right folder, or install again with `-g`.
+3. **The folder is in the wrong place.** Claude Code looks for `.claude/skills/<skill-name>/SKILL.md`. A `SKILL.md` placed directly in `.claude/skills/`, with no folder of its own, doesn't match that path.
+4. **It's in a subfolder of your project.** Skills in a `.claude/skills/` below where you started Claude Code load only once Claude reads or edits a file there.
+5. **The name is reserved.** Folders named `synced` or `anthropic-skills` don't load outside a plugin.
+6. **You're in a cloud or Cowork session.** Those don't read `~/.claude/skills/` on your machine. Enable the skill for your claude.ai account, or commit it to the repo's `.claude/skills/`.
+
+If the skill shows in `/skills` but never starts on its own, look at its description first. Claude uses it to decide when to load the skill. See [how to write a SKILL.md agents follow](/articles/how-to-write-a-skill-md).
+
+## What can you do after Pepper Me is installed?
+
+Pepper Me: skills that give your agent the context it needs. Once it's installed, try it on your next task:
+
+- `pepper me` runs a kickoff for one task and ends with a brief you approve. See the [pepper-me skill page](/skills/pepper-me).
+- `pepper me init` interviews you once and writes `PROJECT.md`, so later sessions start with your project's context.
+
+For a walkthrough of the kickoff, see [how to make Claude ask clarifying questions before it codes](/articles/make-ai-agent-ask-questions-before-coding). To install in Claude Desktop, ChatGPT or an IDE, see the [desktop install guide](/install/desktop). Every other agent's command is in the [install section](/#install), and more guides are in the [install hub](/topics/install).
+
+## FAQ
+
+### Where are Claude Code skills stored?
+
+Personal skills live in `~/.claude/skills/<skill-name>/SKILL.md` and load in every project. Project skills live in `.claude/skills/<skill-name>/SKILL.md` inside the repo. Plugin skills live inside the plugin's own `skills/` folder.
+
+### Do I need to restart Claude Code after installing a skill?
+
+Usually not. Claude Code watches the skills folders and picks up changes in the open session. If a new skill doesn't appear, run `/reload-skills`. For a plugin, run `/reload-plugins` or start a new session.
+
+### Should I use npx skills add or the plugin?
+
+Use `npx skills add` for one command that works across agents. Use the plugin when it carries more than skills. For Pepper Me, only the plugin includes the prompt check.
