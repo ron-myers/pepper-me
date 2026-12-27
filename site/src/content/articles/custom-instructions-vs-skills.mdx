@@ -1,0 +1,96 @@
+Custom instructions vs skills comes down to when they load. Custom instructions apply to every chat, so they suit standing preferences like tone, role and format. A skill is a folder of instructions the assistant loads only when a task needs it, so it suits a specific workflow. Anthropic says skills are "task-specific and only load when relevant."
+
+| Question | Custom instructions | Skills |
+|---|---|---|
+| When they load | Every chat | Only when the task matches |
+| Best for | Tone, role, format, things about you | A repeatable workflow with steps |
+| Size | A few thousand characters | A `SKILL.md` plus supporting files |
+| Where you set them | Settings | A skills page, as an uploaded folder |
+| Portable | Tied to one app | Open format, used by many agents |
+
+The details below come from OpenAI's [Custom instructions](https://help.openai.com/en/articles/8096356-custom-instructions-for-chatgpt) and [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), Anthropic's [personalization features](https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features) and [What are skills?](https://support.claude.com/en/articles/12512176-what-are-skills), all checked December 2026, and Anthropic's [Agent Skills engineering post](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) from October 16, 2025.
+
+## What are custom instructions?
+
+Standing notes the assistant reads in every chat. OpenAI says "Custom instructions allow you to share anything you'd like ChatGPT to consider in its response." Claude calls them instructions, and its help center says "Any instructions you add here will be applied to all of your conversations with Claude."
+
+Both apps put them in settings:
+
+- **ChatGPT.** On web and desktop, **Settings > Personalization**, then **Custom instructions**. OpenAI says they're "available on all plans on Web, Desktop, iOS, and Android." Free and Go users get 1,500 characters. Paid plans get 5,000.
+- **Claude.** Click your initials, then **Settings > Your Claude**. Claude Projects add a second layer: project instructions "only apply to chats within that project."
+
+## What are skills?
+
+Folders of instructions an assistant loads for one kind of task. OpenAI calls them "reusable, shareable workflows that help ChatGPT complete specific tasks more consistently." Anthropic says Claude "reviews available skills, loads relevant ones, and applies their instructions."
+
+The loading is the key difference. Anthropic's engineering post explains it: "At startup, the agent pre-loads the `name` and `description` of every installed skill into its system prompt." Only when "Claude thinks the skill is relevant to the current task" does it read the full `SKILL.md`. So a long skill costs almost nothing until it's used.
+
+Skills are folders with a `SKILL.md`, in the open Agent Skills format. The same folder works in ChatGPT, Claude, Claude Code, Codex, Cursor and many other agents. See [what agent skills are](/articles/what-are-agent-skills) for the format.
+
+## When should you use custom instructions?
+
+For things that are true in every chat. Good fits:
+
+- Your role and what you work on
+- Tone and length you prefer
+- Formatting habits, like "use tables for comparisons"
+- Words or styles to avoid
+
+Keep them short. Every line rides along in every chat, including the ones where it doesn't matter.
+
+## When should you use a skill?
+
+For a workflow you repeat that needs more than a sentence. Good fits:
+
+- A process with steps, like a kickoff, a review checklist or a report format
+- Anything with templates or reference files
+- Instructions that would crowd your custom instructions if you put them there
+
+Anthropic's own rule of thumb is in its help center: "Custom instructions apply broadly to all your conversations. Skills are task-specific and only load when relevant, making them better for specialized workflows." The same page contrasts skills with Projects, which "provide static background knowledge that's always loaded."
+
+## Which plans have skills?
+
+It depends on the app. Anthropic says "Skills are available for users on Free, Pro, Max, Ultra, Team, and Enterprise plans," with code execution turned on. OpenAI lists skills for "eligible ChatGPT Business, Enterprise, Healthcare, and Edu users, subject to workspace settings and product availability." Custom instructions are on every plan in both.
+
+Step-by-step uploads are in [how to add skills to ChatGPT](/articles/add-skills-to-chatgpt) and [how to add skills to Claude Desktop](/articles/add-skills-to-claude-desktop).
+
+## What does a skill do that instructions can't?
+
+Carry a full process. Custom instructions can say "ask me clarifying questions before you start." A skill can say how many, in what order, what to check and what to write at the end. Pepper Me: skills that give your agent the context it needs. Its `pepper-me` skill runs a short kickoff before a task, asks questions in rounds, checks answers against each other and writes a brief you approve:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Write the launch email for our new pricing.' },
+    {
+      from: 'agent',
+      lines: ['Who is this email for?'],
+      chips: [{ label: 'Current customers (Recommended)' }, { label: 'Everyone on the list' }, { label: 'Trial users only' }],
+    },
+    { from: 'you', text: 'Current customers (Recommended)' },
+    {
+      from: 'agent',
+      lines: ['What should a reader do after reading it?'],
+      chips: [{ label: 'Review their new plan (Recommended)' }, { label: 'Upgrade now' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as a lettered list you answer in text.
+
+A line in custom instructions would fire in every chat, including quick ones where you don't want questions. As a skill, it runs when you say `pepper me` or when the task calls for it. We go deeper on that trade-off in [a clarifying-questions prompt vs a skill](/articles/clarifying-questions-prompt-vs-skill). The [pepper-me skill page](/skills/pepper-me) shows the full kickoff.
+
+More on skills is in the [agent skills topic hub](/topics/agent-skills), and every install command is in the [install section](/#install).
+
+## FAQ
+
+### Can I use custom instructions and skills together?
+
+Yes. Put standing preferences in custom instructions and repeatable workflows in skills. The instructions apply to every chat, and a skill adds its steps only when the task needs it.
+
+### Do skills slow down every chat?
+
+No. At startup the assistant loads only each skill's name and description. It reads the full skill when a task matches, so unused skills cost very little.
+
+### Where do I set custom instructions in ChatGPT?
+
+On web and desktop, open Settings, select Personalization, then Custom instructions. On iOS and Android, open Settings and select Customize ChatGPT.
