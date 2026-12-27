@@ -1,0 +1,84 @@
+Grok Build CLI plugins install with one command: `grok plugin install <source> --trust`. The source can be a marketplace name, a GitHub `owner/repo`, a git URL or a local folder. For Pepper Me, run `grok plugin install ron-myers/pepper-me --trust`, start a new session, then check `grok plugin list` or the `/plugins` menu.
+
+The steps below come from xAI's own docs: the [plugins user guide](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/09-plugins.md) in the open-source `xai-org/grok-build` repo, the [skills, plugins and marketplaces page](https://docs.grok.com/build/features/skills-plugins-marketplaces) and the [plugin marketplace post](https://grok.com/news/grok-plugin-marketplace) from June 11, 2026. All were checked December 27, 2026. Pepper Me is the example throughout.
+
+## How do you install a Grok Build CLI plugin?
+
+Run the install command from your terminal with `--trust`. The user guide says you can "install straight from a repository or a local path," and lists `owner/repo` as GitHub shorthand.
+
+1. Open a terminal.
+2. Run the install command:
+
+   ```sh
+   grok plugin install ron-myers/pepper-me --trust
+   ```
+
+   That's the Grok Build CLI row in Pepper Me's README, word for word.
+3. Start a new Grok Build session, or press `r` in the Plugins tab to reload.
+
+Without `--trust`, the guide says Grok "shows the source, warns that installing activates the plugin's hooks, MCP servers, and skills, then stops." Read that warning before you trust any plugin.
+
+To pin a version, add a ref or a commit, like `owner/repo@v1.0` or `owner/repo@<commit-sha>`. The guide says an exact commit is "verified after fetch."
+
+## How to check it worked
+
+List your plugins, then try the skill.
+
+1. Run `grok plugin list` in a terminal. Check that `pepper-me` is there.
+2. Or open `/plugins` in a session and press `Enter` on the plugin to see its skills.
+3. Type `pepper me` and a task, or pick `pepper-me` from the slash menu. The guide says "A plugin's skills appear in the slash menu."
+
+If it's listed but doesn't load, turn it on with `grok plugin enable pepper-me`. The guide notes that plugins "stay off until you install and enable them."
+
+## Can you add skills to Grok Build without a plugin?
+
+Yes. Copy the skill folder into a skills folder Grok reads. The skills page lists `~/.grok/skills/` for you, `./.grok/skills/` in a project, and `~/.agents/skills/`. Our [desktop install page](/install/desktop#grok-build-agents-window) uses `~/.agents/skills/`, since both the Agents Window and the terminal read it.
+
+## What goes in a Grok Build plugin?
+
+Any mix of skills, commands, agents, hooks and MCP servers. The guide says a plugin is "a directory with any combination of" those parts, and that a `plugin.json` manifest is optional. Pepper Me's manifest sits in `.grok-plugin/plugin.json` and points at its skills:
+
+```json
+{
+  "name": "pepper-me",
+  "version": "0.16.0",
+  "skills": "./skills/"
+}
+```
+
+That's trimmed to the fields that matter here. The full file adds a description, author, license and keywords.
+
+## How does Pepper Me ask questions in Grok Build?
+
+Grok Build CLI has an `ask_user_question` tool, per Pepper Me's [Grok notes](https://github.com/ron-myers/pepper-me/blob/stable/skills/pepper-me/references/grok-tools.md), so the questions can arrive as cards:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me add CSV export to the reports page' },
+    {
+      from: 'agent',
+      lines: ['Goal: let admins download any report as CSV.', 'Done: an export button on every report.', 'Is this read right?'],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly, fix it in the questions' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+That exchange is a constructed example of the format, using the options the skill defines. In other agents the options can arrive as a lettered list you answer in text.
+
+If the tool is off with `--no-ask-user`, Pepper Me falls back to numbered questions. Grok Build reads `AGENTS.md`, and other-session lookup reads Claude Code transcripts, so it isn't available here.
+
+Pepper Me: skills that give your agent the context it needs. See the [pepper-me skill page](/skills/pepper-me), the [Copilot CLI plugins guide](/articles/install-plugins-copilot-cli) or the [Qwen Code skills guide](/articles/install-skills-qwen-code). More in the [install guides hub](/topics/install), or pick your agent in the [install section](/#install).
+
+## FAQ
+
+### What does --trust do in grok plugin install?
+
+It confirms you trust the source. Without it, Grok shows the source, warns that the plugin's hooks, MCP servers and skills will be activated, then stops.
+
+### How do I update or remove a Grok Build plugin?
+
+Run grok plugin update with the plugin name, or leave the name off to update every plugin. Run grok plugin uninstall with the name to remove one.
+
+### Where does Grok Build look for skills?
+
+In ~/.grok/skills/ for you, ./.grok/skills/ in a project, ~/.agents/skills/, and the skills folder of any enabled plugin.
