@@ -1640,6 +1640,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/install-extensions-gemini-cli.mdx'),
   },
+  {
+    slug: 'install-plugins-copilot-cli',
+    title: "Copilot CLI plugins: how to install one from a marketplace",
+    description:
+      "Install Copilot CLI plugins in two commands, adding a marketplace and then the plugin by name. Check it worked, find its skills and update or remove it.",
+    topic: 'install',
+    kind: 'install',
+    query: "copilot cli plugins",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "What is the default marketplace in Copilot CLI?",
+        a: "awesome-copilot. It ships with Copilot CLI and can't be removed. Every other marketplace needs copilot plugin marketplace add before you can install from it.",
+      },
+      {
+        q: "Where does Copilot CLI install plugins?",
+        a: "In ~/.copilot/installed-plugins/, in a folder per marketplace and plugin. Pepper Me installs to ~/.copilot/installed-plugins/pepper-me/pepper-me.",
+      },
+      {
+        q: "Does Copilot CLI read Claude Code plugin marketplaces?",
+        a: "It reads the marketplace file. Copilot CLI looks for marketplace.json in .claude-plugin/ as well as its own locations. Pepper Me uses that one file for both agents.",
+      },
+    ],
+    body: () => import('@/content/articles/install-plugins-copilot-cli.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".
