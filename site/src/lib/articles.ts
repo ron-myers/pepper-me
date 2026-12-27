@@ -1866,6 +1866,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/claude-code-vs-claude-desktop.mdx'),
   },
+  {
+    slug: 'cursor-rules-vs-skills',
+    title: "Cursor rules vs skills: which to use and when",
+    description:
+      "Cursor rules apply always, by file or when relevant. Skills load for a matching task or a slash command. When to use each, and how to migrate rules.",
+    topic: 'agent-skills',
+    kind: 'comparison',
+    query: "cursor rules vs skills",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Are Cursor rules loaded in every chat?",
+        a: "Only Always Apply rules. Other rules load when a file matches their glob, when the agent judges them relevant from their description, or when you @-mention them.",
+      },
+      {
+        q: "Can I convert Cursor rules into skills?",
+        a: "Yes. The built-in /migrate-to-skills converts rules with no globs and alwaysApply off, plus slash commands. Always Apply rules, glob rules and user rules stay as they are.",
+      },
+      {
+        q: "Where do Cursor skills go?",
+        a: "In .cursor/skills/ or .agents/skills/ for one project, or ~/.cursor/skills/ or ~/.agents/skills/ for every project. Each skill is a folder with a SKILL.md whose name matches the folder.",
+      },
+    ],
+    body: () => import('@/content/articles/cursor-rules-vs-skills.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

@@ -1,0 +1,112 @@
+Cursor rules vs skills comes down to when they reach the agent. A rule is an `.mdc` file in `.cursor/rules` that applies always, by file pattern, by relevance or by @-mention. A skill is a folder with a `SKILL.md` that loads for a matching task, or when you call it with `/`. Use rules for standards and skills for workflows.
+
+| Question | Rules | Skills |
+|---|---|---|
+| Where they live | `.mdc` files in `.cursor/rules`, plus `AGENTS.md` | Folders with a `SKILL.md` in `.cursor/skills/` or `.agents/skills/` |
+| When they load | Always, by file glob, by relevance or by @-mention | By relevance, or when you type `/skill-name` |
+| Best for | Coding standards, conventions, file-specific rules | Multi-step workflows with their own files |
+| Size | "Keep rules under 500 lines" | A `SKILL.md` plus supporting files |
+| Works in other agents | `AGENTS.md` does. `.mdc` rules are Cursor's format | Many agents read the same skill folder |
+
+Cursor's rules and skills docs now redirect to the Grok Build Agents Window docs at docs.grok.com. Everything below is from those pages, [Rules](https://docs.grok.com/build/agents-window/rules) and [Agent skills](https://docs.grok.com/build/agents-window/skills), checked December 2026. The pages use the Grok Build name, and the folders are the same.
+
+## What are Cursor rules?
+
+Standing instructions for the agent. The docs say "Rules provide system-level instructions to Agent," and "When applied, rule contents are included at the start of the model context." There are four kinds:
+
+- **Project rules**, "Stored in .cursor/rules, version-controlled and scoped to your codebase."
+- **User rules**, global to your environment.
+- **Team rules**, managed from the dashboard on Team and Enterprise plans.
+- **AGENTS.md**, described as a "Simple alternative to .cursor/rules."
+
+Project rules are `.mdc` files. A plain `.md` file in `.cursor/rules` is "ignored by the rules system."
+
+## How do Cursor rules decide when to apply?
+
+Through a type you pick from a dropdown, which sets the `description`, `globs` and `alwaysApply` fields in the frontmatter:
+
+| Type | When it applies |
+|---|---|
+| Always Apply | "Apply to every chat session" |
+| Apply Intelligently | "When Agent decides it's relevant based on description" |
+| Apply to Specific Files | "When file matches a specified pattern" |
+| Apply Manually | "When @-mentioned in chat (e.g., `@my-rule`)" |
+
+With `alwaysApply: true` a rule is "Always included. Globs and description are ignored." So only Always Apply rules ride along in every chat. The rest wait for a match.
+
+## What are Cursor skills?
+
+Packaged workflows. The docs call a skill "a portable, version-controlled package that teaches agents how to perform domain-specific tasks." Each one is "a folder containing a `SKILL.md` file," with a `name` that must "match the parent folder name" and a `description` that says "what the skill does and when to use it."
+
+Two ways to run one. "The agent is presented with available skills and decides when they are relevant based on context." Or you type `/` in Agent chat and pick it. Set `disable-model-invocation: true` and the skill runs only when you call it, which the docs compare to "a traditional slash command." Skills also load from Claude and Codex folders, per the docs.
+
+## When should you use a rule, and when a skill?
+
+The docs don't compare them directly, so this is our read.
+
+Use a rule when the instruction is a standard:
+
+- Coding conventions for the whole repo (Always Apply)
+- Rules for one part of the code, like `*.test.ts` or `api/**` (Apply to Specific Files)
+- A short reference you pull in now and then (Apply Manually)
+
+Use a skill when the instruction is a procedure:
+
+- A process with steps, like a release checklist or a kickoff
+- Anything with templates, scripts or reference files next to it
+- A workflow you want in other agents too, since the skill folder is portable
+
+An **Apply Intelligently** rule sits in the middle. It behaves a lot like a skill, and it's the kind of rule Cursor's migration tool converts.
+
+## How do you migrate Cursor rules to skills?
+
+Run the built-in `/migrate-to-skills` skill, which the docs date to version 2.4. It converts:
+
+- **Dynamic rules**, meaning rules "with `alwaysApply: false` (or undefined) and no `globs` patterns defined"
+- **Slash commands**, which become skills "with `disable-model-invocation: true`"
+
+It leaves the rest. "Rules with `alwaysApply: true` or specific `globs` patterns are not migrated," and "User rules are also not migrated since they are not stored on the file system." Review the results in `.cursor/skills/`.
+
+The docs' tip on rules applies to skills too: "Start simple. Add rules only when you notice Agent making the same mistake repeatedly." For writing descriptions an agent acts on, see [how to write a SKILL.md agents follow](/articles/how-to-write-a-skill-md).
+
+## How does Pepper Me use rules and skills in Cursor?
+
+Both. Pepper Me: skills that give your agent the context it needs. `pepper-me` is a skill, so it runs when you type `pepper me` or call it with `/`. `pepper me init` writes a `PROJECT.md` and links it from `AGENTS.md`, or from a rule in `.cursor/rules`, so every chat finds it.
+
+In Cursor, Pepper Me asks numbered questions with lettered options, unless the session has a structured question tool:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. Add rate limiting to the public API.' },
+    {
+      from: 'agent',
+      lines: [
+        '1. Where should limits apply?',
+        '   a) At the gateway (Recommended)',
+        '   b) On each route',
+        '2. What happens when a client hits the limit?',
+        '   a) Return 429 with a retry time (Recommended)',
+        '   b) Queue the request',
+      ],
+    },
+    { from: 'you', text: '1a 2a' },
+  ]}
+/>
+
+That exchange is a constructed example of the format. In other agents the options can arrive as cards you tap.
+
+Other-session lookup reads Claude Code transcripts, so it works in Claude Code only. Install steps are in [how to install skills in Cursor](/articles/install-skills-cursor) and on the [desktop install page](/install/desktop#cursor). For the same question outside Cursor, see [custom instructions vs skills](/articles/custom-instructions-vs-skills). More is in the [agent skills topic hub](/topics/agent-skills), and every install command is in the [install section](/#install).
+
+## FAQ
+
+### Are Cursor rules loaded in every chat?
+
+Only Always Apply rules. Other rules load when a file matches their glob, when the agent judges them relevant from their description, or when you @-mention them.
+
+### Can I convert Cursor rules into skills?
+
+Yes. The built-in /migrate-to-skills converts rules with no globs and alwaysApply off, plus slash commands. Always Apply rules, glob rules and user rules stay as they are.
+
+### Where do Cursor skills go?
+
+In .cursor/skills/ or .agents/skills/ for one project, or ~/.cursor/skills/ or ~/.agents/skills/ for every project. Each skill is a folder with a SKILL.md whose name matches the folder.
