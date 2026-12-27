@@ -22,7 +22,7 @@ Hold a kickoff before the work starts. A **kickoff** is a short conversation whe
 
 With a person, that's a meeting. With an agent, it takes a few minutes.
 
-Most guides on this topic tell you to write the spec yourself. That works, and it's worth doing for big projects. The catch is that you forget the parts you didn't think about, and those are the parts the agent guesses at.
+You could write the brief yourself, and for big projects it's worth doing. The catch is that you forget the parts you didn't think about, and those are the parts the agent guesses at.
 
 ## What does an agent kickoff look like?
 
@@ -104,20 +104,21 @@ For a typo fix, almost always. A kickoff adds a step, and on a one-line change t
 - Say `go` at any point and it stops asking and writes the brief from what it has.
 - "You decide" hands one question back to the agent, and it logs the call it made.
 
+Every setting is on the [pepper-me skill page](/skills/pepper-me).
+
 The brief is also only as good as your answers. Say "you decide" to everything and you get the agent's guesses, written down and labeled as delegated. That beats guesses you can't see, but it won't tell you what you want.
 
 And work still drifts. A brief agreed at the start won't cover what you learn halfway through. If the work drifts from the brief, or you run `pepper me` again mid-task, it asks one short round on the drift only and bumps the brief's version.
 
 ## How do you try it?
 
-Install Pepper Me in Claude Code:
+One command installs the skills in Claude Code, Codex, Cursor and other agents:
 
 ```sh
-/plugin marketplace add ron-myers/pepper-me
-/plugin install pepper-me@pepper-me
+npx skills add ron-myers/pepper-me
 ```
 
-For Codex, Cursor and other agents, run `npx skills add ron-myers/pepper-me`. Desktop apps are on the [desktop install page](/install/desktop), and everything else is under [Install](/#install). Then type `pepper me` before your next task. By default, work starts only after you approve the brief.
+The Claude Code plugin and the other agents are under [Install](/#install). Desktop apps such as Claude Desktop and ChatGPT are on the [desktop install page](/install/desktop). Then type `pepper me` before your next task. By default, work starts only after you approve the brief.
 
 More on this topic in [Briefing agents](/topics/briefing-agents).
 
