@@ -652,6 +652,31 @@ const ARTICLES: Article[] = [
     ],
     body: () => import('@/content/articles/skills-sh-explained.mdx'),
   },
+  {
+    slug: 'install-agent-skills-every-agent',
+    title: "How to install agent skills in every major agent",
+    description:
+      "How to install agent skills: the folder each agent reads, one npx skills add command for many agents, and Pepper Me's install command for 16 agents.",
+    topic: 'install',
+    kind: 'install',
+    query: "how to install agent skills",
+    date: '2026-12-27',
+    faq: [
+      {
+        q: "Where do agent skills go?",
+        a: "In the agent's skills folder. Claude Code reads `.claude/skills/` in a project and `~/.claude/skills/` for every project. Codex, Cursor, Gemini CLI, GitHub Copilot and most others read `.agents/skills/` and `~/.agents/skills/`. Each skill gets its own folder with a `SKILL.md` inside.",
+      },
+      {
+        q: "Can one skill work in Claude Code, Codex and Cursor?",
+        a: "Yes, when it's a folder with a `SKILL.md` that has a `name` and a `description`. The skills CLI's agent list says its agents follow the Agent Skills specification. Parts that call one agent's tools may need a fallback, which is why Pepper Me ships a note per agent.",
+      },
+      {
+        q: "How do I install a skill in several agents at once?",
+        a: "Run `npx skills add <owner/repo>` from your project and pick the agents when it asks. Add `-g` to install for every project on your machine.",
+      },
+    ],
+    body: () => import('@/content/articles/install-agent-skills-every-agent.mdx'),
+  },
 ]
 
 // Fail the build on a bad registry entry instead of publishing "Invalid Date".

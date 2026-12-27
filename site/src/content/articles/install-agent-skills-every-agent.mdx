@@ -1,0 +1,126 @@
+To install agent skills, put each skill's folder, the one with `SKILL.md`, where your agent looks for skills. That's `.claude/skills/` for Claude Code and `.agents/skills/` for Codex, Cursor, Gemini CLI, GitHub Copilot and most others. `npx skills add <owner/repo>` places the folders for several agents at once. Many agents also install from a repo with their own plugin command.
+
+The folder paths below are from the skills CLI's [agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md), checked December 2026. The install commands are from Pepper Me's README. Each agent's own docs can list more folders, and our per-agent guides link them.
+
+## Where do agent skills go?
+
+Every agent reads skills from a folder of its own. A project folder holds skills for one repo, and a home folder holds skills for every project.
+
+| Agent | Project folder | Home folder |
+|---|---|---|
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+| Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Pi, Qwen Code, Kimi Code CLI, Grok Build, Devin for Terminal, Droid and many more | `.agents/skills/` | `~/.agents/skills/` |
+| Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` |
+| Hermes Agent | `.agents/skills/` | `~/.hermes/skills/` |
+
+Copy the whole folder, so the skill can reach the files it keeps next to its `SKILL.md`. Agents that read the same format can share one folder. Cursor, for example, also reads `.claude/skills/`. See [how to install skills in Cursor](/articles/install-skills-cursor).
+
+## How do you install agent skills in one command?
+
+Run the skills CLI from your project. It detects your agents, asks which skills and agents you want, and places the folders:
+
+```sh
+npx skills add ron-myers/pepper-me
+```
+
+It installs to the current project by default. Add `-g` for every project, or `-a` with an agent ID to pick agents. It needs Node.js 22.20 or later. For what it changes on disk and how to update or remove a skill, see [npx skills add explained](/articles/skills-sh-explained).
+
+## How do you install Pepper Me in each agent?
+
+Use the agent's own installer where it has one. These are the commands from Pepper Me's README, word for word.
+
+| Agent | Install |
+|---|---|
+| Any agent | `npx skills add ron-myers/pepper-me` |
+| Claude Code | `/plugin marketplace add ron-myers/pepper-me`, then `/plugin install pepper-me@pepper-me` |
+| Gemini CLI | `gemini extensions install https://github.com/ron-myers/pepper-me` |
+| GitHub Copilot CLI | `copilot plugin marketplace add ron-myers/pepper-me`, then `copilot plugin install pepper-me@pepper-me` |
+| Codex | `npx skills add ron-myers/pepper-me`, or copy a folder from `skills/` into `~/.agents/skills/` |
+| Cursor | `npx skills add ron-myers/pepper-me` |
+| Antigravity | `agy plugin install https://github.com/ron-myers/pepper-me` |
+| Devin CLI | `devin plugins install ron-myers/pepper-me` |
+| Factory Droid | `droid plugin marketplace add ron-myers/pepper-me`, then `droid plugin install pepper-me@pepper-me` |
+| Grok Build CLI | `grok plugin install ron-myers/pepper-me --trust` |
+| Kimi Code | `/plugins install https://github.com/ron-myers/pepper-me` (in a session) |
+| OpenCode | `git clone https://github.com/ron-myers/pepper-me.git`, then add `"skills": ["/path/to/pepper-me/skills"]` to `opencode.json` (use the absolute path of your clone) |
+| Pi | `pi install git:github.com/ron-myers/pepper-me` |
+| Qwen Code | `qwen extensions install ron-myers/pepper-me` |
+| Hermes Agent | `hermes plugins install ron-myers/pepper-me --enable` |
+| Muse Code | `git clone https://github.com/ron-myers/pepper-me.git`, then in the clone `muse plugins install ./` and `muse plugins approve pepper-me` |
+
+To install by hand instead, copy a folder from the repo's `skills/` into the agent's skills folder from the first table:
+
+```sh
+git clone https://github.com/ron-myers/pepper-me.git
+mkdir -p ~/.agents/skills
+cp -r pepper-me/skills/pepper-me ~/.agents/skills/
+```
+
+Step-by-step guides for the agents people ask about most:
+
+- [How to install skills in Claude Code](/articles/install-skills-claude-code)
+- [How to install skills in Codex CLI](/articles/install-skills-codex-cli)
+- [How to install skills in Cursor](/articles/install-skills-cursor)
+- [Agent skills in VS Code with GitHub Copilot](/articles/agent-skills-vscode-copilot)
+
+## What about desktop apps and chat apps?
+
+Desktop apps that run an agent, such as Claude Desktop's Code tab, Codex in the ChatGPT desktop app and Cursor, read the same folders as that agent. Chat apps, such as Claude Desktop chat and ChatGPT, take an uploaded skill instead.
+
+The [desktop install guide](/install/desktop) has the steps for each app and IDE, from each vendor's docs. For chat skills, see [how to add skills to Claude Desktop](/articles/add-skills-to-claude-desktop) and [how to add skills to ChatGPT](/articles/add-skills-to-chatgpt). For always-on personal agents you message in a thread, Pepper Me has a chat-first skill, `pepper-me-chat`. See [personal agents](/install/personal-agents).
+
+## How to check it worked
+
+Look for the skill in your agent's list, then use it. Where to look:
+
+| Agent | Where to see your skills |
+|---|---|
+| Claude Code | `/skills` in a session |
+| Codex | `/skills`, or type `$` |
+| Cursor | **Customize > Skills** |
+| GitHub Copilot in VS Code | **Chat: Open Customizations**, then the **Skills** tab |
+
+For any agent, type the skill's trigger with a task. For Pepper Me, type `pepper me`:
+
+<Exchange
+  beats={[
+    { from: 'you', text: 'pepper me. I need a pricing page for the new plan.' },
+    {
+      from: 'agent',
+      lines: [
+        "Here's what I think you want:",
+        'Goal: convert free users to the Pro plan',
+        'Audience: existing free users, not new visitors',
+        'Done: page live, linked from the upgrade banner',
+        'Biggest unknown: whether annual pricing ships at launch',
+      ],
+      chips: [{ label: 'Yes, keep going', recommended: true }, { label: 'Mostly' }, { label: 'No, start over' }],
+    },
+  ]}
+/>
+
+If the agent reads your request back like this before it asks anything, the skill is running. This exchange is the opening of the transcript in Pepper Me's README.
+
+## What works differently from agent to agent?
+
+The skills are the same on every agent. What changes is how they ask questions and what each agent can reach. Pepper Me's skills carry a note per agent in `references/`, such as `codex-tools.md` or `gemini-tools.md`.
+
+- **Questions.** Claude Code uses its built-in question tool. Gemini CLI uses `ask_user`. Most other agents get numbered questions with lettered options, unless the session has a structured question tool.
+- **Other-session lookup.** It reads Claude Code transcripts, so it works only in Claude Code. On other agents, set `other_sessions.enabled` to `false`.
+- **Prompt check.** It asks one question when you press Enter on a vague prompt. It comes only with the Claude Code plugin. See [how the prompt check works](/articles/prompt-check-claude-code).
+
+Pepper Me: skills that give your agent the context it needs. `pepper me` runs a kickoff for one task and ends with a brief you approve. See the [pepper-me skill page](/skills/pepper-me). The same commands are in the [install section](/#install), and more guides are in the [install hub](/topics/install).
+
+## FAQ
+
+### Where do agent skills go?
+
+In the agent's skills folder. Claude Code reads `.claude/skills/` in a project and `~/.claude/skills/` for every project. Codex, Cursor, Gemini CLI, GitHub Copilot and most others read `.agents/skills/` and `~/.agents/skills/`. Each skill gets its own folder with a `SKILL.md` inside.
+
+### Can one skill work in Claude Code, Codex and Cursor?
+
+Yes, when it's a folder with a `SKILL.md` that has a `name` and a `description`. The skills CLI's agent list says its agents follow the Agent Skills specification. Parts that call one agent's tools may need a fallback, which is why Pepper Me ships a note per agent.
+
+### How do I install a skill in several agents at once?
+
+Run `npx skills add <owner/repo>` from your project and pick the agents when it asks. Add `-g` to install for every project on your machine.
