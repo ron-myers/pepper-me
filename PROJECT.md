@@ -27,6 +27,7 @@ The skills are Markdown and JSON, plus one shell script for the Claude Code hook
 | Plugin check | `claude plugin validate .` |
 | Hook script tests | `scripts/test-hooks.sh` (needs `jq`) |
 | Prompt check score | `node scripts/prompt-check-score.mts` (Node 22.18+, see `tests/prompt-check/README.md`) |
+| Install prompt sync | `node scripts/install-prompt.mts` writes the prompt from `site/src/lib/install-prompt.ts` into README.md. `--check` fails on drift, and so does the site build |
 | Site install | `cd site && npm install` (npm only, current LTS Node, no pin) |
 | Site dev | `cd site && npm run dev` |
 | Site build | `cd site && npm run build` (static export to `site/out`) |
@@ -99,3 +100,4 @@ The skills are Markdown and JSON, plus one shell script for the Claude Code hook
 | 23 | 2026-12-26 | Content loop | `/loop /content-next` (`.claude/commands/content-next.md`) builds one piece per tick from the Linear "Content loop" queue, runs candid review, and auto-merges its PR | asked |
 | 24 | 2026-12-26 | Desktop coverage | `/install/desktop` covers every desktop app or IDE whose own docs confirm skills support, plus the desktop surface of each supported agent. Steps come from vendor docs only | asked |
 | 25 | 2026-12-26 | Lighthouse | `scripts/lighthouse.sh` gates SEO 100, accessibility 95 and best practices 95 on changed pages | asked |
+| 26 | 2026-12-27 | Hero install | The homepage hero has Prompt and Command tabs, with Prompt as the default. The prompt detects your apps, shows its plan, waits for yes, then installs all four skills. One source (`site/src/lib/install-prompt.ts`) feeds the hero, `/install/desktop` and README. Changes the hero part of #6; skills.sh stays the primary command | asked, conflict |

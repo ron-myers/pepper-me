@@ -1,5 +1,6 @@
 import type { MDXComponents } from 'mdx/types'
 import { Exchange } from '@/components/Exchange'
+import { AppPrompt, InstallPrompt } from '@/components/InstallPrompt'
 import { Pre } from '@/components/mdx-code'
 import { Table } from '@/components/mdx-table'
 import { slugify, textOf } from '@/lib/slug'
@@ -19,6 +20,8 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     h2: H2,
     table: Table,
     Exchange,
+    InstallPrompt,
+    AppPrompt,
     ...components,
   }
 }
