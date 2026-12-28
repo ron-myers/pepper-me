@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { REPO_URL } from './site-urls'
+import { readmeBlock, readmeSlice } from './install-prompt'
 
 export { REPO_URL, SITE_URL } from './site-urls'
 
@@ -9,6 +10,13 @@ const repoRoot = path.resolve(process.cwd(), '..')
 export function getVersion(): string {
   const raw = fs.readFileSync(path.join(repoRoot, '.claude-plugin/plugin.json'), 'utf8')
   return JSON.parse(raw).version as string
+}
+
+/** Fails the build when README.md's copy of the install prompt drifts from install-prompt.ts. */
+export function assertReadmePrompt(): void {
+  const readme = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8')
+  if (readmeSlice(readme) !== readmeBlock())
+    throw new Error('README.md install prompt is out of date. Run: node scripts/install-prompt.mts')
 }
 
 export function getChangelog(): string {

@@ -3,7 +3,7 @@ import { EVENTS } from '@/lib/events'
 import Link from 'next/link'
 import { Panel } from '@/components/Panel'
 import { Heat } from '@/components/Heat'
-import { HeroInstall } from '@/components/HeroInstall'
+import { HeroTabs } from '@/components/HeroTabs'
 import { ChatWindow } from '@/components/ChatWindow'
 import { Transcript } from '@/components/Transcript'
 import { BriefSwitch } from '@/components/BriefSwitch'
@@ -12,7 +12,8 @@ import { ArticleCards } from '@/components/ArticleCards'
 import { getArticles, getArticlesByTopic } from '@/lib/articles'
 import { DESKTOP_APPS } from '@/lib/desktop'
 import { SKILLS, STEPS, WHY } from '@/lib/skills'
-import { INSTALL, REPO_URL } from '@/lib/site'
+import { INSTALL, REPO_URL, assertReadmePrompt } from '@/lib/site'
+import { universalPrompt } from '@/lib/install-prompt'
 import { TOPICS } from '@/lib/topics'
 
 // The real exchange from the prompt check page, shown as it appears in the terminal.
@@ -26,6 +27,7 @@ Your prompt is back in the box. Type your own answer and press Enter, or pick on
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default function Home() {
+  assertReadmePrompt()
   const latest = getArticles().slice(0, 3)
   const topics = TOPICS.filter((t) => getArticlesByTopic(t.slug).length > 0)
   return (
@@ -42,7 +44,7 @@ export default function Home() {
               Skills that give your agent the context it needs to do its best work. Install once, then type{' '}
               <code>pepper me</code>.
             </p>
-            <HeroInstall text={INSTALL.skills} />
+            <HeroTabs prompt={universalPrompt()} command={INSTALL.skills} />
             <p className="alt">
               <a href={REPO_URL} data-track={EVENTS.githubHero}>
                 See it on GitHub

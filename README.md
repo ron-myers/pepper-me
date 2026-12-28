@@ -32,6 +32,43 @@ npx skills add ron-myers/pepper-me
 
 **Manual:** copy any folder from `skills/` into `~/.claude/skills/`.
 
+<!-- install-prompt:start: generated from site/src/lib/install-prompt.ts by scripts/install-prompt.mts. Edit there. -->
+**Or paste this prompt into your agent** (one that can run commands, like Claude Code, Codex or Cursor). It finds the apps you have, shows its plan and waits for your yes. Then it installs all four skills in each app. For chat apps that only take uploads, it makes the ZIPs and tells you where to upload them.
+
+```text
+Install Pepper Me (github.com/ron-myers/pepper-me) on this machine for every app and agent I use. ~ means my home folder (%USERPROFILE% on Windows).
+
+1. Detect. Check which apps below are installed: the app, its config folder or its CLI on PATH. Change nothing yet.
+2. Plan. Show me what you found and the exact commands you will run. Wait for my yes.
+3. Install. Clone the repo to a temp folder, or download its ZIP if git is missing. Copy the four folders in skills/ (pepper-me, pepper-me-init, pepper-me-chat and pepper-me-feedback) into each folder below that a detected app reads, replacing older copies. For agents with a command, run it instead. One method per app: if Pepper Me is already a plugin there, update the plugin. No sudo, and don't edit any app's settings.
+4. Uploads. For upload-only apps, make the ZIPs in ~/Downloads/pepper-me-zips/ and tell me where to click. Don't say they're installed.
+5. Report what you installed, what you replaced and what I still need to do.
+
+Folders:
+- ~/.claude/skills/: Claude Code (terminal, Desktop Code tab, Conductor)
+- ~/.agents/skills/: Codex, Cursor, Grok Build, goose, Warp, Zed, JetBrains Junie, Kilo Code, Android Studio, OpenCode, Copilot in Visual Studio, Windsurf (Devin Desktop), Factory
+- ~/.copilot/skills/: Copilot in VS Code, Copilot in JetBrains
+- ~/.gemini/config/skills/: Antigravity
+- ~/.cline/skills/: Cline
+- ~/.trae/skills/: Trae
+- ~/.kiro/skills/: Kiro
+- ~/.hermes/skills/: Hermes
+
+Commands:
+- Gemini CLI: gemini extensions install https://github.com/ron-myers/pepper-me
+- Copilot CLI: copilot plugin marketplace add ron-myers/pepper-me && copilot plugin install pepper-me@pepper-me
+- Pi: pi install git:github.com/ron-myers/pepper-me
+- Qwen Code: qwen extensions install ron-myers/pepper-me
+- Devin CLI: devin plugins install ron-myers/pepper-me
+- Muse Code: git clone https://github.com/ron-myers/pepper-me.git && cd pepper-me && muse plugins install ./ && muse plugins approve pepper-me
+
+Upload only:
+- Claude Desktop (chat): one ZIP per skill, with the folder itself at the root. Upload at Settings > Capabilities: turn on code execution, then Customize > Skills > + > Create skill > Upload a skill.
+- ChatGPT (chat skills): one ZIP per skill, with the folder itself at the root. Upload at Plugins > Plugin Directory > Skills > Add > Upload from your computer (OpenAI's docs don't name a file format).
+- Perplexity: one ZIP per skill, with SKILL.md at the root. Upload at Plugins > Add custom > Upload plugin or skill, or Settings > Import from an agent you already installed it in.
+```
+<!-- install-prompt:end -->
+
 ### Other agents
 
 The skills are the same on every agent. Most agents have their own manifest at the repo root, and each has a tool-mapping note in `skills/*/references/`.

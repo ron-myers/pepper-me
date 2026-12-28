@@ -105,6 +105,11 @@ h2 + .grid, h2 + .narration { margin-top: 1.75rem; }
 
 .heroinstall { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: stretch; }
 .heroinstall pre { margin: 0; flex: 1 1 18rem; min-width: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--rule); padding: 1rem 1.15rem; font-size: 0.9rem; line-height: 1.65; overflow-x: auto; }
+.heroinstall-wrap .sizes { margin-bottom: 0.6rem; }
+.heroinstall-note { margin: 0 0 0.75rem; font-size: 0.95rem; color: var(--muted); max-width: 40rem; }
+.heroinstall[data-mode='prompt'] pre, .promptblock pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow-y: auto; font-size: 0.85rem; }
+.appprompt { margin: 1rem 0 1.5rem; }
+.appprompt summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
 
 /* ---------- 404: hero anatomy, links as cells ---------- */
 .lost .hero-foot { margin-top: 3rem; }

@@ -12,6 +12,14 @@ Pepper Me is a set of skills. This page covers desktop apps and IDEs that can lo
 
 Each skill is a folder with a `SKILL.md` file. The steps below were written from each app's current docs, linked in each section. These are install steps only. We have not run the skills in each app. If a label differs in your version, follow the linked doc.
 
+## Install with one prompt
+
+Paste this into an agent that can run commands, like Claude Code, Codex or Cursor. It checks which apps you have, shows you its plan and waits for your yes. Then it installs all four skills in each app it found and makes ZIPs for the chat apps that only take uploads. Each section below also has a prompt for that one app.
+
+<InstallPrompt />
+
+The manual steps for each app follow.
+
 ## Pick your app
 
 ### Chat apps
@@ -82,6 +90,8 @@ Skills are available on Free, Pro, Max, Ultra, Team and Enterprise plans. On Tea
 
 Source: [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude), checked December 2026.
 
+<AppPrompt id="claude-desktop" upload />
+
 ## Claude Desktop Code tab
 
 The **Code** tab runs Claude Code inside Claude Desktop. In local sessions, Desktop and the terminal read the same settings files, so a plugin you install at user scope in one is there in the other. Claude's docs say hooks and skills defined in settings apply to both.
@@ -103,6 +113,8 @@ To run it, type `/` (or click **+** and select **Slash commands**) and pick `/pe
 
 Source: [Desktop application](https://code.claude.com/docs/en/desktop), checked December 2026.
 
+<AppPrompt id="claude-desktop-code-tab" />
+
 ## ChatGPT desktop app
 
 The ChatGPT desktop app has two ways in. Chat skills are uploaded and need an eligible plan. Codex, in the same app, reads skill folders from disk.
@@ -118,6 +130,8 @@ What the docs say, and what they don't:
 - Skills are for eligible ChatGPT Business, Enterprise, Healthcare and Edu users, subject to workspace settings. An admin controls whether members can upload skills. Free and Plus are not mentioned.
 - The page doesn't say whether to upload a ZIP or a folder. It also gives no separate steps for the desktop app. Follow the doc below for the file format.
 
+<AppPrompt id="chatgpt-desktop-app" upload />
+
 ### Codex
 
 The Codex desktop app is now part of the ChatGPT desktop app. Its old docs page redirects there.
@@ -129,6 +143,8 @@ The Codex desktop app is now part of the ChatGPT desktop app. Its old docs page 
 OpenAI's Codex skills docs don't tie skill folders to a plan. Workspace admins can restrict plugins.
 
 Source: [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), [ChatGPT desktop app](https://learn.chatgpt.com/docs/app) and [Build skills](https://learn.chatgpt.com/docs/build-skills), checked December 2026.
+
+<AppPrompt id="chatgpt-desktop-app" />
 
 ## Perplexity desktop app
 
@@ -143,6 +159,8 @@ If you already installed Pepper Me in Claude Desktop, Claude Code or Codex, **Se
 Computer needs a paid plan that includes it. In a managed organization, an admin must allow uploads. Uploads are capped at 20 MB and 100 files.
 
 Source: [How to use Computer Skills](https://www.perplexity.ai/help-center/en/articles/13914413-how-to-use-computer-skills), checked December 2026.
+
+<AppPrompt id="perplexity-desktop-app" upload />
 
 ## Conductor
 
@@ -161,6 +179,8 @@ Conductor itself is free. Model usage bills through each provider.
 
 Source: [Agent modes](https://www.conductor.build/docs/concepts/agent-modes) and [Sync agent configs](https://www.conductor.build/changelog/0.57.0-sync-agent-configs), checked December 2026.
 
+<AppPrompt id="claude-desktop-code-tab" />
+
 ## Factory App
 
 The Factory App is Droid on the desktop (macOS, Windows and Linux) and the web.
@@ -171,6 +191,8 @@ The Factory App is Droid on the desktop (macOS, Windows and Linux) and the web.
 To use your personal skills on other machines, turn on **Settings > General > Cloud Sync**.
 
 Source: [Skills](https://docs.factory.com/harness/skills) and [Plugins](https://docs.factory.com/harness/plugins), checked December 2026.
+
+<AppPrompt id="factory-app" />
 
 ## Hermes Desktop
 
@@ -185,6 +207,8 @@ Hermes Desktop runs on macOS (Apple Silicon), Windows and Linux. Desktop plugins
 
 Source: [Hermes Desktop](https://hermesagent.com/docs/user-guide/desktop), checked December 2026.
 
+<AppPrompt id="hermes-desktop" />
+
 ## Grok Build Agents Window
 
 Grok's install page downloads the Agents Window from cursor.com, and it reads Cursor's skill folders. If you use Cursor, see [Cursor](#cursor) too.
@@ -197,6 +221,8 @@ The **Customize > From GitHub Repository** import needs a `.cursor-plugin/market
 
 Source: [Agent skills](https://docs.grok.com/build/agents-window/skills) and [Download and install Grok Build](https://docs.grok.com/build/agents-window/help/getting-started/install), checked December 2026.
 
+<AppPrompt id="grok-build-agents-window" />
+
 ## goose desktop
 
 1. Copy `skills/pepper-me` into `~/.agents/skills/`, or into `.agents/skills/` inside one project.
@@ -204,6 +230,8 @@ Source: [Agent skills](https://docs.grok.com/build/agents-window/skills) and [Do
 3. Type `pepper me`, or ask for the `pepper-me` skill by name. `/skills` is for the goose CLI only.
 
 Source: [Agent Skills](https://goose-docs.ai/docs/guides/context-engineering/using-skills/) and [Using Extensions](https://goose-docs.ai/docs/getting-started/using-extensions/), checked December 2026.
+
+<AppPrompt id="goose-desktop" />
 
 ## Warp
 
@@ -215,6 +243,8 @@ Warp reads skill folders from disk. Its docs describe no menu to install one.
 Warp also reads other agents' folders, such as `.claude/skills/` and `.cursor/skills/`. A skill you installed for another agent shows up too.
 
 Source: [Skills for agents](https://docs.warp.dev/agents/capabilities/skills/), checked December 2026.
+
+<AppPrompt id="warp" />
 
 ## Cursor
 
@@ -229,6 +259,8 @@ Cursor's skills docs now redirect to the Grok Build Agents Window docs. The fold
 Tool notes: `skills/*/references/cursor-tools.md`.
 
 Source: [Agent skills](https://docs.grok.com/build/agents-window/skills) (redirected from cursor.com/docs/skills), checked December 2026.
+
+<AppPrompt id="cursor" />
 
 ## GitHub Copilot in VS Code
 
@@ -246,6 +278,8 @@ To run it, type `/` in the chat input and pick `/pepper-me`, or `/pepper-me:pepp
 
 Source: [Use Agent Skills in VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills) and [Agent plugins in VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins), checked December 2026.
 
+<AppPrompt id="github-copilot-in-vs-code" />
+
 ## GitHub Copilot in Visual Studio
 
 Needs Visual Studio 2026 version 18.5 or later and a GitHub Copilot subscription. The docs describe no plugin install.
@@ -255,6 +289,8 @@ Needs Visual Studio 2026 version 18.5 or later and a GitHub Copilot subscription
 3. In agent mode, type `pepper me`. The agent picks the skill when it fits.
 
 Source: [Use Agent Skills with GitHub Copilot](https://learn.microsoft.com/en-us/visualstudio/ide/copilot-agent-skills), checked December 2026.
+
+<AppPrompt id="github-copilot-in-visual-studio" />
 
 ## GitHub Copilot in JetBrains IDEs
 
@@ -266,6 +302,8 @@ Needs the Copilot plugin version 1.5.64 or later. On Business and Enterprise pla
 
 Source: [Copilot feature matrix](https://docs.github.com/en/copilot/reference/copilot-feature-matrix) and [Agent skills](https://docs.github.com/en/copilot/concepts/customizations/agent-skills), checked December 2026.
 
+<AppPrompt id="github-copilot-in-jetbrains-ides" />
+
 ## JetBrains Junie
 
 Junie is JetBrains' own agent. It is included with a JetBrains AI subscription.
@@ -274,6 +312,8 @@ Junie is JetBrains' own agent. It is included with a JetBrains AI subscription.
 2. Type `/pepper-me`, `$pepper-me`, or `pepper me`. `/skills` lists your skills and turns them on or off.
 
 Source: [Agent skills](https://junie.jetbrains.com/docs/agent-skills.html), checked December 2026.
+
+<AppPrompt id="jetbrains-junie" />
 
 ## Windsurf (Devin Desktop)
 
@@ -287,6 +327,8 @@ Devin's docs name two different global skill folders, `~/.config/devin/skills/` 
 
 Source: [Devin Local Customizations](https://docs.devin.ai/desktop/devin-local/customizations) and [Devin Desktop FAQ](https://docs.devin.ai/desktop/devin-desktop-faq), checked December 2026.
 
+<AppPrompt id="windsurf-devin-desktop" />
+
 ## Antigravity
 
 This covers the Antigravity IDE and the Antigravity App.
@@ -299,6 +341,8 @@ The App has **Plugins > Marketplace** in its sidebar, but its docs don't describ
 
 Source: [Agent skills](https://antigravity.google/docs/skills) and [Plugins](https://antigravity.google/docs/plugins), checked December 2026.
 
+<AppPrompt id="antigravity" />
+
 ## OpenCode IDE extension
 
 The OpenCode extension runs `opencode` in your IDE's terminal, so it uses the same skills as the CLI.
@@ -309,6 +353,8 @@ The OpenCode extension runs `opencode` in your IDE's terminal, so it uses the sa
 
 Source: [IDE](https://opencode.ai/docs/ide/) and [Skills](https://opencode.ai/docs/skills/), checked December 2026.
 
+<AppPrompt id="opencode-ide-extension" />
+
 ## Android Studio
 
 The Gemini agent in Android Studio reads skills from Android Studio Quail 1 on.
@@ -317,6 +363,8 @@ The Gemini agent in Android Studio reads skills from Android Studio Quail 1 on.
 2. Type `pepper me`, or type `@` in the input box to pick the skill.
 
 Source: [Extend the agent with skills](https://developer.android.com/studio/gemini/skills), checked December 2026.
+
+<AppPrompt id="android-studio" />
 
 ## Cline
 
@@ -327,6 +375,8 @@ Source: [Extend the agent with skills](https://developer.android.com/studio/gemi
 If the same skill is in both places, the global one wins.
 
 Source: [Skills](https://docs.cline.bot/customization/skills), checked December 2026.
+
+<AppPrompt id="cline" />
 
 ## Trae
 
@@ -341,6 +391,8 @@ Trae reads `~/.trae/skills/` and `.trae/skills/`. To use `~/.agents/skills/` too
 
 Source: [Skills](https://docs.trae.ai/ide/skills), checked December 2026.
 
+<AppPrompt id="trae" />
+
 ## Zed
 
 1. Copy `skills/pepper-me` into `~/.agents/skills/`, or into `.agents/skills/` in a trusted project.
@@ -350,6 +402,8 @@ Source: [Skills](https://docs.trae.ai/ide/skills), checked December 2026.
 Skills work in the Zed Agent only, not in external agents or terminal threads. Zed asks your permission the first time the agent uses a skill you installed.
 
 Source: [Agent Skills](https://zed.dev/docs/ai/skills), checked December 2026.
+
+<AppPrompt id="zed" />
 
 ## Kilo Code
 
@@ -361,6 +415,8 @@ Kilo reads `.claude/skills/` only with **Claude Code Compatibility** on.
 
 Source: [Skills](https://kilo.ai/docs/customize/skills), checked December 2026.
 
+<AppPrompt id="kilo-code" />
+
 ## Kiro
 
 1. In the Kiro panel, open **Agent Steering & Skills**. Click **+**, then **Import a skill**.
@@ -370,6 +426,8 @@ Source: [Skills](https://kilo.ai/docs/customize/skills), checked December 2026.
 Custom agents don't load skills unless you add `skill://` resources to them.
 
 Source: [Agent Skills](https://kiro.dev/docs/skills/), checked December 2026.
+
+<AppPrompt id="kiro" />
 
 ## Not covered yet
 
