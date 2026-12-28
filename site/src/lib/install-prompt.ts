@@ -38,11 +38,11 @@ export const TARGETS: { id: string; name: string; method: Method }[] = [
   { id: 'kiro', name: 'Kiro', method: { kind: 'folder', path: '~/.kiro/skills/' } },
   { id: 'hermes-desktop', name: 'Hermes', method: { kind: 'folder', path: '~/.hermes/skills/' } },
   { id: 'gemini-cli', name: 'Gemini CLI', method: { kind: 'command', cmd: 'gemini extensions install https://github.com/ron-myers/pepper-me' } },
-  { id: 'copilot-cli', name: 'Copilot CLI', method: { kind: 'command', cmd: 'copilot plugin marketplace add ron-myers/pepper-me && copilot plugin install pepper-me@pepper-me' } },
+  { id: 'copilot-cli', name: 'Copilot CLI', method: { kind: 'command', cmd: 'copilot plugin marketplace add ron-myers/pepper-me, then copilot plugin install pepper-me@pepper-me' } },
   { id: 'pi', name: 'Pi', method: { kind: 'command', cmd: 'pi install git:github.com/ron-myers/pepper-me' } },
   { id: 'qwen-code', name: 'Qwen Code', method: { kind: 'command', cmd: 'qwen extensions install ron-myers/pepper-me' } },
   { id: 'devin-cli', name: 'Devin CLI', method: { kind: 'command', cmd: 'devin plugins install ron-myers/pepper-me' } },
-  { id: 'muse-code', name: 'Muse Code', method: { kind: 'command', cmd: 'git clone https://github.com/ron-myers/pepper-me.git && cd pepper-me && muse plugins install ./ && muse plugins approve pepper-me' } },
+  { id: 'muse-code', name: 'Muse Code', method: { kind: 'command', cmd: 'git clone https://github.com/ron-myers/pepper-me.git, then in the clone muse plugins install ./ and muse plugins approve pepper-me' } },
   {
     id: 'claude-desktop',
     name: 'Claude Desktop (chat)',

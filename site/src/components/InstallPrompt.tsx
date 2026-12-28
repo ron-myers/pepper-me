@@ -22,13 +22,14 @@ export function InstallPrompt() {
 }
 
 /** A collapsed per-app install prompt for one section of /install/desktop. */
-export function AppPrompt({ id, upload = false }: { id: string; upload?: boolean }) {
+/** `section` names the page section in the copy event when two sections share a target. */
+export function AppPrompt({ id, upload = false, section }: { id: string; upload?: boolean; section?: string }) {
   const text = appPrompt(id, upload)
   const { name } = findTarget(id, upload)
   return (
     <details className="appprompt">
       <summary>Or paste a prompt for {name}</summary>
-      <Block text={text} event={EVENTS.copyDesktopPrompt(upload ? `${id} upload` : id)} what={`install prompt for ${name}`} />
+      <Block text={text} event={EVENTS.copyDesktopPrompt(section ?? (upload ? `${id} upload` : id))} what={`install prompt for ${name}`} />
     </details>
   )
 }

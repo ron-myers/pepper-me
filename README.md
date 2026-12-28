@@ -56,11 +56,11 @@ Folders:
 
 Commands:
 - Gemini CLI: gemini extensions install https://github.com/ron-myers/pepper-me
-- Copilot CLI: copilot plugin marketplace add ron-myers/pepper-me && copilot plugin install pepper-me@pepper-me
+- Copilot CLI: copilot plugin marketplace add ron-myers/pepper-me, then copilot plugin install pepper-me@pepper-me
 - Pi: pi install git:github.com/ron-myers/pepper-me
 - Qwen Code: qwen extensions install ron-myers/pepper-me
 - Devin CLI: devin plugins install ron-myers/pepper-me
-- Muse Code: git clone https://github.com/ron-myers/pepper-me.git && cd pepper-me && muse plugins install ./ && muse plugins approve pepper-me
+- Muse Code: git clone https://github.com/ron-myers/pepper-me.git, then in the clone muse plugins install ./ and muse plugins approve pepper-me
 
 Upload only:
 - Claude Desktop (chat): one ZIP per skill, with the folder itself at the root. Upload at Settings > Capabilities: turn on code execution, then Customize > Skills > + > Create skill > Upload a skill.
